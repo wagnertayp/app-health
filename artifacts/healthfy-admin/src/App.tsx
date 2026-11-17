@@ -15,6 +15,7 @@ import Projetos from '@/pages/projetos';
 import ProjetoDetail from '@/pages/projeto-detail';
 import Financeiro from '@/pages/financeiro';
 import Invoices from '@/pages/invoices';
+import Contratos from '@/pages/contratos';
 import InvoiceNew from '@/pages/invoice-new';
 import InvoiceDetail from '@/pages/invoice-detail';
 import Produtos from '@/pages/produtos';
@@ -52,6 +53,7 @@ function Router() {
           <Route path="/clientes/projetos/:id" component={ProjetoDetail} />
           <Route path="/financeiro" component={Financeiro} />
           <Route path="/invoices" component={Invoices} />
+          <Route path="/contratos" component={Contratos} />
           <Route path="/invoices/nova">{() => <InvoiceNew />}</Route>
           <Route path="/invoices/:id/editar">{(params) => <InvoiceNew editMode invoiceId={params.id} />}</Route>
           <Route path="/invoices/:id" component={InvoiceDetail} />

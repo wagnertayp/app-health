@@ -387,6 +387,7 @@ export const RecordKind = {
   agents: 'agents',
   tracking: 'tracking',
   hours: 'hours',
+  contracts: 'contracts',
 } as const;
 
 export interface AgentCapabilities {

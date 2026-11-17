@@ -19,6 +19,7 @@ import {
   Package,
   Timer,
   ReceiptText,
+  FileSignature,
   LineChart,
   type LucideIcon,
 } from "lucide-react";
@@ -47,6 +48,7 @@ const NAV: Item[] = [
       { label: "Central de faturas", href: "/", icon: ReceiptText, match: (p) => p === "/" },
       { label: "Visão geral", href: "/financeiro", icon: LineChart },
       { label: "Invoices", href: "/invoices", icon: FileText, match: (p) => p.startsWith("/invoices") },
+      { label: "Contratos", href: "/contratos", icon: FileSignature, match: (p) => p.startsWith("/contratos") },
       { label: "Produtos", href: "/produtos", icon: Package, match: (p) => p.startsWith("/produtos") },
       { label: "Horas", href: "/horas", icon: Timer },
     ],

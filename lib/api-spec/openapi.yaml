@@ -843,7 +843,7 @@ components:
         hoursTotal: { type: number, description: Hours snapshotted at invoice creation }
     RecordKind:
       type: string
-      enum: [leads, projects, transactions, appointments, agents, tracking, hours]
+      enum: [leads, projects, transactions, appointments, agents, tracking, hours, contracts]
     AgentCapabilities:
       type: object
       required: [autoReply, transcribeAudio, replyWithAudio, analyzeImages, analyzeDocuments, reactToMessages, conversationMemory, humanHandoff, useKnowledgeBase, sendFiles]

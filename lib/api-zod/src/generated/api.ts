@@ -1774,7 +1774,7 @@ export const ReceiveEvolutionWebhookResponse = zod.void()
 
 
 export const ListRecordsParams = zod.object({
-  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours'])
+  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours', 'contracts'])
 })
 
 export const listRecordsResponseOneTitleMax = 200;
@@ -1808,14 +1808,14 @@ export const ListRecordsResponseItem = zod.object({
   "metadata": zod.record(zod.string(), zod.unknown())
 }).and(zod.object({
   "id": zod.string(),
-  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours']),
+  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours', 'contracts']),
   "createdAt": zod.string()
 }))
 export const ListRecordsResponse = zod.array(ListRecordsResponseItem)
 
 
 export const CreateRecordParams = zod.object({
-  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours'])
+  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours', 'contracts'])
 })
 
 export const createRecordBodyTitleMax = 200;
@@ -1880,13 +1880,13 @@ export const CreateRecordResponse = zod.object({
   "metadata": zod.record(zod.string(), zod.unknown())
 }).and(zod.object({
   "id": zod.string(),
-  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours']),
+  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours', 'contracts']),
   "createdAt": zod.string()
 }))
 
 
 export const UpdateRecordParams = zod.object({
-  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours']),
+  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours', 'contracts']),
   "id": zod.coerce.string()
 })
 
@@ -1952,13 +1952,13 @@ export const UpdateRecordResponse = zod.object({
   "metadata": zod.record(zod.string(), zod.unknown())
 }).and(zod.object({
   "id": zod.string(),
-  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours']),
+  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours', 'contracts']),
   "createdAt": zod.string()
 }))
 
 
 export const DeleteRecordParams = zod.object({
-  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours']),
+  "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours', 'contracts']),
   "id": zod.coerce.string()
 })
 

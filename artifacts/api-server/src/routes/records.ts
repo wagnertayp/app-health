@@ -13,6 +13,7 @@ type ModuleRecord = typeof CreateRecordResponse._output;
 const kinds: Record<string, string> = {
   leads: "Oportunidade", projects: "Projeto", transactions: "Transação",
   appointments: "Agendamento", agents: "Agente", tracking: "Evento", hours: "Registro de horas",
+  contracts: "Contrato",
 };
 
 router.get("/records/:kind", async (req, res): Promise<void> => {
