@@ -21,6 +21,17 @@ export default function Configuracoes() {
           <Field label="Prazo padrão de vencimento (dias)"><input type="number" min={0} className="field" value={p.dueDays} onChange={(e) => setP({ ...p, dueDays: Number(e.target.value) || 0 })} data-testid="input-due-days" /></Field>
           <Field label="Termos de pagamento padrão"><textarea className="field" rows={3} value={p.defaultTerms} onChange={(e) => setP({ ...p, defaultTerms: e.target.value })} data-testid="input-terms" /></Field>
           <Field label="Observações padrão da invoice"><textarea className="field" value={p.defaultNotes} onChange={(e) => setP({ ...p, defaultNotes: e.target.value })} data-testid="input-notes" /></Field>
+          <Field label="Link para pagamento" hint="Opcional. Informe um link HTTPS de checkout ou pagamento. Ele será exibido como botão na Central de faturas.">
+            <input
+              className="field"
+              type="url"
+              inputMode="url"
+              value={p.paymentLink}
+              onChange={(e) => setP({ ...p, paymentLink: e.target.value })}
+              placeholder="https://..."
+              data-testid="input-payment-link"
+            />
+          </Field>
           <div className="flex gap-2"><Button type="submit" data-testid="button-save">Salvar</Button><Button type="button" variant="outline" onClick={() => setP({ ...p, defaultTerms: DEFAULT_TERMS })} data-testid="button-reset-terms">Restaurar termos do contrato</Button></div>
         </form>
       </Panel>

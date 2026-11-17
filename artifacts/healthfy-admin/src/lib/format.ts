@@ -81,11 +81,11 @@ export function usePageMeta(title: string, description: string) {
 }
 
 const PREF_KEY = "healthfy.prefs";
-export type Prefs = { ownerName: string; dueDays: number; defaultTerms: string; defaultNotes: string };
+export type Prefs = { ownerName: string; dueDays: number; defaultTerms: string; defaultNotes: string; paymentLink: string };
 export const DEFAULT_TERMS =
   "Pagamento em duas parcelas: R$ 1.000,00 de entrada na assinatura e R$ 1.000,00 na conclusão da entrega. Valores ajustáveis conforme acordo entre as partes.";
 export function getPrefs(): Prefs {
-  const base: Prefs = { ownerName: "", dueDays: 7, defaultTerms: DEFAULT_TERMS, defaultNotes: "" };
+  const base: Prefs = { ownerName: "", dueDays: 7, defaultTerms: DEFAULT_TERMS, defaultNotes: "", paymentLink: "" };
   try {
     return { ...base, ...JSON.parse(localStorage.getItem(PREF_KEY) || "{}") };
   } catch {

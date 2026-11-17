@@ -3,11 +3,20 @@ import { ArrowUpRight, FilePlus2, FileText, Package, PlugZap, Receipt, Timer, Wa
 import { useGetOverview, getGetOverviewQueryKey, useListInvoices, useListProducts } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingRows, Notice, Panel, Pill, Stat, TableWrap, Td, Th } from "@/components/kit";
-import { brl, fmtDate, num, usePageMeta } from "@/lib/format";
+import { brl, fmtDate, getPrefs, num, usePageMeta } from "@/lib/format";
 import { invoiceKey, invoiceStatusLabel, invoiceStatusTone, productTypeLabel } from "@/lib/status";
 
 export default function FinanceHome() {
   usePageMeta("Central de faturas", "Venda de horas e emissão de invoices da Healthfy IA.");
+  const paymentLink = getPrefs().paymentLink.trim();
+  const safePaymentLink = (() => {
+    try {
+      const url = new URL(paymentLink);
+      return url.protocol === "https:" ? url.href : "";
+    } catch {
+      return "";
+    }
+  })();
   const overview = useGetOverview({ days: 30 }, { query: { queryKey: getGetOverviewQueryKey({ days: 30 }) } });
   const invoices = useListInvoices();
   const products = useListProducts();
@@ -35,7 +44,18 @@ export default function FinanceHome() {
       </section>
 
       <Notice tone="blue" icon={PlugZap} title="Pagamentos não conectados">
-        Nenhum gateway está integrado. A confirmação de pagamento das invoices é feita manualmente por você.
+        <span className="block">Nenhum gateway está integrado. A confirmação de pagamento das invoices continua manual.</span>
+        <span className="mt-3 flex flex-wrap gap-2">
+          {safePaymentLink ? (
+            <Button size="sm" asChild data-testid="button-payment-link">
+              <a href={safePaymentLink} target="_blank" rel="noopener noreferrer">Acessar pagamento</a>
+            </Button>
+          ) : (
+            <Button size="sm" variant="outline" asChild data-testid="button-configure-payment-link">
+              <Link href="/configuracoes">Adicionar link de pagamento</Link>
+            </Button>
+          )}
+        </span>
       </Notice>
 
       {overview.isError ? (
