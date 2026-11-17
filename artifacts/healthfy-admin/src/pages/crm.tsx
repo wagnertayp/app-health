@@ -1,33 +1,42 @@
 import { useMemo, useState } from "react";
-import { Columns3, List, MessageSquarePlus, Pencil, Plus, Trash2, UserCheck, Users2, X } from "lucide-react";
+import { ArrowUpRight, MessageSquarePlus, Pencil, Plus, Trash2, UserCheck } from "lucide-react";
 import type { ModuleRecord } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Confirm, EmptyState, ErrorState, LoadingRows, PageHeader, Panel, Pill, SearchBox, Segmented, TableWrap, Td, Th } from "@/components/kit";
+import { Confirm, ErrorState, LoadingRows, PageHeader, Pill, SearchBox } from "@/components/kit";
 import { RecordDialog, priorityLabel, priorityTone, toInput, useRecordActions, useRecords, type FieldDef } from "@/components/records";
 import { CustomerDialog } from "@/pages/clientes";
 import { brl, fmtDateTime, usePageMeta } from "@/lib/format";
 
-const DEFAULT_STAGES = ["Novo", "Contato", "Proposta", "Negociação", "Ganho", "Perdido"];
-const loadStages = (): string[] => { try { return JSON.parse(localStorage.getItem("healthfy.stages") || "null") ?? DEFAULT_STAGES; } catch { return DEFAULT_STAGES; } };
+const STAGES = ["Novo", "Em negociação", "Ganho", "Perda"] as const;
+type CrmStage = (typeof STAGES)[number];
+const normalizeStage = (status: string): CrmStage => {
+  const normalized = status.trim().toLocaleLowerCase("pt-BR");
+  if (normalized === "ganho" || normalized === "won") return "Ganho";
+  if (normalized === "perda" || normalized === "perdido" || normalized === "lost") return "Perda";
+  if (normalized === "novo" || normalized === "new") return "Novo";
+  return "Em negociação";
+};
+const stageStyle: Record<CrmStage, { column: string; card: string; marker: string }> = {
+  "Novo": { column: "border-sky-200 bg-sky-50/80", card: "border-sky-200 border-l-4 border-l-sky-500 bg-sky-100/70 hover:bg-sky-100", marker: "bg-sky-500" },
+  "Em negociação": { column: "border-amber-200 bg-amber-50/80", card: "border-amber-200 border-l-4 border-l-amber-500 bg-amber-100/70 hover:bg-amber-100", marker: "bg-amber-500" },
+  "Ganho": { column: "border-emerald-200 bg-emerald-50/80", card: "border-emerald-200 border-l-4 border-l-emerald-500 bg-emerald-100/70 hover:bg-emerald-100", marker: "bg-emerald-500" },
+  "Perda": { column: "border-rose-200 bg-rose-50/80", card: "border-rose-200 border-l-4 border-l-rose-500 bg-rose-100/70 hover:bg-rose-100", marker: "bg-rose-500" },
+};
 type Interaction = { at: string; text: string; kind: string };
 
 export default function Crm() {
   usePageMeta("CRM", "Pipeline comercial e leads da Healthfy.");
   const leads = useRecords("leads");
   const { save, remove } = useRecordActions("leads");
-  const [stages, setStagesState] = useState<string[]>(loadStages);
-  const setStages = (s: string[]) => { setStagesState(s); localStorage.setItem("healthfy.stages", JSON.stringify(s)); };
-  const all = useMemo(() => Array.from(new Set([...stages, ...(leads.data ?? []).map((l) => l.status).filter(Boolean)])), [stages, leads.data]);
-  const [view, setView] = useState<"kanban" | "table">("kanban");
   const [q, setQ] = useState("");
   const [resp, setResp] = useState("");
   const [src, setSrc] = useState("");
+  const [newLeadStatus, setNewLeadStatus] = useState<CrmStage>("Novo");
   const [open, setOpen] = useState(false);
   const [edit, setEdit] = useState<ModuleRecord | null>(null);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [toDel, setToDel] = useState<ModuleRecord | null>(null);
-  const [newStage, setNewStage] = useState("");
   const [convert, setConvert] = useState<ModuleRecord | null>(null);
   const [note, setNote] = useState("");
 
@@ -35,7 +44,7 @@ export default function Crm() {
     { name: "title", label: "Nome do lead", type: "text", required: true, full: true },
     { name: "email", label: "E-mail", type: "text", meta: true },
     { name: "phone", label: "Telefone", type: "text", meta: true },
-    { name: "status", label: "Etapa", type: "select", options: all.map((s) => ({ value: s, label: s })) },
+    { name: "status", label: "Etapa", type: "select", options: STAGES.map((s) => ({ value: s, label: s })) },
     { name: "source", label: "Origem", type: "text", meta: true, placeholder: "Indicação, Instagram, Site..." },
     { name: "responsible", label: "Responsável", type: "text" },
     { name: "value", label: "Valor potencial (R$)", type: "number" },
@@ -50,8 +59,8 @@ export default function Crm() {
   const detail = (leads.data ?? []).find((l) => l.id === detailId) ?? null;
   const interactions = (detail?.metadata?.interactions as Interaction[] | undefined) ?? [];
 
-  const move = (l: ModuleRecord, status: string) => {
-    const log = [...((l.metadata?.interactions as Interaction[]) ?? []), { at: new Date().toISOString(), text: `Movido de ${l.status} para ${status}`, kind: "move" }];
+  const move = (l: ModuleRecord, status: CrmStage) => {
+    const log = [...((l.metadata?.interactions as Interaction[]) ?? []), { at: new Date().toISOString(), text: `Movido de ${normalizeStage(l.status)} para ${status}`, kind: "move" }];
     save(toInput(l, { status, metadata: { ...l.metadata, interactions: log } }), l.id, `Movido para ${status}`);
   };
   const addNote = () => {
@@ -61,69 +70,90 @@ export default function Crm() {
 
   return (
     <div>
-      <PageHeader title="CRM" subtitle="Leads, etapas personalizadas e histórico de interações." actions={<><Segmented testId="toggle-view" value={view} onChange={setView} options={[{ value: "kanban", label: "Kanban", icon: Columns3 }, { value: "table", label: "Tabela", icon: List }]} /><Button onClick={() => { setEdit(null); setOpen(true); }} data-testid="button-new-lead"><Plus className="mr-1.5 h-4 w-4" />Novo lead</Button></>} />
+      <PageHeader title="CRM" subtitle="Acompanhe cada oportunidade em quatro etapas." actions={<Button onClick={() => { setEdit(null); setNewLeadStatus("Novo"); setOpen(true); }} data-testid="button-new-lead"><Plus className="mr-1.5 h-4 w-4" />Novo lead</Button>} />
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center">
         <SearchBox value={q} onChange={setQ} placeholder="Nome, e-mail, tag..." />
         <select className="field sm:w-48" value={resp} onChange={(e) => setResp(e.target.value)} data-testid="filter-responsible"><option value="">Todos responsáveis</option>{resps.map((r) => <option key={r}>{r}</option>)}</select>
         <select className="field sm:w-48" value={src} onChange={(e) => setSrc(e.target.value)} data-testid="filter-source"><option value="">Todas origens</option>{srcs.map((r) => <option key={r}>{r}</option>)}</select>
       </div>
-      {leads.isLoading ? <LoadingRows /> : leads.isError ? <ErrorState error={leads.error} onRetry={() => leads.refetch()} /> : view === "kanban" ? (
-        <div className="-mx-4 overflow-x-auto px-4 pb-2">
-          <div className="flex gap-3">
-            {all.map((s) => {
-              const col = list.filter((l) => l.status === s);
+      {leads.isLoading ? <LoadingRows /> : leads.isError ? <ErrorState error={leads.error} onRetry={() => leads.refetch()} /> : (
+        <div className="-mx-4 overflow-x-auto px-4 pb-3" data-testid="crm-kanban">
+          <div className="grid min-w-[980px] grid-cols-4 items-start gap-3">
+            {STAGES.map((stage) => {
+              const col = list.filter((l) => normalizeStage(l.status) === stage);
+              const colors = stageStyle[stage];
               return (
-                <div key={s} className="w-[272px] shrink-0 rounded-xl border bg-muted/40 p-2" data-testid={`column-${s}`}>
-                  <div className="flex items-center justify-between px-1.5 py-1">
-                    <span className="text-xs font-semibold">{s} <span className="text-muted-foreground">{col.length}</span></span>
-                    {!DEFAULT_STAGES.includes(s) && stages.includes(s) && col.length === 0 && <button className="text-muted-foreground hover:text-destructive" onClick={() => setStages(stages.filter((x) => x !== s))} data-testid={`button-remove-stage-${s}`}><X className="h-3.5 w-3.5" /></button>}
-                  </div>
-                  <div className="num px-1.5 pb-2 text-[11px] text-muted-foreground">{brl(col.reduce((a, b) => a + b.value, 0))}</div>
-                  <div className="space-y-2">
+                <section key={stage} className={`min-h-[300px] rounded-lg border p-3 ${colors.column}`} data-testid={`column-${stage}`}>
+                  <header className="mb-3 border-b border-current/10 pb-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide">
+                        <span className={`h-2.5 w-2.5 rounded-full ${colors.marker}`} />
+                        {stage}
+                      </h2>
+                      <span className="rounded-md bg-white/80 px-2.5 py-1 text-xs font-bold text-foreground">{col.length}</span>
+                    </div>
+                    <div className="num mt-2 text-sm font-semibold">{brl(col.reduce((sum, lead) => sum + lead.value, 0))}</div>
+                  </header>
+                  <div className="space-y-3">
                     {col.map((l) => (
-                      <div key={l.id} className="card-surface cursor-pointer p-3 transition-shadow hover:shadow-md" onClick={() => setDetailId(l.id)} data-testid={`card-lead-${l.id}`}>
-                        <div className="flex items-start justify-between gap-2"><span className="text-sm font-medium">{l.title}</span><Pill tone={priorityTone[l.priority]}>{priorityLabel[l.priority]}</Pill></div>
-                        <div className="mt-1 text-xs text-muted-foreground">{String(l.metadata?.source ?? "") || "Sem origem"} · {l.responsible || "—"}</div>
-                        {l.value > 0 && <div className="num mt-1.5 text-xs font-medium">{brl(l.value)}</div>}
-                        <select className="field mt-2 h-7 text-xs" value={l.status} onClick={(e) => e.stopPropagation()} onChange={(e) => move(l, e.target.value)} data-testid={`select-stage-${l.id}`}>{all.map((x) => <option key={x}>{x}</option>)}</select>
-                      </div>
+                      <button
+                        key={l.id}
+                        type="button"
+                        className={`group w-full rounded-md p-4 text-left shadow-sm transition duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${colors.card}`}
+                        onClick={() => setDetailId(l.id)}
+                        data-testid={`card-lead-${l.id}`}
+                        aria-label={`Abrir detalhes de ${l.title}, etapa ${stage}`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-base font-semibold leading-snug">{l.title}</span>
+                          <Pill tone={priorityTone[l.priority]}>{priorityLabel[l.priority]}</Pill>
+                        </div>
+                        <div className="mt-3 text-sm text-muted-foreground">{String(l.metadata?.source ?? "") || "Sem origem"}</div>
+                        {l.value > 0 && <div className="num mt-2 text-lg font-bold">{brl(l.value)}</div>}
+                        <div className="mt-4 flex items-center justify-between border-t border-current/10 pt-3 text-xs">
+                          <span className="truncate text-muted-foreground">{l.responsible || "Sem responsável"}</span>
+                          <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-foreground group-hover:underline">Detalhes <ArrowUpRight className="h-3.5 w-3.5" /></span>
+                        </div>
+                      </button>
                     ))}
+                    {col.length === 0 && (
+                      <div className="rounded-md border border-dashed border-current/20 bg-white/40 px-3 py-6 text-center text-sm text-muted-foreground">Nenhum lead nesta etapa</div>
+                    )}
+                    <Button size="sm" variant="outline" className="h-10 w-full border-dashed bg-white/55" onClick={() => { setEdit(null); setNewLeadStatus(stage); setOpen(true); }} data-testid={`button-add-lead-${stage}`}>
+                      <Plus className="mr-1 h-4 w-4" />Adicionar lead
+                    </Button>
                   </div>
-                </div>
+                </section>
               );
             })}
-            <div className="w-[240px] shrink-0 rounded-xl border border-dashed p-3">
-              <div className="mb-2 text-xs font-semibold">Nova etapa</div>
-              <input className="field" value={newStage} onChange={(e) => setNewStage(e.target.value)} placeholder="Ex.: Reunião técnica" data-testid="input-new-stage" />
-              <Button size="sm" variant="outline" className="mt-2 w-full" onClick={() => { const s = newStage.trim(); if (s && !all.includes(s)) setStages([...stages, s]); setNewStage(""); }} data-testid="button-add-stage">Adicionar etapa</Button>
-            </div>
           </div>
         </div>
-      ) : list.length === 0 ? (
-        <EmptyState icon={Users2} title="Nenhum lead" body="Cadastre oportunidades para acompanhar seus contatos comerciais." action={<Button size="sm" onClick={() => setOpen(true)}>Novo lead</Button>} />
-      ) : (
-        <Panel bodyClassName="p-4">
-          <TableWrap>
-            <thead className="border-b bg-muted/40"><tr><Th>Lead</Th><Th>Etapa</Th><Th>Origem</Th><Th>Responsável</Th><Th>Tags</Th><Th className="text-right">Valor</Th></tr></thead>
-            <tbody>{list.map((l) => (
-              <tr key={l.id} className="cursor-pointer border-b last:border-0 hover:bg-muted/40" onClick={() => setDetailId(l.id)} data-testid={`row-lead-${l.id}`}>
-                <Td><div className="font-medium">{l.title}</div><div className="text-xs text-muted-foreground">{String(l.metadata?.email ?? "")}</div></Td>
-                <Td><Pill tone={l.status === "Ganho" ? "green" : l.status === "Perdido" ? "red" : "blue"}>{l.status}</Pill></Td>
-                <Td>{String(l.metadata?.source ?? "") || "—"}</Td><Td>{l.responsible || "—"}</Td>
-                <Td><div className="flex flex-wrap gap-1">{l.tags.map((t) => <span key={t} className="rounded bg-muted px-1.5 py-0.5 text-[11px]">{t}</span>)}</div></Td>
-                <Td className="num text-right">{brl(l.value)}</Td>
-              </tr>))}</tbody>
-          </TableWrap>
-        </Panel>
       )}
 
-      <RecordDialog kind="leads" open={open} onOpenChange={setOpen} record={edit} fields={fields} defaults={{ status: all[0] }} title={edit ? "Editar lead" : "Novo lead"} />
+      <RecordDialog kind="leads" open={open} onOpenChange={setOpen} record={edit} fields={fields} defaults={{ status: newLeadStatus }} title={edit ? "Editar lead" : "Novo lead"} />
       <Sheet open={!!detail} onOpenChange={(o) => !o && setDetailId(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           {detail && (<>
-            <SheetHeader><SheetTitle>{detail.title}</SheetTitle><SheetDescription>{detail.status} · {String(detail.metadata?.source ?? "") || "sem origem"}</SheetDescription></SheetHeader>
+            <SheetHeader><SheetTitle>{detail.title}</SheetTitle><SheetDescription>{normalizeStage(detail.status)} · {String(detail.metadata?.source ?? "") || "sem origem"}</SheetDescription></SheetHeader>
+            <div className="mt-5">
+              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mover para etapa</h4>
+              <div className="grid grid-cols-2 gap-2">
+                {STAGES.map((stage) => (
+                  <button
+                    key={stage}
+                    type="button"
+                    disabled={normalizeStage(detail.status) === stage}
+                    onClick={() => move(detail, stage)}
+                    className={`min-h-11 rounded-md border px-3 text-sm font-semibold transition hover:brightness-95 disabled:cursor-default disabled:opacity-60 ${stageStyle[stage].column}`}
+                    data-testid={`button-stage-${stage}`}
+                  >
+                    {stage}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              <Button size="sm" variant="outline" onClick={() => { setEdit(detail); setOpen(true); }} data-testid="button-edit-lead"><Pencil className="mr-1 h-3.5 w-3.5" />Editar</Button>
+              <Button size="sm" variant="outline" onClick={() => { setEdit({ ...detail, status: normalizeStage(detail.status) }); setOpen(true); }} data-testid="button-edit-lead"><Pencil className="mr-1 h-3.5 w-3.5" />Editar</Button>
               <Button size="sm" variant="outline" onClick={() => setConvert(detail)} data-testid="button-convert"><UserCheck className="mr-1 h-3.5 w-3.5" />Converter em cliente</Button>
               <Button size="sm" variant="outline" className="text-destructive" onClick={() => setToDel(detail)} data-testid="button-delete-lead"><Trash2 className="h-3.5 w-3.5" /></Button>
             </div>

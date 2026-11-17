@@ -2,5 +2,7 @@
 type ModuleMap = Record<string, () => Promise<Record<string, unknown>>>;
 export const modules: ModuleMap = {
   "./components/mockups/agenda-layout/Current.tsx": () => import("../components/mockups/agenda-layout/Current.tsx"),
-  "./components/mockups/agenda-layout/WideCalendar.tsx": () => import("../components/mockups/agenda-layout/WideCalendar.tsx")
+  "./components/mockups/agenda-layout/WideCalendar.tsx": () => import("../components/mockups/agenda-layout/WideCalendar.tsx"),
+  "./components/mockups/healthfy-crm/Current.tsx": () => import("../components/mockups/healthfy-crm/Current.tsx"),
+  "./components/mockups/healthfy-crm/SimpleKanban.tsx": () => import("../components/mockups/healthfy-crm/SimpleKanban.tsx")
 };
