@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { Plus, Trash2, UserPlus } from "lucide-react";
+import { Check, ChevronDown, Plus, Trash2, UserPlus } from "lucide-react";
 import { useCreateInvoice, useGetInvoice, useListCustomers, useListProducts, useUpdateInvoice, type Invoice, type InvoiceLineInput } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
+import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { ErrorState, Field, LoadingRows, PageHeader, Panel } from "@/components/kit";
 import { CustomerDialog } from "@/pages/clientes";
 import { useInvalidateAll } from "@/components/records";
 import { addDaysISO, brl, errMsg, getPrefs, usePageMeta } from "@/lib/format";
+import { cn } from "@/lib/utils";
 
 type Line = { key: number; productId: string; description: string; quantity: string; unitPrice: string };
 let k = 1;
@@ -16,7 +19,8 @@ const blank = (): Line => ({ key: k++, productId: "", description: "", quantity:
 export default function InvoiceNew({ editMode = false, invoiceId = "" }: { editMode?: boolean; invoiceId?: string }) {
   usePageMeta(editMode ? "Editar invoice" : "Nova invoice", editMode ? "Editar rascunho de invoice." : "Emitir uma nova invoice Healthfy.");
   const prefs = getPrefs();
-  const search = new URLSearchParams(useSearch());
+  const searchValue = useSearch();
+  const search = new URLSearchParams(searchValue);
   const [, nav] = useLocation();
   const { toast } = useToast();
   const inv = useInvalidateAll();
@@ -33,8 +37,15 @@ export default function InvoiceNew({ editMode = false, invoiceId = "" }: { editM
   const [terms, setTerms] = useState(prefs.defaultTerms);
   const [err, setErr] = useState("");
   const [newCust, setNewCust] = useState(false);
+  const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
   const seeded = useRef(false);
   const editSeeded = useRef(false);
+
+  useEffect(() => {
+    if (editMode) return;
+    const linkedCustomerId = new URLSearchParams(searchValue).get("customer");
+    if (linkedCustomerId) setCustomerId(linkedCustomerId);
+  }, [editMode, searchValue]);
 
   useEffect(() => {
     if (!editMode || !existing.data || editSeeded.current) return;
@@ -64,7 +75,7 @@ export default function InvoiceNew({ editMode = false, invoiceId = "" }: { editM
       setLines([{ key: k++, productId: p.id, description: p.name, quantity: "1", unitPrice: String(p.price) }]);
       if (p.paymentTerms) setTerms(p.paymentTerms);
     }
-  }, [products.data, search, editMode]);
+  }, [products.data, searchValue, editMode]);
 
   const upd = (key: number, patch: Partial<Line>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   const pick = (key: number, pid: string) => {
@@ -74,6 +85,7 @@ export default function InvoiceNew({ editMode = false, invoiceId = "" }: { editM
   const subtotal = lines.reduce((s, l) => s + (Number(l.quantity) || 0) * (Number(l.unitPrice) || 0), 0);
   const disc = Number(discount) || 0;
   const total = Math.max(0, subtotal - disc);
+  const selectedCustomer = customers.data?.find((customer) => customer.id === customerId);
 
   function submit(status: "draft" | "pending") {
     setErr("");
@@ -111,12 +123,59 @@ export default function InvoiceNew({ editMode = false, invoiceId = "" }: { editM
         <div className="space-y-6">
           <Panel title="Cliente">
             <div className="flex flex-col gap-2 sm:flex-row">
-              <select className="field" value={customerId} onChange={(e) => setCustomerId(e.target.value)} data-testid="select-customer">
-                <option value="">{customers.isLoading ? "Carregando..." : "Selecione um cliente"}</option>
-                {(customers.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}{c.email ? ` · ${c.email}` : ""}</option>)}
-              </select>
+              <Popover open={customerPickerOpen} onOpenChange={setCustomerPickerOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    role="combobox"
+                    aria-expanded={customerPickerOpen}
+                    aria-label="Selecionar cliente"
+                    className="field flex min-w-0 items-center justify-between gap-2 text-left"
+                    data-testid="select-customer"
+                  >
+                    <span className={cn("truncate", !selectedCustomer && "text-muted-foreground")}>
+                      {customers.isLoading ? "Carregando clientes..." : selectedCustomer?.name ?? "Selecione um cliente"}
+                    </span>
+                    <ChevronDown className="h-4 w-4 shrink-0 opacity-60" />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] min-w-72 p-0">
+                  <Command>
+                    <CommandInput placeholder="Buscar por nome, CNPJ, e-mail ou telefone..." data-testid="input-search-customer" />
+                    <CommandList>
+                      <CommandEmpty>
+                        {customers.isLoading ? "Carregando clientes..." : customers.data?.length ? "Nenhum cliente encontrado." : "Nenhum cliente cadastrado."}
+                      </CommandEmpty>
+                      {(customers.data ?? []).map((customer) => (
+                        <CommandItem
+                          key={customer.id}
+                          value={`${customer.name} ${customer.document ?? ""} ${customer.email ?? ""} ${customer.phone ?? ""}`}
+                          onSelect={() => {
+                            setCustomerId(customer.id);
+                            setCustomerPickerOpen(false);
+                            setErr("");
+                          }}
+                          data-testid={`option-customer-${customer.id}`}
+                        >
+                          <Check className={cn("h-4 w-4", customerId === customer.id ? "opacity-100" : "opacity-0")} />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate">{customer.name}</span>
+                            {(customer.document || customer.email) && (
+                              <span className="block truncate text-xs text-muted-foreground">
+                                {[customer.document, customer.email].filter(Boolean).join(" · ")}
+                              </span>
+                            )}
+                          </span>
+                        </CommandItem>
+                      ))}
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
               <Button type="button" variant="outline" onClick={() => setNewCust(true)} data-testid="button-new-customer"><UserPlus className="mr-1.5 h-4 w-4" />Novo cliente</Button>
             </div>
+            {customers.isError && <div role="alert" className="mt-2 flex items-center justify-between gap-2 text-xs text-destructive"><span>Não foi possível carregar os clientes.</span><Button type="button" size="sm" variant="outline" onClick={() => customers.refetch()}>Tentar novamente</Button></div>}
+            {selectedCustomer && <p className="mt-2 truncate text-xs font-medium text-foreground">Selecionado: {selectedCustomer.name}</p>}
             <p className="mt-2 text-[11px] text-muted-foreground">Os dados do cliente são salvos como snapshot no documento.</p>
           </Panel>
           <Panel title="Itens" actions={<Button size="sm" variant="outline" onClick={() => setLines((l) => [...l, blank()])} data-testid="button-add-line"><Plus className="mr-1 h-3.5 w-3.5" />Linha</Button>}>
