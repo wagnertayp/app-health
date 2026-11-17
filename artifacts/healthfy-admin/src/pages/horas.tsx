@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Confirm, EmptyState, ErrorState, Field, LoadingRows, PageHeader, Panel, Stat, TableWrap, Td, Th } from "@/components/kit";
 import { RecordDialog, useInvalidateAll, useRecordActions, useRecords, type FieldDef } from "@/components/records";
 import { HoursLogDialog } from "@/components/hours/hours-log-dialog";
+import { AddHoursDialog } from "@/components/hours/add-hours-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { errMsg, fmtDate, localISO, num, usePageMeta } from "@/lib/format";
 import { HOUR_CREDIT_STATUS, isHourCredit } from "@/lib/hour-balances";
@@ -132,7 +133,7 @@ export default function Horas() {
     <div className="space-y-6">
       <PageHeader eyebrow="Financeiro" title="Horas" subtitle="O saldo reúne pacotes pagos e créditos adicionados. Registre o consumo para acompanhar as horas restantes." actions={<><Button variant="outline" onClick={() => openLimit()} disabled={!customers.data?.length} data-testid="button-set-hours-limit">Definir limite</Button><Button variant="outline" onClick={() => setAddOpen(true)} data-testid="button-add-hours"><Plus className="mr-1.5 h-4 w-4" />Adicionar horas</Button><Button onClick={() => { setEdit(null); setOpen(true); }} data-testid="button-new-hours"><Plus className="mr-1.5 h-4 w-4" />Registrar consumo</Button></>} />
       <HoursLogDialog open={open && !edit} onOpenChange={setOpen} customers={customers.data ?? []} balances={balanceByCustomer} />
-      <RecordDialog kind="hours" open={addOpen} onOpenChange={setAddOpen} fields={creditFields} defaults={{ date: localISO(), value: 1 }} fixed={{ status: HOUR_CREDIT_STATUS }} title="Adicionar horas ao cliente" description="O crédito será somado ao saldo de horas do cliente." />
+      <AddHoursDialog open={addOpen} onOpenChange={setAddOpen} customers={customers.data ?? []} />
       <Dialog open={limitOpen} onOpenChange={(value) => { setLimitOpen(value); if (!value) setLimitError(""); }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>Limite de horas do pacote</DialogTitle></DialogHeader>
