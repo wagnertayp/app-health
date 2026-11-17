@@ -9,11 +9,12 @@ import { RecordDialog, useInvalidateAll, useRecordActions, useRecords, type Fiel
 import { HoursLogDialog } from "@/components/hours/hours-log-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { errMsg, fmtDate, localISO, num, usePageMeta } from "@/lib/format";
+import { HOUR_CREDIT_STATUS, isHourCredit } from "@/lib/hour-balances";
 
-type CustomerBalance = { sold: number; used: number; packageUsed: number; packageLimit?: number; packageStart?: string };
+type CustomerBalance = { sold: number; added: number; used: number; packageUsed: number; packageLimit?: number; packageStart?: string };
 
 function emptyBalance(): CustomerBalance {
-  return { sold: 0, used: 0, packageUsed: 0 };
+  return { sold: 0, added: 0, used: 0, packageUsed: 0 };
 }
 
 const fields: FieldDef[] = [
@@ -24,6 +25,13 @@ const fields: FieldDef[] = [
   { name: "responsible", label: "Executado por", type: "text" },
   { name: "description", label: "Detalhes", type: "textarea" },
 ];
+
+const creditFields: FieldDef[] = fields.map((field) => {
+  if (field.name === "customerId") return { ...field, required: true };
+  if (field.name === "value") return { ...field, label: "Horas adicionadas" };
+  if (field.name === "title") return { ...field, label: "Motivo", placeholder: "Ex.: crédito de horas adicional" };
+  return field;
+});
 
 export default function Horas() {
   usePageMeta("Horas", "Controle de consumo de pacotes de horas.");
@@ -37,6 +45,7 @@ export default function Horas() {
   const invalidate = useInvalidateAll();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
   const [edit, setEdit] = useState<ModuleRecord | null>(null);
   const [toDel, setToDel] = useState<ModuleRecord | null>(null);
   const [limitOpen, setLimitOpen] = useState(false);
@@ -68,7 +77,8 @@ export default function Horas() {
     for (const h of hours.data ?? []) {
       const k = h.customerId || "_";
       m[k] ??= emptyBalance();
-      m[k].used += h.value;
+      if (isHourCredit(h)) { m[k].sold += h.value; m[k].added += h.value; }
+      else m[k].used += h.value;
     }
     for (const [customerId, balance] of Object.entries(m)) {
       const activePackage = paidPackages[customerId];
@@ -76,7 +86,7 @@ export default function Horas() {
       balance.packageStart = activePackage?.date;
       balance.packageLimit = customer?.hoursLimit ?? activePackage?.hours;
       balance.packageUsed = activePackage
-        ? (hours.data ?? []).filter((entry) => (entry.customerId || "_") === customerId && entry.date >= activePackage.date).reduce((sum, entry) => sum + entry.value, 0)
+        ? (hours.data ?? []).filter((entry) => (entry.customerId || "_") === customerId && entry.date >= activePackage.date && !isHourCredit(entry)).reduce((sum, entry) => sum + entry.value, 0)
         : 0;
     }
     return Object.entries(m);
@@ -120,8 +130,9 @@ export default function Horas() {
   const o = ov.data;
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Financeiro" title="Horas" subtitle="Horas vendidas vêm de invoices pagas com pacotes de horas. Consumos são registrados aqui." actions={<><Button variant="outline" onClick={() => openLimit()} disabled={!customers.data?.length} data-testid="button-set-hours-limit">Definir limite</Button><Button onClick={() => { setEdit(null); setOpen(true); }} data-testid="button-new-hours"><Plus className="mr-1.5 h-4 w-4" />Registrar consumo</Button></>} />
+      <PageHeader eyebrow="Financeiro" title="Horas" subtitle="O saldo reúne pacotes pagos e créditos adicionados. Registre o consumo para acompanhar as horas restantes." actions={<><Button variant="outline" onClick={() => openLimit()} disabled={!customers.data?.length} data-testid="button-set-hours-limit">Definir limite</Button><Button variant="outline" onClick={() => setAddOpen(true)} data-testid="button-add-hours"><Plus className="mr-1.5 h-4 w-4" />Adicionar horas</Button><Button onClick={() => { setEdit(null); setOpen(true); }} data-testid="button-new-hours"><Plus className="mr-1.5 h-4 w-4" />Registrar consumo</Button></>} />
       <HoursLogDialog open={open && !edit} onOpenChange={setOpen} customers={customers.data ?? []} balances={balanceByCustomer} />
+      <RecordDialog kind="hours" open={addOpen} onOpenChange={setAddOpen} fields={creditFields} defaults={{ date: localISO(), value: 1 }} fixed={{ status: HOUR_CREDIT_STATUS }} title="Adicionar horas ao cliente" description="O crédito será somado ao saldo de horas do cliente." />
       <Dialog open={limitOpen} onOpenChange={(value) => { setLimitOpen(value); if (!value) setLimitError(""); }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>Limite de horas do pacote</DialogTitle></DialogHeader>
@@ -161,7 +172,7 @@ export default function Horas() {
               <div className="text-sm font-medium">{cname(cid)}</div>
               <div className="num mt-1 text-xs text-muted-foreground">{num(b.used)}h consumidas no total · saldo acumulado {num(b.sold - b.used)}h</div>
               <div className="mt-3 flex items-center justify-between gap-2">
-                <span className="font-description text-xs text-muted-foreground">{b.packageStart && b.packageLimit !== undefined ? `${num(b.packageUsed)}h de ${num(b.packageLimit)}h no pacote atual` : b.packageLimit !== undefined ? `Limite de ${num(b.packageLimit)}h pronto para o próximo pacote` : "Sem pacote pago ou limite"}</span>
+                <span className="font-description text-xs text-muted-foreground">{b.packageStart && b.packageLimit !== undefined ? `${num(b.packageUsed)}h de ${num(b.packageLimit)}h no pacote atual` : b.packageLimit !== undefined ? `Limite de ${num(b.packageLimit)}h pronto para o próximo pacote` : b.added > 0 ? `${num(b.added)}h adicionadas manualmente` : "Sem pacote pago ou limite"}</span>
                 {customer && <Button size="sm" variant="outline" className="h-8 shrink-0" onClick={() => openLimit(customer)} data-testid={`button-edit-hours-limit-${cid}`}>{customer.hoursLimit === undefined ? "Definir limite" : "Editar limite"}</Button>}
               </div>
               {b.packageStart && b.packageLimit !== undefined && <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label={`Limite de horas de ${cname(cid)}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)}><div className={`h-full transition-[width] ${b.packageUsed > b.packageLimit ? "bg-destructive" : "bg-[hsl(var(--chart-1))]"}`} style={{ width: `${pct}%` }} /></div>}
@@ -183,8 +194,8 @@ export default function Horas() {
           </TableWrap>
         )}
       </Panel>
-      <RecordDialog kind="hours" open={open && !!edit} onOpenChange={(value) => { setOpen(value); if (!value) setEdit(null); }} record={edit} fields={fields} defaults={{ date: localISO(), value: 1 }} fixed={{ status: "registrado" }} title="Editar consumo" />
-      <Confirm open={!!toDel} onOpenChange={(o) => !o && setToDel(null)} title="Excluir registro?" body="O saldo do cliente será recalculado." confirmLabel="Excluir" destructive onConfirm={() => toDel && remove(toDel.id, () => setToDel(null))} />
+      <RecordDialog kind="hours" open={open && !!edit} onOpenChange={(value) => { setOpen(value); if (!value) setEdit(null); }} record={edit} fields={edit?.status === HOUR_CREDIT_STATUS ? creditFields : fields} defaults={{ date: localISO(), value: 1 }} fixed={{ status: edit?.status === HOUR_CREDIT_STATUS ? HOUR_CREDIT_STATUS : "registrado" }} title={edit?.status === HOUR_CREDIT_STATUS ? "Editar horas adicionadas" : "Editar consumo"} />
+      <Confirm open={!!toDel} onOpenChange={(o) => !o && setToDel(null)} title={toDel?.status === HOUR_CREDIT_STATUS ? "Excluir horas adicionadas?" : "Excluir registro?"} body="O saldo do cliente será recalculado." confirmLabel="Excluir" destructive onConfirm={() => toDel && remove(toDel.id, () => setToDel(null))} />
     </div>
   );
 }

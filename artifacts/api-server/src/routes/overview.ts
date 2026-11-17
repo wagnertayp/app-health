@@ -49,8 +49,9 @@ router.get("/overview", async (req, res): Promise<void> => {
     appointments: appointments.filter(row => inPeriod(row.date) && !done(row.status)).length,
     products: products.length, invoices: invoices.length,
     conversion: leads.length ? money(leads.filter(row => won(row.status)).length / leads.length * 100) : 0,
-    hoursSold: invoices.filter(row => row.status === "paid").reduce((total, row) => total + (row.hoursTotal || 0), 0),
-    hoursUsed: sum(hours),
+    hoursSold: invoices.filter(row => row.status === "paid").reduce((total, row) => total + (row.hoursTotal || 0), 0)
+      + hours.filter(row => row.status === "adicionado").reduce((total, row) => total + row.value, 0),
+    hoursUsed: sum(hours.filter(row => row.status !== "adicionado")),
     invoiceCounts: {
       draft: invoices.filter(row => row.status === "draft").length,
       pending: invoices.filter(row => row.status === "pending").length,

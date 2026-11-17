@@ -15,8 +15,9 @@ import { useInvalidateAll, useRecords } from "@/components/records";
 import { CustomerLogo, LogoUpload, logoSrc } from "@/components/customer-logo";
 import { FluidGlassFolder, type FolderFile, type ArtPreset } from "@/components/ui/glass-folder-cards";
 import { hashString } from "@/components/ui/glass-folder-art";
-import { brl, errMsg, fmtDate, initials, relative, usePageMeta } from "@/lib/format";
+import { brl, errMsg, fmtDate, initials, num, relative, usePageMeta } from "@/lib/format";
 import { customerStatusLabel, customerStatusTone, invoiceKey, invoiceStatusLabel, invoiceStatusTone } from "@/lib/status";
+import { buildCustomerHourSummaries } from "@/lib/hour-balances";
 
 const EMPTY: CustomerInput = { name: "", email: "", phone: "", document: "", address: "", status: "active", responsible: "", notes: "" };
 
@@ -134,8 +135,10 @@ export default function Clientes() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [, nav] = useLocation();
   const invoices = useListInvoices();
+  const hours = useRecords("hours");
   const projects = useRecords("projects");
   const rows = useMemo(() => (customers.data ?? []).filter((c) => st === "all" || c.status === st).filter((c) => !q || `${c.name} ${c.email} ${c.document} ${c.responsible}`.toLowerCase().includes(q.toLowerCase())), [customers.data, q, st]);
+  const hourSummaries = useMemo(() => buildCustomerHourSummaries(invoices.data ?? [], hours.data ?? []), [invoices.data, hours.data]);
   return (
     <div className={mode === "folders" ? "clients-floating-view" : "clients-list-view"}>
       <PageHeader title="Clientes" actions={<Button onClick={() => { setEdit(null); setOpen(true); }} data-testid="button-new-customer"><Plus className="mr-1.5 h-4 w-4" />Novo cliente</Button>} />
@@ -166,7 +169,7 @@ export default function Clientes() {
                   logoUrl={logoSrc(c.logoPath)}
                   fallback={initials(c.name)}
                   status={{ value: c.status, label: customerStatusLabel[c.status] }}
-                  meta={`${mp.length} ${mp.length === 1 ? "projeto" : "projetos"} · ${mi.length} ${mi.length === 1 ? "invoice" : "invoices"}`}
+                  meta={`${mp.length} ${mp.length === 1 ? "projeto" : "projetos"} · ${mi.length} ${mi.length === 1 ? "invoice" : "invoices"} · ${hours.isLoading || invoices.isLoading ? "…" : hours.isError || invoices.isError ? "saldo indisponível" : `${num(hourSummaries[c.id]?.balance ?? 0)}h saldo`}`}
                   art={arts[h % arts.length]}
                   seed={h % 97}
                   appearDelay={Math.min(i, 8) * 60}
