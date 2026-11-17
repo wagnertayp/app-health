@@ -389,6 +389,328 @@ export const RecordKind = {
   hours: 'hours',
 } as const;
 
+export interface AgentCapabilities {
+  autoReply: boolean;
+  transcribeAudio: boolean;
+  replyWithAudio: boolean;
+  analyzeImages: boolean;
+  analyzeDocuments: boolean;
+  reactToMessages: boolean;
+  conversationMemory: boolean;
+  humanHandoff: boolean;
+  useKnowledgeBase: boolean;
+  sendFiles: boolean;
+}
+
+export type AgentConfigurationInstanceMode = typeof AgentConfigurationInstanceMode[keyof typeof AgentConfigurationInstanceMode];
+
+
+export const AgentConfigurationInstanceMode = {
+  dedicated: 'dedicated',
+  shared: 'shared',
+} as const;
+
+export interface AgentConfiguration {
+  /** @maxLength 200 */
+  identity: string;
+  /** @maxLength 500 */
+  role: string;
+  /** @maxLength 5000 */
+  personality: string;
+  /** @maxLength 20000 */
+  instructions: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  model: string;
+  /**
+     * @minimum 0
+     * @maximum 2
+     */
+  temperature: number;
+  /**
+     * @minimum 1
+     * @maximum 32768
+     */
+  maxTokens: number;
+  capabilities: AgentCapabilities;
+  /**
+     * @minimum 0
+     * @maximum 3650
+     */
+  memoryRetentionDays: number;
+  instanceMode: AgentConfigurationInstanceMode;
+  /** @maxLength 500 */
+  evolutionBaseUrl: string;
+  /** @maxLength 200 */
+  evolutionInstanceName: string;
+  /** @maxLength 500 */
+  publicBaseUrl: string;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
+  inputCostPerMillion: number;
+  /**
+     * @minimum 0
+     * @maximum 100000
+     */
+  outputCostPerMillion: number;
+}
+
+export type AgentConfigurationResponseEvolutionStatus = typeof AgentConfigurationResponseEvolutionStatus[keyof typeof AgentConfigurationResponseEvolutionStatus];
+
+
+export const AgentConfigurationResponseEvolutionStatus = {
+  unknown: 'unknown',
+  connected: 'connected',
+  disconnected: 'disconnected',
+  not_configured: 'not_configured',
+  error: 'error',
+} as const;
+
+export interface AgentCredentialStatus {
+  openAiConfigured: boolean;
+  evolutionConfigured: boolean;
+  encryptionConfigured: boolean;
+}
+
+export interface AgentConfigurationResponse {
+  agentId: string;
+  config: AgentConfiguration;
+  credentials: AgentCredentialStatus;
+  evolutionStatus: AgentConfigurationResponseEvolutionStatus;
+  /** @nullable */
+  webhookUrl: string | null;
+}
+
+export interface AgentCredentialsInput {
+  /** @maxLength 500 */
+  openAiKey?: string;
+  /** @maxLength 500 */
+  evolutionApiKey?: string;
+  clearOpenAiKey?: boolean;
+  clearEvolutionApiKey?: boolean;
+}
+
+export interface SharedEvolutionInput {
+  /** @maxLength 500 */
+  baseUrl: string;
+  /** @maxLength 200 */
+  instanceName: string;
+  /** @maxLength 500 */
+  publicBaseUrl: string;
+  /** @maxLength 500 */
+  apiKey?: string;
+  clearApiKey?: boolean;
+}
+
+export type SharedEvolutionSettingsStatus = typeof SharedEvolutionSettingsStatus[keyof typeof SharedEvolutionSettingsStatus];
+
+
+export const SharedEvolutionSettingsStatus = {
+  unknown: 'unknown',
+  connected: 'connected',
+  disconnected: 'disconnected',
+  error: 'error',
+} as const;
+
+export interface SharedEvolutionSettings {
+  baseUrl: string;
+  instanceName: string;
+  publicBaseUrl: string;
+  apiKeyConfigured: boolean;
+  encryptionConfigured: boolean;
+  status: SharedEvolutionSettingsStatus;
+}
+
+export interface AgentConnectionTest {
+  connected: boolean;
+  message: string;
+  checkedAt: string;
+}
+
+export type AgentWhatsappStatusStatus = typeof AgentWhatsappStatusStatus[keyof typeof AgentWhatsappStatusStatus];
+
+
+export const AgentWhatsappStatusStatus = {
+  connected: 'connected',
+  connecting: 'connecting',
+  disconnected: 'disconnected',
+  error: 'error',
+} as const;
+
+export interface AgentWhatsappStatus {
+  status: AgentWhatsappStatusStatus;
+  /** @nullable */
+  qrCodeBase64: string | null;
+  message: string;
+}
+
+export interface AgentWebhookStatus {
+  configured: boolean;
+  webhookUrl: string;
+  message: string;
+}
+
+export type AgentConversationStatus = typeof AgentConversationStatus[keyof typeof AgentConversationStatus];
+
+
+export const AgentConversationStatus = {
+  active: 'active',
+  handoff: 'handoff',
+  closed: 'closed',
+} as const;
+
+export type AgentConversationMemory = { [key: string]: unknown };
+
+export interface AgentConversation {
+  id: string;
+  agentId: string;
+  contactId: string;
+  contactPhone: string;
+  contactName: string;
+  status: AgentConversationStatus;
+  summary: string;
+  memory: AgentConversationMemory;
+  lastMessageAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AgentConversationUpdateStatus = typeof AgentConversationUpdateStatus[keyof typeof AgentConversationUpdateStatus];
+
+
+export const AgentConversationUpdateStatus = {
+  active: 'active',
+  handoff: 'handoff',
+  closed: 'closed',
+} as const;
+
+export type AgentConversationUpdateMemory = { [key: string]: unknown };
+
+export interface AgentConversationUpdate {
+  status?: AgentConversationUpdateStatus;
+  /** @maxLength 10000 */
+  summary?: string;
+  memory?: AgentConversationUpdateMemory;
+}
+
+export type AgentMessageDirection = typeof AgentMessageDirection[keyof typeof AgentMessageDirection];
+
+
+export const AgentMessageDirection = {
+  inbound: 'inbound',
+  outbound: 'outbound',
+} as const;
+
+export type AgentMessageMessageType = typeof AgentMessageMessageType[keyof typeof AgentMessageMessageType];
+
+
+export const AgentMessageMessageType = {
+  text: 'text',
+  audio: 'audio',
+  image: 'image',
+  document: 'document',
+} as const;
+
+export interface AgentMessage {
+  id: string;
+  conversationId: string;
+  direction: AgentMessageDirection;
+  messageType: AgentMessageMessageType;
+  content: string;
+  mediaName: string;
+  tokens: number;
+  createdAt: string;
+}
+
+export type AgentSimulationTurnRole = typeof AgentSimulationTurnRole[keyof typeof AgentSimulationTurnRole];
+
+
+export const AgentSimulationTurnRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export interface AgentSimulationTurn {
+  role: AgentSimulationTurnRole;
+  /** @maxLength 10000 */
+  content: string;
+}
+
+export interface AgentSimulationInput {
+  /**
+     * @minLength 1
+     * @maxLength 10000
+     */
+  message: string;
+  /** @maxItems 30 */
+  history: AgentSimulationTurn[];
+}
+
+export interface AgentSimulationResponse {
+  reply: string;
+  tokensInput: number;
+  tokensOutput: number;
+  estimatedCost: number;
+}
+
+export type AgentExecutionStatus = typeof AgentExecutionStatus[keyof typeof AgentExecutionStatus];
+
+
+export const AgentExecutionStatus = {
+  success: 'success',
+  error: 'error',
+  skipped: 'skipped',
+} as const;
+
+export interface AgentExecution {
+  id: string;
+  status: AgentExecutionStatus;
+  tokensInput: number;
+  tokensOutput: number;
+  estimatedCost: number;
+  durationMs: number;
+  errorMessage: string;
+  createdAt: string;
+}
+
+export interface AgentMetrics {
+  received: number;
+  responded: number;
+  conversationsOpen: number;
+  tokensUsed: number;
+  estimatedCost: number;
+  errors: number;
+  executions: AgentExecution[];
+}
+
+export interface AgentKnowledge {
+  id: string;
+  agentId: string;
+  title: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AgentKnowledgeInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /**
+     * @minLength 1
+     * @maxLength 20000
+     */
+  content: string;
+}
+
+export interface EvolutionWebhookInput { [key: string]: unknown }
+
 export type RecordInputPriority = typeof RecordInputPriority[keyof typeof RecordInputPriority];
 
 
@@ -479,5 +801,9 @@ returnTo?: string;
 
 export type GetOverviewParams = {
 days?: number;
+};
+
+export type SimulateAgentConversation503 = {
+  error: string;
 };
 

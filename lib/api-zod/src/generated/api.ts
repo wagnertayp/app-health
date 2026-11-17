@@ -1257,6 +1257,522 @@ export const DeleteInvoiceParams = zod.object({
 export const DeleteInvoiceResponse = zod.void()
 
 
+export const GetAgentConfigurationParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const getAgentConfigurationResponseConfigIdentityMax = 200;
+
+export const getAgentConfigurationResponseConfigRoleMax = 500;
+
+export const getAgentConfigurationResponseConfigPersonalityMax = 5000;
+
+export const getAgentConfigurationResponseConfigInstructionsMax = 20000;
+
+export const getAgentConfigurationResponseConfigModelMax = 100;
+
+export const getAgentConfigurationResponseConfigTemperatureMin = 0;
+export const getAgentConfigurationResponseConfigTemperatureMax = 2;
+
+export const getAgentConfigurationResponseConfigMaxTokensMax = 32768;
+
+export const getAgentConfigurationResponseConfigMemoryRetentionDaysMin = 0;
+export const getAgentConfigurationResponseConfigMemoryRetentionDaysMax = 3650;
+
+export const getAgentConfigurationResponseConfigEvolutionBaseUrlMax = 500;
+
+export const getAgentConfigurationResponseConfigEvolutionInstanceNameMax = 200;
+
+export const getAgentConfigurationResponseConfigPublicBaseUrlMax = 500;
+
+export const getAgentConfigurationResponseConfigInputCostPerMillionMin = 0;
+export const getAgentConfigurationResponseConfigInputCostPerMillionMax = 100000;
+
+export const getAgentConfigurationResponseConfigOutputCostPerMillionMin = 0;
+export const getAgentConfigurationResponseConfigOutputCostPerMillionMax = 100000;
+
+
+
+export const GetAgentConfigurationResponse = zod.object({
+  "agentId": zod.string(),
+  "config": zod.object({
+  "identity": zod.string().max(getAgentConfigurationResponseConfigIdentityMax),
+  "role": zod.string().max(getAgentConfigurationResponseConfigRoleMax),
+  "personality": zod.string().max(getAgentConfigurationResponseConfigPersonalityMax),
+  "instructions": zod.string().max(getAgentConfigurationResponseConfigInstructionsMax),
+  "model": zod.string().min(1).max(getAgentConfigurationResponseConfigModelMax),
+  "temperature": zod.number().min(getAgentConfigurationResponseConfigTemperatureMin).max(getAgentConfigurationResponseConfigTemperatureMax),
+  "maxTokens": zod.number().int().min(1).max(getAgentConfigurationResponseConfigMaxTokensMax),
+  "capabilities": zod.object({
+  "autoReply": zod.boolean(),
+  "transcribeAudio": zod.boolean(),
+  "replyWithAudio": zod.boolean(),
+  "analyzeImages": zod.boolean(),
+  "analyzeDocuments": zod.boolean(),
+  "reactToMessages": zod.boolean(),
+  "conversationMemory": zod.boolean(),
+  "humanHandoff": zod.boolean(),
+  "useKnowledgeBase": zod.boolean(),
+  "sendFiles": zod.boolean()
+}),
+  "memoryRetentionDays": zod.number().int().min(getAgentConfigurationResponseConfigMemoryRetentionDaysMin).max(getAgentConfigurationResponseConfigMemoryRetentionDaysMax),
+  "instanceMode": zod.enum(['dedicated', 'shared']),
+  "evolutionBaseUrl": zod.string().max(getAgentConfigurationResponseConfigEvolutionBaseUrlMax),
+  "evolutionInstanceName": zod.string().max(getAgentConfigurationResponseConfigEvolutionInstanceNameMax),
+  "publicBaseUrl": zod.string().max(getAgentConfigurationResponseConfigPublicBaseUrlMax),
+  "inputCostPerMillion": zod.number().min(getAgentConfigurationResponseConfigInputCostPerMillionMin).max(getAgentConfigurationResponseConfigInputCostPerMillionMax),
+  "outputCostPerMillion": zod.number().min(getAgentConfigurationResponseConfigOutputCostPerMillionMin).max(getAgentConfigurationResponseConfigOutputCostPerMillionMax)
+}),
+  "credentials": zod.object({
+  "openAiConfigured": zod.boolean(),
+  "evolutionConfigured": zod.boolean(),
+  "encryptionConfigured": zod.boolean()
+}),
+  "evolutionStatus": zod.enum(['unknown', 'connected', 'disconnected', 'not_configured', 'error']),
+  "webhookUrl": zod.string().nullable()
+})
+
+
+export const UpdateAgentConfigurationParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const updateAgentConfigurationBodyIdentityMax = 200;
+
+export const updateAgentConfigurationBodyRoleMax = 500;
+
+export const updateAgentConfigurationBodyPersonalityMax = 5000;
+
+export const updateAgentConfigurationBodyInstructionsMax = 20000;
+
+export const updateAgentConfigurationBodyModelMax = 100;
+
+export const updateAgentConfigurationBodyTemperatureMin = 0;
+export const updateAgentConfigurationBodyTemperatureMax = 2;
+
+export const updateAgentConfigurationBodyMaxTokensMax = 32768;
+
+export const updateAgentConfigurationBodyMemoryRetentionDaysMin = 0;
+export const updateAgentConfigurationBodyMemoryRetentionDaysMax = 3650;
+
+export const updateAgentConfigurationBodyEvolutionBaseUrlMax = 500;
+
+export const updateAgentConfigurationBodyEvolutionInstanceNameMax = 200;
+
+export const updateAgentConfigurationBodyPublicBaseUrlMax = 500;
+
+export const updateAgentConfigurationBodyInputCostPerMillionMin = 0;
+export const updateAgentConfigurationBodyInputCostPerMillionMax = 100000;
+
+export const updateAgentConfigurationBodyOutputCostPerMillionMin = 0;
+export const updateAgentConfigurationBodyOutputCostPerMillionMax = 100000;
+
+
+
+export const UpdateAgentConfigurationBody = zod.object({
+  "identity": zod.string().max(updateAgentConfigurationBodyIdentityMax),
+  "role": zod.string().max(updateAgentConfigurationBodyRoleMax),
+  "personality": zod.string().max(updateAgentConfigurationBodyPersonalityMax),
+  "instructions": zod.string().max(updateAgentConfigurationBodyInstructionsMax),
+  "model": zod.string().min(1).max(updateAgentConfigurationBodyModelMax),
+  "temperature": zod.number().min(updateAgentConfigurationBodyTemperatureMin).max(updateAgentConfigurationBodyTemperatureMax),
+  "maxTokens": zod.number().int().min(1).max(updateAgentConfigurationBodyMaxTokensMax),
+  "capabilities": zod.object({
+  "autoReply": zod.boolean(),
+  "transcribeAudio": zod.boolean(),
+  "replyWithAudio": zod.boolean(),
+  "analyzeImages": zod.boolean(),
+  "analyzeDocuments": zod.boolean(),
+  "reactToMessages": zod.boolean(),
+  "conversationMemory": zod.boolean(),
+  "humanHandoff": zod.boolean(),
+  "useKnowledgeBase": zod.boolean(),
+  "sendFiles": zod.boolean()
+}),
+  "memoryRetentionDays": zod.number().int().min(updateAgentConfigurationBodyMemoryRetentionDaysMin).max(updateAgentConfigurationBodyMemoryRetentionDaysMax),
+  "instanceMode": zod.enum(['dedicated', 'shared']),
+  "evolutionBaseUrl": zod.string().max(updateAgentConfigurationBodyEvolutionBaseUrlMax),
+  "evolutionInstanceName": zod.string().max(updateAgentConfigurationBodyEvolutionInstanceNameMax),
+  "publicBaseUrl": zod.string().max(updateAgentConfigurationBodyPublicBaseUrlMax),
+  "inputCostPerMillion": zod.number().min(updateAgentConfigurationBodyInputCostPerMillionMin).max(updateAgentConfigurationBodyInputCostPerMillionMax),
+  "outputCostPerMillion": zod.number().min(updateAgentConfigurationBodyOutputCostPerMillionMin).max(updateAgentConfigurationBodyOutputCostPerMillionMax)
+})
+
+export const updateAgentConfigurationResponseConfigIdentityMax = 200;
+
+export const updateAgentConfigurationResponseConfigRoleMax = 500;
+
+export const updateAgentConfigurationResponseConfigPersonalityMax = 5000;
+
+export const updateAgentConfigurationResponseConfigInstructionsMax = 20000;
+
+export const updateAgentConfigurationResponseConfigModelMax = 100;
+
+export const updateAgentConfigurationResponseConfigTemperatureMin = 0;
+export const updateAgentConfigurationResponseConfigTemperatureMax = 2;
+
+export const updateAgentConfigurationResponseConfigMaxTokensMax = 32768;
+
+export const updateAgentConfigurationResponseConfigMemoryRetentionDaysMin = 0;
+export const updateAgentConfigurationResponseConfigMemoryRetentionDaysMax = 3650;
+
+export const updateAgentConfigurationResponseConfigEvolutionBaseUrlMax = 500;
+
+export const updateAgentConfigurationResponseConfigEvolutionInstanceNameMax = 200;
+
+export const updateAgentConfigurationResponseConfigPublicBaseUrlMax = 500;
+
+export const updateAgentConfigurationResponseConfigInputCostPerMillionMin = 0;
+export const updateAgentConfigurationResponseConfigInputCostPerMillionMax = 100000;
+
+export const updateAgentConfigurationResponseConfigOutputCostPerMillionMin = 0;
+export const updateAgentConfigurationResponseConfigOutputCostPerMillionMax = 100000;
+
+
+
+export const UpdateAgentConfigurationResponse = zod.object({
+  "agentId": zod.string(),
+  "config": zod.object({
+  "identity": zod.string().max(updateAgentConfigurationResponseConfigIdentityMax),
+  "role": zod.string().max(updateAgentConfigurationResponseConfigRoleMax),
+  "personality": zod.string().max(updateAgentConfigurationResponseConfigPersonalityMax),
+  "instructions": zod.string().max(updateAgentConfigurationResponseConfigInstructionsMax),
+  "model": zod.string().min(1).max(updateAgentConfigurationResponseConfigModelMax),
+  "temperature": zod.number().min(updateAgentConfigurationResponseConfigTemperatureMin).max(updateAgentConfigurationResponseConfigTemperatureMax),
+  "maxTokens": zod.number().int().min(1).max(updateAgentConfigurationResponseConfigMaxTokensMax),
+  "capabilities": zod.object({
+  "autoReply": zod.boolean(),
+  "transcribeAudio": zod.boolean(),
+  "replyWithAudio": zod.boolean(),
+  "analyzeImages": zod.boolean(),
+  "analyzeDocuments": zod.boolean(),
+  "reactToMessages": zod.boolean(),
+  "conversationMemory": zod.boolean(),
+  "humanHandoff": zod.boolean(),
+  "useKnowledgeBase": zod.boolean(),
+  "sendFiles": zod.boolean()
+}),
+  "memoryRetentionDays": zod.number().int().min(updateAgentConfigurationResponseConfigMemoryRetentionDaysMin).max(updateAgentConfigurationResponseConfigMemoryRetentionDaysMax),
+  "instanceMode": zod.enum(['dedicated', 'shared']),
+  "evolutionBaseUrl": zod.string().max(updateAgentConfigurationResponseConfigEvolutionBaseUrlMax),
+  "evolutionInstanceName": zod.string().max(updateAgentConfigurationResponseConfigEvolutionInstanceNameMax),
+  "publicBaseUrl": zod.string().max(updateAgentConfigurationResponseConfigPublicBaseUrlMax),
+  "inputCostPerMillion": zod.number().min(updateAgentConfigurationResponseConfigInputCostPerMillionMin).max(updateAgentConfigurationResponseConfigInputCostPerMillionMax),
+  "outputCostPerMillion": zod.number().min(updateAgentConfigurationResponseConfigOutputCostPerMillionMin).max(updateAgentConfigurationResponseConfigOutputCostPerMillionMax)
+}),
+  "credentials": zod.object({
+  "openAiConfigured": zod.boolean(),
+  "evolutionConfigured": zod.boolean(),
+  "encryptionConfigured": zod.boolean()
+}),
+  "evolutionStatus": zod.enum(['unknown', 'connected', 'disconnected', 'not_configured', 'error']),
+  "webhookUrl": zod.string().nullable()
+})
+
+
+export const UpdateAgentCredentialsParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const updateAgentCredentialsBodyOpenAiKeyMax = 500;
+
+export const updateAgentCredentialsBodyEvolutionApiKeyMax = 500;
+
+
+
+export const UpdateAgentCredentialsBody = zod.object({
+  "openAiKey": zod.string().max(updateAgentCredentialsBodyOpenAiKeyMax).optional(),
+  "evolutionApiKey": zod.string().max(updateAgentCredentialsBodyEvolutionApiKeyMax).optional(),
+  "clearOpenAiKey": zod.boolean().optional(),
+  "clearEvolutionApiKey": zod.boolean().optional()
+})
+
+export const UpdateAgentCredentialsResponse = zod.object({
+  "openAiConfigured": zod.boolean(),
+  "evolutionConfigured": zod.boolean(),
+  "encryptionConfigured": zod.boolean()
+})
+
+
+export const TestAgentOpenAiConnectionParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const TestAgentOpenAiConnectionResponse = zod.object({
+  "connected": zod.boolean(),
+  "message": zod.string(),
+  "checkedAt": zod.string()
+})
+
+
+export const TestAgentEvolutionConnectionParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const TestAgentEvolutionConnectionResponse = zod.object({
+  "connected": zod.boolean(),
+  "message": zod.string(),
+  "checkedAt": zod.string()
+})
+
+
+export const GetSharedEvolutionSettingsResponse = zod.object({
+  "baseUrl": zod.string(),
+  "instanceName": zod.string(),
+  "publicBaseUrl": zod.string(),
+  "apiKeyConfigured": zod.boolean(),
+  "encryptionConfigured": zod.boolean(),
+  "status": zod.enum(['unknown', 'connected', 'disconnected', 'error'])
+})
+
+
+export const updateSharedEvolutionSettingsBodyBaseUrlMax = 500;
+
+export const updateSharedEvolutionSettingsBodyInstanceNameMax = 200;
+
+export const updateSharedEvolutionSettingsBodyPublicBaseUrlMax = 500;
+
+export const updateSharedEvolutionSettingsBodyApiKeyMax = 500;
+
+
+
+export const UpdateSharedEvolutionSettingsBody = zod.object({
+  "baseUrl": zod.string().max(updateSharedEvolutionSettingsBodyBaseUrlMax),
+  "instanceName": zod.string().max(updateSharedEvolutionSettingsBodyInstanceNameMax),
+  "publicBaseUrl": zod.string().max(updateSharedEvolutionSettingsBodyPublicBaseUrlMax),
+  "apiKey": zod.string().max(updateSharedEvolutionSettingsBodyApiKeyMax).optional(),
+  "clearApiKey": zod.boolean().optional()
+})
+
+export const UpdateSharedEvolutionSettingsResponse = zod.object({
+  "baseUrl": zod.string(),
+  "instanceName": zod.string(),
+  "publicBaseUrl": zod.string(),
+  "apiKeyConfigured": zod.boolean(),
+  "encryptionConfigured": zod.boolean(),
+  "status": zod.enum(['unknown', 'connected', 'disconnected', 'error'])
+})
+
+
+export const ConnectAgentWhatsappParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const ConnectAgentWhatsappResponse = zod.object({
+  "status": zod.enum(['connected', 'connecting', 'disconnected', 'error']),
+  "qrCodeBase64": zod.string().nullable(),
+  "message": zod.string()
+})
+
+
+export const DisconnectAgentWhatsappParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const DisconnectAgentWhatsappResponse = zod.object({
+  "status": zod.enum(['connected', 'connecting', 'disconnected', 'error']),
+  "qrCodeBase64": zod.string().nullable(),
+  "message": zod.string()
+})
+
+
+export const ConfigureAgentWebhookParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const ConfigureAgentWebhookResponse = zod.object({
+  "configured": zod.boolean(),
+  "webhookUrl": zod.string(),
+  "message": zod.string()
+})
+
+
+export const ListAgentConversationsParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const ListAgentConversationsResponseItem = zod.object({
+  "id": zod.string(),
+  "agentId": zod.string(),
+  "contactId": zod.string(),
+  "contactPhone": zod.string(),
+  "contactName": zod.string(),
+  "status": zod.enum(['active', 'handoff', 'closed']),
+  "summary": zod.string(),
+  "memory": zod.record(zod.string(), zod.unknown()),
+  "lastMessageAt": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListAgentConversationsResponse = zod.array(ListAgentConversationsResponseItem)
+
+
+export const ListAgentMessagesParams = zod.object({
+  "agentId": zod.coerce.string(),
+  "conversationId": zod.coerce.string()
+})
+
+export const ListAgentMessagesResponseItem = zod.object({
+  "id": zod.string(),
+  "conversationId": zod.string(),
+  "direction": zod.enum(['inbound', 'outbound']),
+  "messageType": zod.enum(['text', 'audio', 'image', 'document']),
+  "content": zod.string(),
+  "mediaName": zod.string(),
+  "tokens": zod.number().int(),
+  "createdAt": zod.string()
+})
+export const ListAgentMessagesResponse = zod.array(ListAgentMessagesResponseItem)
+
+
+export const UpdateAgentConversationParams = zod.object({
+  "agentId": zod.coerce.string(),
+  "conversationId": zod.coerce.string()
+})
+
+export const updateAgentConversationBodySummaryMax = 10000;
+
+
+
+export const UpdateAgentConversationBody = zod.object({
+  "status": zod.enum(['active', 'handoff', 'closed']).optional(),
+  "summary": zod.string().max(updateAgentConversationBodySummaryMax).optional(),
+  "memory": zod.record(zod.string(), zod.unknown()).optional()
+})
+
+export const UpdateAgentConversationResponse = zod.object({
+  "id": zod.string(),
+  "agentId": zod.string(),
+  "contactId": zod.string(),
+  "contactPhone": zod.string(),
+  "contactName": zod.string(),
+  "status": zod.enum(['active', 'handoff', 'closed']),
+  "summary": zod.string(),
+  "memory": zod.record(zod.string(), zod.unknown()),
+  "lastMessageAt": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+export const DeleteAgentConversationParams = zod.object({
+  "agentId": zod.coerce.string(),
+  "conversationId": zod.coerce.string()
+})
+
+export const DeleteAgentConversationResponse = zod.void()
+
+
+export const SimulateAgentConversationParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const simulateAgentConversationBodyMessageMax = 10000;
+
+export const simulateAgentConversationBodyHistoryItemContentMax = 10000;
+
+export const simulateAgentConversationBodyHistoryMax = 30;
+
+
+
+export const SimulateAgentConversationBody = zod.object({
+  "message": zod.string().min(1).max(simulateAgentConversationBodyMessageMax),
+  "history": zod.array(zod.object({
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string().max(simulateAgentConversationBodyHistoryItemContentMax)
+})).max(simulateAgentConversationBodyHistoryMax)
+})
+
+export const SimulateAgentConversationResponse = zod.object({
+  "reply": zod.string(),
+  "tokensInput": zod.number().int(),
+  "tokensOutput": zod.number().int(),
+  "estimatedCost": zod.number()
+})
+
+
+export const GetAgentMetricsParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const GetAgentMetricsResponse = zod.object({
+  "received": zod.number().int(),
+  "responded": zod.number().int(),
+  "conversationsOpen": zod.number().int(),
+  "tokensUsed": zod.number().int(),
+  "estimatedCost": zod.number(),
+  "errors": zod.number().int(),
+  "executions": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.enum(['success', 'error', 'skipped']),
+  "tokensInput": zod.number().int(),
+  "tokensOutput": zod.number().int(),
+  "estimatedCost": zod.number(),
+  "durationMs": zod.number().int(),
+  "errorMessage": zod.string(),
+  "createdAt": zod.string()
+}))
+})
+
+
+export const ListAgentKnowledgeParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const ListAgentKnowledgeResponseItem = zod.object({
+  "id": zod.string(),
+  "agentId": zod.string(),
+  "title": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+export const ListAgentKnowledgeResponse = zod.array(ListAgentKnowledgeResponseItem)
+
+
+export const CreateAgentKnowledgeParams = zod.object({
+  "agentId": zod.coerce.string()
+})
+
+export const createAgentKnowledgeBodyTitleMax = 200;
+
+export const createAgentKnowledgeBodyContentMax = 20000;
+
+
+
+export const CreateAgentKnowledgeBody = zod.object({
+  "title": zod.string().min(1).max(createAgentKnowledgeBodyTitleMax),
+  "content": zod.string().min(1).max(createAgentKnowledgeBodyContentMax)
+})
+
+export const CreateAgentKnowledgeResponse = zod.object({
+  "id": zod.string(),
+  "agentId": zod.string(),
+  "title": zod.string(),
+  "content": zod.string(),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string()
+})
+
+
+export const DeleteAgentKnowledgeParams = zod.object({
+  "agentId": zod.coerce.string(),
+  "knowledgeId": zod.coerce.string()
+})
+
+export const DeleteAgentKnowledgeResponse = zod.void()
+
+
+export const ReceiveEvolutionWebhookParams = zod.object({
+  "agentId": zod.coerce.string(),
+  "token": zod.coerce.string()
+})
+
+export const ReceiveEvolutionWebhookBody = zod.record(zod.string(), zod.unknown())
+
+export const ReceiveEvolutionWebhookResponse = zod.void()
+
+
 export const ListRecordsParams = zod.object({
   "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours'])
 })

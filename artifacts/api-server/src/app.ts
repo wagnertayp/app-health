@@ -4,6 +4,8 @@ import router from "./routes";
 import cookieParser from "cookie-parser";
 import { authMiddleware } from "./middlewares/authMiddleware";
 import { logger } from "./lib/logger";
+import evolutionWebhookRouter from "./routes/evolution-webhook";
+import { redactWebhookTokenFromUrl } from "./lib/agent-security";
 
 const app: Express = express();
 
@@ -15,7 +17,7 @@ app.use(
         return {
           id: req.id,
           method: req.method,
-          url: req.url?.split("?")[0],
+          url: req.url ? redactWebhookTokenFromUrl(req.url) : undefined,
         };
       },
       res(res) {
@@ -28,7 +30,8 @@ app.use(
 );
 app.disable("x-powered-by");
 app.use(cookieParser());
-app.use(express.json());
+app.use("/api/webhooks/evolution", express.json({ limit: "18mb" }), evolutionWebhookRouter);
+app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(authMiddleware);
 app.use((req, res, next) => {

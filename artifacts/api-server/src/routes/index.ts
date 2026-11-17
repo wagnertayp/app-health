@@ -7,6 +7,7 @@ import overviewRouter from "./overview";
 import authRouter from "./auth";
 import storageRouter from "./storage";
 import customerEntriesRouter from "./customer-entries";
+import agentsRouter from "./agents";
 import { requireAdmin } from "../middlewares/authMiddleware";
 
 const router: IRouter = Router();
@@ -23,5 +24,6 @@ router.use(catalogRouter);
 router.use(invoiceRouter);
 router.use(recordsRouter);
 router.use(overviewRouter);
+router.use(agentsRouter);
 
 export default router;

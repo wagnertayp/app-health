@@ -353,6 +353,248 @@ paths:
       operationId: deleteInvoice
       responses:
         "204": { description: Invoice permanently deleted }
+  /agents/{agentId}/configuration:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getAgentConfiguration
+      responses:
+        "200":
+          description: Agent configuration with credential presence only
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentConfigurationResponse" }
+    put:
+      operationId: updateAgentConfiguration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentConfiguration" }
+      responses:
+        "200":
+          description: Updated agent configuration
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentConfigurationResponse" }
+  /agents/{agentId}/credentials:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: updateAgentCredentials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentCredentialsInput" }
+      responses:
+        "200":
+          description: Credential presence only; secret values are never returned
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentCredentialStatus" }
+  /agents/{agentId}/connections/openai/test:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: testAgentOpenAiConnection
+      responses:
+        "200":
+          description: OpenAI connection test
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentConnectionTest" }
+  /agents/{agentId}/connections/evolution/test:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: testAgentEvolutionConnection
+      responses:
+        "200":
+          description: Evolution API connection test
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentConnectionTest" }
+  /agents/shared/evolution:
+    get:
+      operationId: getSharedEvolutionSettings
+      responses:
+        "200":
+          description: Shared Evolution API configuration with credential presence only
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SharedEvolutionSettings" }
+    put:
+      operationId: updateSharedEvolutionSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/SharedEvolutionInput" }
+      responses:
+        "200":
+          description: Updated shared Evolution API configuration
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SharedEvolutionSettings" }
+  /agents/{agentId}/whatsapp/connect:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: connectAgentWhatsapp
+      responses:
+        "200":
+          description: WhatsApp connection state and optional QR code
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentWhatsappStatus" }
+  /agents/{agentId}/whatsapp/disconnect:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: disconnectAgentWhatsapp
+      responses:
+        "200":
+          description: WhatsApp disconnection state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentWhatsappStatus" }
+  /agents/{agentId}/whatsapp/webhook:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: configureAgentWebhook
+      responses:
+        "200":
+          description: Webhook address and configuration result
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentWebhookStatus" }
+  /agents/{agentId}/conversations:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listAgentConversations
+      responses:
+        "200":
+          description: Recent conversations for this agent
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AgentConversation" } }
+  /agents/{agentId}/conversations/{conversationId}/messages:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+      - { name: conversationId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listAgentMessages
+      responses:
+        "200":
+          description: Conversation messages
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AgentMessage" } }
+  /agents/{agentId}/conversations/{conversationId}:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+      - { name: conversationId, in: path, required: true, schema: { type: string } }
+    patch:
+      operationId: updateAgentConversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentConversationUpdate" }
+      responses:
+        "200":
+          description: Updated conversation state or memory
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentConversation" }
+    delete:
+      operationId: deleteAgentConversation
+      responses:
+        "204": { description: Conversation and stored messages deleted }
+  /agents/{agentId}/simulate:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: simulateAgentConversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentSimulationInput" }
+      responses:
+        "200":
+          description: Simulated agent reply
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentSimulationResponse" }
+        "503":
+          description: OpenAI credentials are not configured
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string }
+  /agents/{agentId}/metrics:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getAgentMetrics
+      responses:
+        "200":
+          description: Agent usage and execution metrics
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentMetrics" }
+  /agents/{agentId}/knowledge:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listAgentKnowledge
+      responses:
+        "200":
+          description: Agent knowledge base entries
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AgentKnowledge" } }
+    post:
+      operationId: createAgentKnowledge
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AgentKnowledgeInput" }
+      responses:
+        "201":
+          description: Knowledge base entry created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AgentKnowledge" }
+  /agents/{agentId}/knowledge/{knowledgeId}:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+      - { name: knowledgeId, in: path, required: true, schema: { type: string } }
+    delete:
+      operationId: deleteAgentKnowledge
+      responses:
+        "204": { description: Knowledge base entry deleted }
+  /webhooks/evolution/{agentId}/{token}:
+    parameters:
+      - { name: agentId, in: path, required: true, schema: { type: string } }
+      - { name: token, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: receiveEvolutionWebhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EvolutionWebhookInput" }
+      responses:
+        "202": { description: Event accepted or ignored as duplicate }
   /records/{kind}:
     parameters:
       - { name: kind, in: path, required: true, schema: { $ref: "#/components/schemas/RecordKind" } }
@@ -602,6 +844,202 @@ components:
     RecordKind:
       type: string
       enum: [leads, projects, transactions, appointments, agents, tracking, hours]
+    AgentCapabilities:
+      type: object
+      required: [autoReply, transcribeAudio, replyWithAudio, analyzeImages, analyzeDocuments, reactToMessages, conversationMemory, humanHandoff, useKnowledgeBase, sendFiles]
+      properties:
+        autoReply: { type: boolean }
+        transcribeAudio: { type: boolean }
+        replyWithAudio: { type: boolean }
+        analyzeImages: { type: boolean }
+        analyzeDocuments: { type: boolean }
+        reactToMessages: { type: boolean }
+        conversationMemory: { type: boolean }
+        humanHandoff: { type: boolean }
+        useKnowledgeBase: { type: boolean }
+        sendFiles: { type: boolean }
+    AgentConfiguration:
+      type: object
+      required: [identity, role, personality, instructions, model, temperature, maxTokens, capabilities, memoryRetentionDays, instanceMode, evolutionBaseUrl, evolutionInstanceName, publicBaseUrl, inputCostPerMillion, outputCostPerMillion]
+      properties:
+        identity: { type: string, maxLength: 200 }
+        role: { type: string, maxLength: 500 }
+        personality: { type: string, maxLength: 5000 }
+        instructions: { type: string, maxLength: 20000 }
+        model: { type: string, minLength: 1, maxLength: 100 }
+        temperature: { type: number, minimum: 0, maximum: 2 }
+        maxTokens: { type: integer, minimum: 1, maximum: 32768 }
+        capabilities: { $ref: "#/components/schemas/AgentCapabilities" }
+        memoryRetentionDays: { type: integer, minimum: 0, maximum: 3650 }
+        instanceMode: { type: string, enum: [dedicated, shared] }
+        evolutionBaseUrl: { type: string, maxLength: 500 }
+        evolutionInstanceName: { type: string, maxLength: 200 }
+        publicBaseUrl: { type: string, maxLength: 500 }
+        inputCostPerMillion: { type: number, minimum: 0, maximum: 100000 }
+        outputCostPerMillion: { type: number, minimum: 0, maximum: 100000 }
+    AgentConfigurationResponse:
+      type: object
+      required: [agentId, config, credentials, evolutionStatus, webhookUrl]
+      properties:
+        agentId: { type: string }
+        config: { $ref: "#/components/schemas/AgentConfiguration" }
+        credentials: { $ref: "#/components/schemas/AgentCredentialStatus" }
+        evolutionStatus: { type: string, enum: [unknown, connected, disconnected, not_configured, error] }
+        webhookUrl: { type: ["string", "null"] }
+    AgentCredentialsInput:
+      type: object
+      properties:
+        openAiKey: { type: string, maxLength: 500 }
+        evolutionApiKey: { type: string, maxLength: 500 }
+        clearOpenAiKey: { type: boolean }
+        clearEvolutionApiKey: { type: boolean }
+    AgentCredentialStatus:
+      type: object
+      required: [openAiConfigured, evolutionConfigured, encryptionConfigured]
+      properties:
+        openAiConfigured: { type: boolean }
+        evolutionConfigured: { type: boolean }
+        encryptionConfigured: { type: boolean }
+    SharedEvolutionInput:
+      type: object
+      required: [baseUrl, instanceName, publicBaseUrl]
+      properties:
+        baseUrl: { type: string, maxLength: 500 }
+        instanceName: { type: string, maxLength: 200 }
+        publicBaseUrl: { type: string, maxLength: 500 }
+        apiKey: { type: string, maxLength: 500 }
+        clearApiKey: { type: boolean }
+    SharedEvolutionSettings:
+      type: object
+      required: [baseUrl, instanceName, publicBaseUrl, apiKeyConfigured, encryptionConfigured, status]
+      properties:
+        baseUrl: { type: string }
+        instanceName: { type: string }
+        publicBaseUrl: { type: string }
+        apiKeyConfigured: { type: boolean }
+        encryptionConfigured: { type: boolean }
+        status: { type: string, enum: [unknown, connected, disconnected, error] }
+    AgentConnectionTest:
+      type: object
+      required: [connected, message, checkedAt]
+      properties:
+        connected: { type: boolean }
+        message: { type: string }
+        checkedAt: { type: string }
+    AgentWhatsappStatus:
+      type: object
+      required: [status, qrCodeBase64, message]
+      properties:
+        status: { type: string, enum: [connected, connecting, disconnected, error] }
+        qrCodeBase64: { type: ["string", "null"] }
+        message: { type: string }
+    AgentWebhookStatus:
+      type: object
+      required: [configured, webhookUrl, message]
+      properties:
+        configured: { type: boolean }
+        webhookUrl: { type: string }
+        message: { type: string }
+    AgentConversation:
+      type: object
+      required: [id, agentId, contactId, contactPhone, contactName, status, summary, memory, lastMessageAt, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        agentId: { type: string }
+        contactId: { type: string }
+        contactPhone: { type: string }
+        contactName: { type: string }
+        status: { type: string, enum: [active, handoff, closed] }
+        summary: { type: string }
+        memory: { type: object, additionalProperties: true }
+        lastMessageAt: { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+    AgentConversationUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [active, handoff, closed] }
+        summary: { type: string, maxLength: 10000 }
+        memory: { type: object, additionalProperties: true }
+    AgentMessage:
+      type: object
+      required: [id, conversationId, direction, messageType, content, mediaName, tokens, createdAt]
+      properties:
+        id: { type: string }
+        conversationId: { type: string }
+        direction: { type: string, enum: [inbound, outbound] }
+        messageType: { type: string, enum: [text, audio, image, document] }
+        content: { type: string }
+        mediaName: { type: string }
+        tokens: { type: integer }
+        createdAt: { type: string }
+    AgentSimulationInput:
+      type: object
+      required: [message, history]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 10000 }
+        history:
+          type: array
+          maxItems: 30
+          items: { $ref: "#/components/schemas/AgentSimulationTurn" }
+    AgentSimulationTurn:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string, maxLength: 10000 }
+    AgentSimulationResponse:
+      type: object
+      required: [reply, tokensInput, tokensOutput, estimatedCost]
+      properties:
+        reply: { type: string }
+        tokensInput: { type: integer }
+        tokensOutput: { type: integer }
+        estimatedCost: { type: number }
+    AgentExecution:
+      type: object
+      required: [id, status, tokensInput, tokensOutput, estimatedCost, durationMs, errorMessage, createdAt]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [success, error, skipped] }
+        tokensInput: { type: integer }
+        tokensOutput: { type: integer }
+        estimatedCost: { type: number }
+        durationMs: { type: integer }
+        errorMessage: { type: string }
+        createdAt: { type: string }
+    AgentMetrics:
+      type: object
+      required: [received, responded, conversationsOpen, tokensUsed, estimatedCost, errors, executions]
+      properties:
+        received: { type: integer }
+        responded: { type: integer }
+        conversationsOpen: { type: integer }
+        tokensUsed: { type: integer }
+        estimatedCost: { type: number }
+        errors: { type: integer }
+        executions:
+          type: array
+          items: { $ref: "#/components/schemas/AgentExecution" }
+    AgentKnowledge:
+      type: object
+      required: [id, agentId, title, content, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        agentId: { type: string }
+        title: { type: string }
+        content: { type: string }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+    AgentKnowledgeInput:
+      type: object
+      required: [title, content]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        content: { type: string, minLength: 1, maxLength: 20000 }
+    EvolutionWebhookInput:
+      type: object
+      additionalProperties: true
     RecordInput:
       type: object
       required: [title, status, description, responsible, customerId, value, date, endDate, priority, tags, metadata]
