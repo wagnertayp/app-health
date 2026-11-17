@@ -56,12 +56,10 @@ export default function Invoices() {
                     <Td><Pill tone={invoiceStatusTone[k]}>{invoiceStatusLabel[k]}</Pill></Td>
                     <Td className="num text-right font-medium">{brl(i.total)}</Td>
                     <Td>
-                      {i.status === "draft" ? (
-                        <div className="flex items-center gap-1">
-                          <Button variant="outline" size="sm" asChild data-testid={`button-edit-${i.id}`}><Link href={`/invoices/${i.id}/editar`}><Pencil className="mr-1.5 h-3.5 w-3.5" />Editar</Link></Button>
-                          <Button variant="outline" size="sm" className="text-destructive" onClick={() => setToDelete(i)} data-testid={`button-delete-${i.id}`}><Trash2 className="mr-1.5 h-3.5 w-3.5" />Excluir</Button>
-                        </div>
-                      ) : <span className="text-xs text-muted-foreground">—</span>}
+                      <div className="flex items-center gap-1">
+                        {i.status === "draft" && <Button variant="outline" size="sm" asChild data-testid={`button-edit-${i.id}`}><Link href={`/invoices/${i.id}/editar`}><Pencil className="mr-1.5 h-3.5 w-3.5" />Editar</Link></Button>}
+                        <Button variant="outline" size="sm" className="text-destructive" onClick={() => setToDelete(i)} data-testid={`button-delete-${i.id}`}><Trash2 className="mr-1.5 h-3.5 w-3.5" />Excluir</Button>
+                      </div>
                     </Td>
                   </tr>
                 );
@@ -74,9 +72,9 @@ export default function Invoices() {
       <Confirm
         open={!!toDelete}
         onOpenChange={(open) => !open && setToDelete(null)}
-        title="Excluir rascunho?"
-        body={<span>O rascunho {toDelete?.number} será removido permanentemente. Invoices emitidas não podem ser excluídas.</span>}
-        confirmLabel={del.isPending ? "Excluindo..." : "Excluir rascunho"}
+        title="Excluir invoice definitivamente?"
+        body={<span>A invoice {toDelete?.number} será removida das listagens, pastas do cliente e totais. Os registros de atividade permanecem para auditoria. Esta ação não pode ser desfeita.</span>}
+        confirmLabel={del.isPending ? "Excluindo..." : "Excluir definitivamente"}
         destructive
         onConfirm={() => {
           if (!toDelete) return;

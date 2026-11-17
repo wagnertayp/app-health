@@ -352,7 +352,7 @@ paths:
     delete:
       operationId: deleteInvoice
       responses:
-        "204": { description: Draft deleted }
+        "204": { description: Invoice permanently deleted }
   /records/{kind}:
     parameters:
       - { name: kind, in: path, required: true, schema: { $ref: "#/components/schemas/RecordKind" } }

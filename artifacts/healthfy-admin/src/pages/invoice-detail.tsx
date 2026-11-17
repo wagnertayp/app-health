@@ -53,7 +53,7 @@ export default function InvoiceDetail() {
             {i.status === "draft" && <Button variant="outline" size="sm" asChild data-testid="button-edit-invoice"><Link href={`/invoices/${id}/editar`}><Pencil className="mr-1.5 h-3.5 w-3.5" />Editar</Link></Button>}
             {i.status === "pending" && <Button variant="outline" size="sm" onClick={() => setPending("paid")} data-testid="button-mark-paid"><CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />Registrar pagamento</Button>}
             {(i.status === "pending" || i.status === "draft") && <Button variant="outline" size="sm" onClick={() => setPending("cancelled")} data-testid="button-cancel-invoice"><Ban className="mr-1.5 h-3.5 w-3.5" />Cancelar</Button>}
-            {i.status === "draft" && <Button variant="outline" size="sm" className="text-destructive" onClick={() => setConfirmDel(true)} data-testid="button-delete"><Trash2 className="mr-1.5 h-3.5 w-3.5" />Excluir</Button>}
+            <Button variant="outline" size="sm" className="text-destructive" onClick={() => setConfirmDel(true)} data-testid="button-delete"><Trash2 className="mr-1.5 h-3.5 w-3.5" />Excluir</Button>
             <Button size="sm" onClick={() => window.print()} data-testid="button-print"><Printer className="mr-1.5 h-3.5 w-3.5" />Imprimir / PDF</Button>
           </>
         }
@@ -153,11 +153,11 @@ export default function InvoiceDetail() {
       <Confirm
         open={confirmDel}
         onOpenChange={setConfirmDel}
-        title="Excluir rascunho?"
-        body="O rascunho será removido permanentemente. Invoices emitidas, pagas ou canceladas devem ser canceladas para preservar o histórico."
-        confirmLabel="Excluir"
+        title="Excluir invoice definitivamente?"
+        body={`A invoice ${i.number} será removida das listagens, pastas do cliente e totais. Os registros de atividade permanecem para auditoria. Esta ação não pode ser desfeita.`}
+        confirmLabel="Excluir definitivamente"
         destructive
-        onConfirm={() => del.mutate({ id }, { onSuccess: () => { inv(); toast({ title: "Rascunho excluído" }); nav("/invoices"); }, onError: (e) => toast({ title: "Falha", description: errMsg(e), variant: "destructive" }) })}
+        onConfirm={() => del.mutate({ id }, { onSuccess: () => { inv(); toast({ title: "Invoice excluída definitivamente" }); nav("/invoices"); }, onError: (e) => toast({ title: "Falha", description: errMsg(e), variant: "destructive" }) })}
       />
     </div>
   );

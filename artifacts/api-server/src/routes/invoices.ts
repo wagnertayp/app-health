@@ -120,13 +120,11 @@ router.delete("/invoices/:id", async (req, res): Promise<void> => {
     await tx.select().from(healthfyEntities).where(eq(healthfyEntities.id, req.params.id)).for("update");
     const invoice = await find<Invoice>("invoices", req.params.id, tx);
     if (!invoice) return { kind: "missing" as const };
-    if (invoice.status !== "draft") return { kind: "locked" as const };
     await remove("invoices", invoice.id, tx);
-    await activity("Rascunho excluído", invoice.number, "invoices", invoice.id, tx);
+    await activity("Invoice excluída definitivamente", invoice.number, "invoices", invoice.id, tx);
     return { kind: "deleted" as const };
   });
   if (result.kind === "missing") { res.status(404).json({ error: "Invoice não encontrada." }); return; }
-  if (result.kind === "locked") { res.status(409).json({ error: "Somente rascunhos podem ser excluídos. Invoices emitidas, pagas ou canceladas devem ser canceladas para preservar o histórico." }); return; }
   res.sendStatus(204);
 });
 export default router;
