@@ -306,23 +306,19 @@ export function PublicBookingPage({ slug }: { slug: string }) {
   const { profile } = page;
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
-        <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight text-slate-700"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white">H</span>Healthfy</a>
-      </header>
-      <div className="mx-auto max-w-5xl px-4 pb-12 pt-5 sm:px-6">
+      <div className="mx-auto max-w-5xl px-4 pb-12 pt-6 sm:px-6 sm:pt-8">
         <section className="relative overflow-hidden rounded-3xl border bg-white shadow-sm">
           <div className="h-40 bg-gradient-to-r from-emerald-900 via-teal-800 to-slate-800 sm:h-56">
             {profile.bannerUrl && <img src={profile.bannerUrl} alt="" className="h-full w-full object-cover" />}
           </div>
           <div className="relative px-5 pb-6 sm:px-8">
             <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end">
-              <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-emerald-50 text-2xl font-semibold text-emerald-900 shadow-sm sm:h-28 sm:w-28">
+              <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-2xl border-4 border-white bg-emerald-50 text-3xl font-semibold text-emerald-900 shadow-sm sm:h-32 sm:w-32">
                 {profile.photoUrl ? <img src={profile.photoUrl} alt={profile.responsible} className="h-full w-full object-cover" /> : profile.responsible.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase()}
               </div>
-              <div className="pb-1">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-emerald-800">Agendamento online</p>
-                <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{profile.responsible}</h1>
-                <p className="mt-1 text-sm text-slate-600 sm:text-base">{profile.specialty}</p>
+              <div className="pb-1 sm:pb-2">
+                <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{profile.responsible}</h1>
+                <p className="mt-2 text-base text-slate-600 sm:text-lg">{profile.specialty}</p>
               </div>
             </div>
           </div>
