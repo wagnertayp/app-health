@@ -17,9 +17,9 @@ const normalizeStage = (status: string): CrmStage => {
   if (normalized === "novo" || normalized === "new") return "Novo";
   return "Em negociação";
 };
-const stageStyle: Record<CrmStage, { column: string; card: string; marker: string }> = {
-  "Novo": { column: "border-sky-200 bg-sky-50/80", card: "border-sky-200 border-l-4 border-l-sky-500 bg-sky-100/70 hover:bg-sky-100", marker: "bg-sky-500" },
-  "Em negociação": { column: "border-amber-200 bg-amber-50/80", card: "border-amber-200 border-l-4 border-l-amber-500 bg-amber-100/70 hover:bg-amber-100", marker: "bg-amber-500" },
+const stageStyle: Record<CrmStage, { column: string; card: string; marker: string; dark?: boolean }> = {
+  "Novo": { column: "border-black bg-black text-white", card: "border-sky-200 border-l-4 border-l-sky-500 bg-sky-100/70 text-slate-900 hover:bg-sky-100", marker: "bg-white", dark: true },
+  "Em negociação": { column: "border-black bg-black text-white", card: "border-amber-200 border-l-4 border-l-amber-500 bg-amber-100/70 text-slate-900 hover:bg-amber-100", marker: "bg-amber-400", dark: true },
   "Ganho": { column: "border-emerald-200 bg-emerald-50/80", card: "border-emerald-200 border-l-4 border-l-emerald-500 bg-emerald-100/70 hover:bg-emerald-100", marker: "bg-emerald-500" },
   "Perda": { column: "border-rose-200 bg-rose-50/80", card: "border-rose-200 border-l-4 border-l-rose-500 bg-rose-100/70 hover:bg-rose-100", marker: "bg-rose-500" },
 };
@@ -117,9 +117,9 @@ export default function Crm() {
                       </button>
                     ))}
                     {col.length === 0 && (
-                      <div className="rounded-md border border-dashed border-current/20 bg-white/40 px-3 py-6 text-center text-sm text-muted-foreground">Nenhum lead nesta etapa</div>
+                      <div className={`rounded-md border border-dashed px-3 py-6 text-center text-sm ${colors.dark ? "border-white/25 bg-white/5 text-white/70" : "border-current/20 bg-white/40 text-muted-foreground"}`}>Nenhum lead nesta etapa</div>
                     )}
-                    <Button size="sm" variant="outline" className="h-10 w-full border-dashed bg-white/55" onClick={() => { setEdit(null); setNewLeadStatus(stage); setOpen(true); }} data-testid={`button-add-lead-${stage}`}>
+                    <Button size="sm" variant="outline" className={`h-10 w-full border-dashed ${colors.dark ? "border-white/40 bg-white/5 text-white hover:bg-white/10 hover:text-white" : "bg-white/55"}`} onClick={() => { setEdit(null); setNewLeadStatus(stage); setOpen(true); }} data-testid={`button-add-lead-${stage}`}>
                       <Plus className="mr-1 h-4 w-4" />Adicionar lead
                     </Button>
                   </div>
