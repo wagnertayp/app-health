@@ -1773,6 +1773,261 @@ export const ReceiveEvolutionWebhookBody = zod.record(zod.string(), zod.unknown(
 export const ReceiveEvolutionWebhookResponse = zod.void()
 
 
+export const listBookingProfilesResponseOneResponsibleMax = 200;
+
+export const listBookingProfilesResponseOneSpecialtyMax = 200;
+
+export const listBookingProfilesResponseOneSlugMin = 2;
+export const listBookingProfilesResponseOneSlugMax = 80;
+
+
+export const listBookingProfilesResponseOneSlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const listBookingProfilesResponseOnePhotoPathMax = 120;
+
+export const listBookingProfilesResponseOneBannerPathMax = 120;
+
+
+
+export const ListBookingProfilesResponseItem = zod.object({
+  "responsible": zod.string().min(1).max(listBookingProfilesResponseOneResponsibleMax),
+  "specialty": zod.string().min(1).max(listBookingProfilesResponseOneSpecialtyMax),
+  "slug": zod.string().min(listBookingProfilesResponseOneSlugMin).max(listBookingProfilesResponseOneSlugMax).regex(listBookingProfilesResponseOneSlugRegExp),
+  "photoPath": zod.string().max(listBookingProfilesResponseOnePhotoPathMax).nullable(),
+  "bannerPath": zod.string().max(listBookingProfilesResponseOneBannerPathMax).nullable(),
+  "published": zod.boolean()
+}).and(zod.object({
+  "id": zod.string().uuid(),
+  "createdAt": zod.coerce.date()
+}))
+export const ListBookingProfilesResponse = zod.array(ListBookingProfilesResponseItem)
+
+
+export const createBookingProfileBodyResponsibleMax = 200;
+
+export const createBookingProfileBodySpecialtyMax = 200;
+
+export const createBookingProfileBodySlugMin = 2;
+export const createBookingProfileBodySlugMax = 80;
+
+
+export const createBookingProfileBodySlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const createBookingProfileBodyPhotoPathMax = 120;
+
+export const createBookingProfileBodyBannerPathMax = 120;
+
+
+
+export const CreateBookingProfileBody = zod.object({
+  "responsible": zod.string().min(1).max(createBookingProfileBodyResponsibleMax),
+  "specialty": zod.string().min(1).max(createBookingProfileBodySpecialtyMax),
+  "slug": zod.string().min(createBookingProfileBodySlugMin).max(createBookingProfileBodySlugMax).regex(createBookingProfileBodySlugRegExp),
+  "photoPath": zod.string().max(createBookingProfileBodyPhotoPathMax).nullable(),
+  "bannerPath": zod.string().max(createBookingProfileBodyBannerPathMax).nullable(),
+  "published": zod.boolean()
+})
+
+export const createBookingProfileResponseOneResponsibleMax = 200;
+
+export const createBookingProfileResponseOneSpecialtyMax = 200;
+
+export const createBookingProfileResponseOneSlugMin = 2;
+export const createBookingProfileResponseOneSlugMax = 80;
+
+
+export const createBookingProfileResponseOneSlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const createBookingProfileResponseOnePhotoPathMax = 120;
+
+export const createBookingProfileResponseOneBannerPathMax = 120;
+
+
+
+export const CreateBookingProfileResponse = zod.object({
+  "responsible": zod.string().min(1).max(createBookingProfileResponseOneResponsibleMax),
+  "specialty": zod.string().min(1).max(createBookingProfileResponseOneSpecialtyMax),
+  "slug": zod.string().min(createBookingProfileResponseOneSlugMin).max(createBookingProfileResponseOneSlugMax).regex(createBookingProfileResponseOneSlugRegExp),
+  "photoPath": zod.string().max(createBookingProfileResponseOnePhotoPathMax).nullable(),
+  "bannerPath": zod.string().max(createBookingProfileResponseOneBannerPathMax).nullable(),
+  "published": zod.boolean()
+}).and(zod.object({
+  "id": zod.string().uuid(),
+  "createdAt": zod.coerce.date()
+}))
+
+
+export const UpdateBookingProfileParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const updateBookingProfileBodyResponsibleMax = 200;
+
+export const updateBookingProfileBodySpecialtyMax = 200;
+
+export const updateBookingProfileBodySlugMin = 2;
+export const updateBookingProfileBodySlugMax = 80;
+
+
+export const updateBookingProfileBodySlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const updateBookingProfileBodyPhotoPathMax = 120;
+
+export const updateBookingProfileBodyBannerPathMax = 120;
+
+
+
+export const UpdateBookingProfileBody = zod.object({
+  "responsible": zod.string().min(1).max(updateBookingProfileBodyResponsibleMax),
+  "specialty": zod.string().min(1).max(updateBookingProfileBodySpecialtyMax),
+  "slug": zod.string().min(updateBookingProfileBodySlugMin).max(updateBookingProfileBodySlugMax).regex(updateBookingProfileBodySlugRegExp),
+  "photoPath": zod.string().max(updateBookingProfileBodyPhotoPathMax).nullable(),
+  "bannerPath": zod.string().max(updateBookingProfileBodyBannerPathMax).nullable(),
+  "published": zod.boolean()
+})
+
+export const updateBookingProfileResponseOneResponsibleMax = 200;
+
+export const updateBookingProfileResponseOneSpecialtyMax = 200;
+
+export const updateBookingProfileResponseOneSlugMin = 2;
+export const updateBookingProfileResponseOneSlugMax = 80;
+
+
+export const updateBookingProfileResponseOneSlugRegExp = new RegExp('^[a-z0-9]+(?:-[a-z0-9]+)*$');
+export const updateBookingProfileResponseOnePhotoPathMax = 120;
+
+export const updateBookingProfileResponseOneBannerPathMax = 120;
+
+
+
+export const UpdateBookingProfileResponse = zod.object({
+  "responsible": zod.string().min(1).max(updateBookingProfileResponseOneResponsibleMax),
+  "specialty": zod.string().min(1).max(updateBookingProfileResponseOneSpecialtyMax),
+  "slug": zod.string().min(updateBookingProfileResponseOneSlugMin).max(updateBookingProfileResponseOneSlugMax).regex(updateBookingProfileResponseOneSlugRegExp),
+  "photoPath": zod.string().max(updateBookingProfileResponseOnePhotoPathMax).nullable(),
+  "bannerPath": zod.string().max(updateBookingProfileResponseOneBannerPathMax).nullable(),
+  "published": zod.boolean()
+}).and(zod.object({
+  "id": zod.string().uuid(),
+  "createdAt": zod.coerce.date()
+}))
+
+
+export const DeleteBookingProfileParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const DeleteBookingProfileResponse = zod.void()
+
+
+export const ListBookingSlotsQueryParams = zod.object({
+  "profileId": zod.coerce.string().uuid()
+})
+
+export const ListBookingSlotsResponseItem = zod.object({
+  "id": zod.string().uuid(),
+  "profileId": zod.string().uuid(),
+  "startAt": zod.coerce.date(),
+  "endAt": zod.coerce.date(),
+  "status": zod.enum(['available', 'booked']),
+  "appointmentId": zod.string().uuid().nullish(),
+  "createdAt": zod.coerce.date()
+})
+export const ListBookingSlotsResponse = zod.array(ListBookingSlotsResponseItem)
+
+
+export const CreateBookingSlotBody = zod.object({
+  "profileId": zod.string().uuid(),
+  "startAt": zod.coerce.date(),
+  "endAt": zod.coerce.date()
+})
+
+export const CreateBookingSlotResponse = zod.object({
+  "id": zod.string().uuid(),
+  "profileId": zod.string().uuid(),
+  "startAt": zod.coerce.date(),
+  "endAt": zod.coerce.date(),
+  "status": zod.enum(['available', 'booked']),
+  "appointmentId": zod.string().uuid().nullish(),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const DeleteBookingSlotParams = zod.object({
+  "id": zod.coerce.string().uuid()
+})
+
+export const DeleteBookingSlotResponse = zod.void()
+
+
+export const getPublicBookingPagePathSlugMin = 2;
+export const getPublicBookingPagePathSlugMax = 80;
+
+
+
+export const GetPublicBookingPageParams = zod.object({
+  "slug": zod.coerce.string().min(getPublicBookingPagePathSlugMin).max(getPublicBookingPagePathSlugMax)
+})
+
+export const GetPublicBookingPageResponse = zod.object({
+  "profile": zod.object({
+  "responsible": zod.string(),
+  "specialty": zod.string(),
+  "slug": zod.string(),
+  "photoUrl": zod.string().nullable(),
+  "bannerUrl": zod.string().nullable()
+}),
+  "slots": zod.array(zod.object({
+  "id": zod.string().uuid(),
+  "startAt": zod.coerce.date(),
+  "endAt": zod.coerce.date()
+}))
+})
+
+
+export const createPublicBookingPathSlugMin = 2;
+export const createPublicBookingPathSlugMax = 80;
+
+
+
+export const CreatePublicBookingParams = zod.object({
+  "slug": zod.coerce.string().min(createPublicBookingPathSlugMin).max(createPublicBookingPathSlugMax)
+})
+
+export const createPublicBookingBodyCustomerNameMin = 2;
+export const createPublicBookingBodyCustomerNameMax = 200;
+
+export const createPublicBookingBodyPhoneMin = 8;
+export const createPublicBookingBodyPhoneMax = 40;
+
+export const createPublicBookingBodyNoteMax = 1000;
+
+
+
+export const CreatePublicBookingBody = zod.object({
+  "slotId": zod.string().uuid(),
+  "customerName": zod.string().min(createPublicBookingBodyCustomerNameMin).max(createPublicBookingBodyCustomerNameMax),
+  "phone": zod.string().min(createPublicBookingBodyPhoneMin).max(createPublicBookingBodyPhoneMax),
+  "note": zod.string().max(createPublicBookingBodyNoteMax).optional()
+})
+
+export const CreatePublicBookingResponse = zod.object({
+  "responsible": zod.string(),
+  "startAt": zod.coerce.date(),
+  "endAt": zod.coerce.date()
+})
+
+
+export const getPublicBookingAssetPathSlugMin = 2;
+export const getPublicBookingAssetPathSlugMax = 80;
+
+
+
+export const GetPublicBookingAssetParams = zod.object({
+  "slug": zod.coerce.string().min(getPublicBookingAssetPathSlugMin).max(getPublicBookingAssetPathSlugMax),
+  "asset": zod.enum(['photo', 'banner'])
+})
+
+export const GetPublicBookingAssetResponse = zod.unknown()
+
+
 export const ListRecordsParams = zod.object({
   "kind": zod.enum(['leads', 'projects', 'transactions', 'appointments', 'agents', 'tracking', 'hours', 'contracts'])
 })

@@ -1,4 +1,5 @@
 import { Router, type IRouter, type Request, type Response } from "express";
+import { sql } from "drizzle-orm";
 import { db } from "@workspace/db";
 import {
   ListRecordsParams, CreateRecordBody, ListRecordsResponse, CreateRecordResponse,
@@ -10,11 +11,26 @@ import { validateOwnedLogo } from "../lib/customer-logos";
 
 const router: IRouter = Router();
 type ModuleRecord = typeof CreateRecordResponse._output;
+type BookingSlot = { id: string; profileId: string; status: "available" | "booked"; appointmentId?: string | null };
 const kinds: Record<string, string> = {
   leads: "Oportunidade", projects: "Projeto", transactions: "Transação",
   appointments: "Agendamento", agents: "Agente", tracking: "Evento", hours: "Registro de horas",
   contracts: "Contrato",
 };
+
+async function releaseAppointmentSlot(appointment: ModuleRecord, tx: Parameters<Parameters<typeof db.transaction>[0]>[0]) {
+  const raw = appointment.metadata?.bookingSlotId;
+  if (typeof raw !== "string") return;
+  const initial = await find<BookingSlot>("bookingSlots", raw, tx);
+  if (!initial) return;
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`profile:${initial.profileId}`}))`);
+  await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`slot:${initial.id}`}))`);
+  const slot = await find<BookingSlot>("bookingSlots", initial.id, tx);
+  if (slot?.status === "booked" && slot.appointmentId === appointment.id) {
+    const { appointmentId: _appointmentId, ...rest } = slot;
+    await replace("bookingSlots", slot.id, { ...rest, status: "available" }, tx);
+  }
+}
 
 router.get("/records/:kind", async (req, res): Promise<void> => {
   const params = ListRecordsParams.safeParse(req.params);
@@ -65,6 +81,7 @@ async function save(req: Request, res: Response, editing: boolean): Promise<void
     const result = old ? { ...input, id: old.id, kind, createdAt: old.createdAt }
       : (await insert(kind, { ...input, kind }, tx)).entity;
     if (old) await replace(kind, old.id, result, tx);
+    if (kind === "appointments" && old && input.status === "Cancelado") await releaseAppointmentSlot(old, tx);
     await activity(`${kinds[kind]} ${old ? "atualizado" : "criado"}`, input.title, kind, result.id, tx);
     return result;
   });
@@ -78,6 +95,7 @@ router.delete("/records/:kind/:id", async (req, res): Promise<void> => {
   const old = await find<ModuleRecord>(params.data.kind, req.params.id);
   if (!old) { res.status(404).json({ error: "Registro não encontrado." }); return; }
   await db.transaction(async tx => {
+    if (params.data.kind === "appointments") await releaseAppointmentSlot(old, tx);
     await remove(params.data.kind, old.id, tx);
     await activity(`${kinds[params.data.kind]} excluído`, old.title, params.data.kind, old.id, tx);
   });

@@ -21,10 +21,11 @@ const TYPES = ["image/png", "image/jpeg", "image/webp"];
 const MAX = 5 * 1024 * 1024;
 
 /** Uploads to protected storage; only reports objectPath after PUT succeeded. */
-export function LogoUpload({ name, value, onChange, onBusy, noun = "logo", testIdSuffix = "" }: { name: string; value?: string; onChange: (p: string) => void; onBusy: (b: boolean) => void; noun?: "logo" | "foto"; testIdSuffix?: string }) {
+export function LogoUpload({ name, value, onChange, onBusy, noun = "logo", testIdSuffix = "" }: { name: string; value?: string; onChange: (p: string) => void; onBusy: (b: boolean) => void; noun?: "logo" | "foto" | "banner"; testIdSuffix?: string }) {
   const uid = useId();
   const inputId = noun === "logo" && !testIdSuffix ? "customer-logo-input" : `upload-${uid}`;
-  const art = noun === "logo" ? "o" : "a";
+  const article = noun === "foto" ? "a" : "o";
+  const previewLabel = noun === "foto" ? "da foto" : noun === "banner" ? "do banner" : "do logo";
   const req = useRequestUploadUrl();
   const input = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -53,7 +54,7 @@ export function LogoUpload({ name, value, onChange, onBusy, noun = "logo", testI
       if (!res.ok) throw new Error(`Falha no envio (${res.status}).`);
       onChange(objectPath);
     } catch (e) {
-      setErr(`Não foi possível enviar ${art} ${noun}. ${errMsg(e)}`);
+      setErr(`Não foi possível enviar ${article} ${noun}. ${errMsg(e)}`);
       setPreview(null);
     } finally {
       inFlight.current = false;
@@ -71,8 +72,8 @@ export function LogoUpload({ name, value, onChange, onBusy, noun = "logo", testI
         onDrop={(e) => { e.preventDefault(); setDrag(false); void pick(e.dataTransfer.files?.[0]); }}
         className={cn("flex items-center gap-4 rounded-xl border border-dashed p-3 transition-colors", drag ? "border-ring bg-accent" : "border-input bg-muted/30")}
       >
-        <div className={cn("relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[hsl(40_25%_98%)] ring-1 ring-border", noun === "foto" && "h-16 w-16 rounded-full")}>
-          {shown ? <img src={shown} alt={`Pré-visualização d${art} ${noun}`} className={cn("h-full w-full", noun === "foto" ? "object-cover" : "object-contain p-2")} data-testid={`img-${noun}-preview${testIdSuffix}`} /> : <span className="text-xl font-semibold">{initials(name || "?")}</span>}
+        <div className={cn("relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[hsl(40_25%_98%)] ring-1 ring-border", noun === "foto" && "h-16 w-16 rounded-full", noun === "banner" && "h-16 w-32")}>
+          {shown ? <img src={shown} alt={`Pré-visualização ${previewLabel}`} className={cn("h-full w-full", noun === "foto" || noun === "banner" ? "object-cover" : "object-contain p-2")} data-testid={`img-${noun}-preview${testIdSuffix}`} /> : <span className="text-xl font-semibold">{initials(name || "?")}</span>}
           {busy && <div className="absolute inset-0 flex items-center justify-center bg-card/70"><Loader2 className="h-5 w-5 animate-spin" /></div>}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-2">

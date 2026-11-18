@@ -25,11 +25,16 @@ import Agenda from '@/pages/agenda';
 import Agentes from '@/pages/agentes';
 import Trackeamento from '@/pages/trackeamento';
 import Configuracoes from '@/pages/configuracoes';
+import BookingProfiles, { PublicBookingPage } from '@/pages/booking-profiles';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false, retry: 1 } } });
 
 function Router() {
   const [loc] = useLocation();
+  if (loc.startsWith("/agendar/")) {
+    const slug = decodeURIComponent(loc.slice("/agendar/".length).split(/[?#]/, 1)[0] ?? "");
+    return <PublicBookingPage slug={slug} />;
+  }
   if (loc === '/checkout' || loc.startsWith('/checkout/')) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-background px-6">
@@ -45,6 +50,7 @@ function Router() {
     <Shell>
       <RoutedErrorBoundary>
         <Switch>
+          <Route path="/multi-agenda/links" component={BookingProfiles} />
           <Route path="/" component={FinanceHome} />
           <Route path="/dashboard" component={Dashboard} />
           <Route path="/crm" component={Crm} />

@@ -12,6 +12,8 @@ import { EventCard, type CardActions } from "@/components/agenda/event-card";
 import { AppointmentEditor } from "@/components/agenda/appointment-editor";
 import { dayKey, deriveOptions, emptyFilters, eventsOnDay, filterAppointments, getCalendarDays, overlapsRange, shiftCursor, startOfDay, visibleRange, type AgendaFilters, type CalendarMode } from "@/lib/agenda";
 import { usePageMeta } from "@/lib/format";
+import { Link } from "wouter";
+import { Link2 } from "lucide-react";
 
 export default function Agenda() {
   usePageMeta("Multi-agenda", "Agendas dos vendedores e da equipe Healthfy.");
@@ -54,7 +56,7 @@ export default function Agenda() {
 
   return (
     <div className="min-w-0">
-      <PageHeader title="Multi-agenda" actions={<Button onClick={() => openNew()} data-testid="button-new-appointment"><Plus className="mr-1.5 h-4 w-4" />Compromisso</Button>} />
+      <PageHeader title="Multi-agenda" actions={<><Link href="/multi-agenda/links" className="inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground" data-testid="link-booking-profiles"><Link2 className="mr-1.5 h-4 w-4" />Links por responsável</Link><Button onClick={() => openNew()} data-testid="button-new-appointment"><Plus className="mr-1.5 h-4 w-4" />Compromisso</Button></>} />
 
       <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">

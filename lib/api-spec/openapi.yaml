@@ -595,6 +595,125 @@ paths:
             schema: { $ref: "#/components/schemas/EvolutionWebhookInput" }
       responses:
         "202": { description: Event accepted or ignored as duplicate }
+  /booking/profiles:
+    get:
+      operationId: listBookingProfiles
+      responses:
+        "200":
+          description: Booking profiles
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/BookingProfile" } }
+    post:
+      operationId: createBookingProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookingProfileInput" }
+      responses:
+        "201":
+          description: Booking profile created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BookingProfile" }
+  /booking/profiles/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      operationId: updateBookingProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookingProfileInput" }
+      responses:
+        "200":
+          description: Booking profile updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BookingProfile" }
+    delete:
+      operationId: deleteBookingProfile
+      responses:
+        "204": { description: Booking profile deleted when it has no booked slots }
+  /booking/slots:
+    get:
+      operationId: listBookingSlots
+      parameters:
+        - { name: profileId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Slots for the selected profile
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/BookingSlot" } }
+    post:
+      operationId: createBookingSlot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookingSlotInput" }
+      responses:
+        "201":
+          description: Availability slot created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/BookingSlot" }
+  /booking/slots/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    delete:
+      operationId: deleteBookingSlot
+      responses:
+        "204": { description: Available slot deleted }
+  /public/booking/{slug}:
+    parameters:
+      - { name: slug, in: path, required: true, schema: { type: string, minLength: 2, maxLength: 80 } }
+    get:
+      operationId: getPublicBookingPage
+      responses:
+        "200":
+          description: Public booking profile and open slots
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicBookingPage" }
+        "404": { description: Published profile not found }
+  /public/booking/{slug}/book:
+    parameters:
+      - { name: slug, in: path, required: true, schema: { type: string, minLength: 2, maxLength: 80 } }
+    post:
+      operationId: createPublicBooking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PublicBookingInput" }
+      responses:
+        "201":
+          description: Booking confirmed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicBookingConfirmation" }
+        "409": { description: Slot is no longer available }
+  /public/booking/{slug}/assets/{asset}:
+    parameters:
+      - { name: slug, in: path, required: true, schema: { type: string, minLength: 2, maxLength: 80 } }
+      - { name: asset, in: path, required: true, schema: { type: string, enum: [photo, banner] } }
+    get:
+      operationId: getPublicBookingAsset
+      responses:
+        "200":
+          description: Published booking image
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/webp:
+              schema: { type: string, format: binary }
+        "404": { description: Asset is not available }
   /records/{kind}:
     parameters:
       - { name: kind, in: path, required: true, schema: { $ref: "#/components/schemas/RecordKind" } }
@@ -651,6 +770,81 @@ paths:
               schema: { type: array, items: { $ref: "#/components/schemas/Activity" } }
 components:
   schemas:
+    BookingProfileInput:
+      type: object
+      required: [responsible, specialty, slug, photoPath, bannerPath, published]
+      properties:
+        responsible: { type: string, minLength: 1, maxLength: 200 }
+        specialty: { type: string, minLength: 1, maxLength: 200 }
+        slug: { type: string, minLength: 2, maxLength: 80, pattern: "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+        photoPath: { type: ["string", "null"], maxLength: 120 }
+        bannerPath: { type: ["string", "null"], maxLength: 120 }
+        published: { type: boolean }
+    BookingProfile:
+      allOf:
+        - { $ref: "#/components/schemas/BookingProfileInput" }
+        - type: object
+          required: [id, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+    BookingSlotInput:
+      type: object
+      required: [profileId, startAt, endAt]
+      properties:
+        profileId: { type: string, format: uuid }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+    BookingSlot:
+      type: object
+      required: [id, profileId, startAt, endAt, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        profileId: { type: string, format: uuid }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+        status: { type: string, enum: [available, booked] }
+        appointmentId: { type: ["string", "null"], format: uuid }
+        createdAt: { type: string, format: date-time }
+    PublicBookingProfile:
+      type: object
+      required: [responsible, specialty, slug, photoUrl, bannerUrl]
+      properties:
+        responsible: { type: string }
+        specialty: { type: string }
+        slug: { type: string }
+        photoUrl: { type: ["string", "null"] }
+        bannerUrl: { type: ["string", "null"] }
+    PublicBookingSlot:
+      type: object
+      required: [id, startAt, endAt]
+      properties:
+        id: { type: string, format: uuid }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+    PublicBookingPage:
+      type: object
+      required: [profile, slots]
+      properties:
+        profile: { $ref: "#/components/schemas/PublicBookingProfile" }
+        slots:
+          type: array
+          items: { $ref: "#/components/schemas/PublicBookingSlot" }
+    PublicBookingInput:
+      type: object
+      required: [slotId, customerName, phone]
+      properties:
+        slotId: { type: string, format: uuid }
+        customerName: { type: string, minLength: 2, maxLength: 200 }
+        phone: { type: string, minLength: 8, maxLength: 40 }
+        note: { type: string, maxLength: 1000 }
+    PublicBookingConfirmation:
+      type: object
+      required: [responsible, startAt, endAt]
+      properties:
+        responsible: { type: string }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
     CustomerEntryInput:
       type: object
       required: [title, content, category, status, priority, responsible, tags, dueDate, attachmentPaths]

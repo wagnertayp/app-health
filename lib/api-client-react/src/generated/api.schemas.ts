@@ -5,6 +5,109 @@
  * Healthfy management API
  * OpenAPI spec version: 0.1.0
  */
+export interface BookingProfileInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  responsible: string;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  specialty: string;
+  /**
+     * @minLength 2
+     * @maxLength 80
+     * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+     */
+  slug: string;
+  /**
+     * @maxLength 120
+     * @nullable
+     */
+  photoPath: string | null;
+  /**
+     * @maxLength 120
+     * @nullable
+     */
+  bannerPath: string | null;
+  published: boolean;
+}
+
+export type BookingProfile = BookingProfileInput & {
+  id: string;
+  createdAt: string;
+};
+
+export interface BookingSlotInput {
+  profileId: string;
+  startAt: string;
+  endAt: string;
+}
+
+export type BookingSlotStatus = typeof BookingSlotStatus[keyof typeof BookingSlotStatus];
+
+
+export const BookingSlotStatus = {
+  available: 'available',
+  booked: 'booked',
+} as const;
+
+export interface BookingSlot {
+  id: string;
+  profileId: string;
+  startAt: string;
+  endAt: string;
+  status: BookingSlotStatus;
+  /** @nullable */
+  appointmentId?: string | null;
+  createdAt: string;
+}
+
+export interface PublicBookingProfile {
+  responsible: string;
+  specialty: string;
+  slug: string;
+  /** @nullable */
+  photoUrl: string | null;
+  /** @nullable */
+  bannerUrl: string | null;
+}
+
+export interface PublicBookingSlot {
+  id: string;
+  startAt: string;
+  endAt: string;
+}
+
+export interface PublicBookingPage {
+  profile: PublicBookingProfile;
+  slots: PublicBookingSlot[];
+}
+
+export interface PublicBookingInput {
+  slotId: string;
+  /**
+     * @minLength 2
+     * @maxLength 200
+     */
+  customerName: string;
+  /**
+     * @minLength 8
+     * @maxLength 40
+     */
+  phone: string;
+  /** @maxLength 1000 */
+  note?: string;
+}
+
+export interface PublicBookingConfirmation {
+  responsible: string;
+  startAt: string;
+  endAt: string;
+}
+
 export type CustomerEntryInputCategory = typeof CustomerEntryInputCategory[keyof typeof CustomerEntryInputCategory];
 
 
@@ -806,5 +909,9 @@ days?: number;
 
 export type SimulateAgentConversation503 = {
   error: string;
+};
+
+export type ListBookingSlotsParams = {
+profileId: string;
 };
 

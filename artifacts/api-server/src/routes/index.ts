@@ -8,6 +8,7 @@ import authRouter from "./auth";
 import storageRouter from "./storage";
 import customerEntriesRouter from "./customer-entries";
 import agentsRouter from "./agents";
+import bookingRouter from "./booking";
 import { requireAdmin } from "../middlewares/authMiddleware";
 
 const router: IRouter = Router();
@@ -18,6 +19,7 @@ router.all(/^\/checkout(?:\/.*)?$/, (_req, res) => {
 });
 router.use(authRouter);
 router.use(storageRouter);
+router.use(bookingRouter);
 router.use(requireAdmin);
 router.use(customerEntriesRouter);
 router.use(catalogRouter);
