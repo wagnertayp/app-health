@@ -17,11 +17,11 @@ const normalizeStage = (status: string): CrmStage => {
   if (normalized === "novo" || normalized === "new") return "Novo";
   return "Em negociação";
 };
-const stageStyle: Record<CrmStage, { column: string; card: string; marker: string; dark?: boolean }> = {
-  "Novo": { column: "border-black bg-black text-white", card: "border-sky-200 border-l-4 border-l-sky-500 bg-sky-100/70 text-slate-900 hover:bg-sky-100", marker: "bg-white", dark: true },
-  "Em negociação": { column: "border-black bg-black text-white", card: "border-amber-200 border-l-4 border-l-amber-500 bg-amber-100/70 text-slate-900 hover:bg-amber-100", marker: "bg-amber-400", dark: true },
-  "Ganho": { column: "border-emerald-200 bg-emerald-50/80", card: "border-emerald-200 border-l-4 border-l-emerald-500 bg-emerald-100/70 hover:bg-emerald-100", marker: "bg-emerald-500" },
-  "Perda": { column: "border-rose-200 bg-rose-50/80", card: "border-rose-200 border-l-4 border-l-rose-500 bg-rose-100/70 hover:bg-rose-100", marker: "bg-rose-500" },
+const stageStyle: Record<CrmStage, { column: string; card: string; titleColor: string; dark?: boolean }> = {
+  "Novo": { column: "border-black bg-black text-white", card: "border-sky-200 border-l-4 border-l-sky-500 bg-sky-100/70 text-slate-900 hover:bg-sky-100", titleColor: "text-sky-300", dark: true },
+  "Em negociação": { column: "border-black bg-black text-white", card: "border-amber-200 border-l-4 border-l-amber-500 bg-amber-100/70 text-slate-900 hover:bg-amber-100", titleColor: "text-amber-400", dark: true },
+  "Ganho": { column: "border-emerald-200 bg-emerald-50/80", card: "border-emerald-200 border-l-4 border-l-emerald-500 bg-emerald-100/70 hover:bg-emerald-100", titleColor: "text-emerald-700" },
+  "Perda": { column: "border-rose-200 bg-rose-50/80", card: "border-rose-200 border-l-4 border-l-rose-500 bg-rose-100/70 hover:bg-rose-100", titleColor: "text-rose-700" },
 };
 type Interaction = { at: string; text: string; kind: string };
 
@@ -86,10 +86,7 @@ export default function Crm() {
                 <section key={stage} className={`min-h-[300px] rounded-lg border p-3 ${colors.column}`} data-testid={`column-${stage}`}>
                   <header className="mb-3 border-b border-current/10 pb-3">
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="flex items-center gap-2 text-sm font-bold uppercase tracking-wide">
-                        <span className={`h-2.5 w-2.5 rounded-full ${colors.marker}`} />
-                        {stage}
-                      </h2>
+                      <h2 className={`text-base font-extrabold uppercase tracking-wide ${colors.titleColor}`}>{stage}</h2>
                       <span className="rounded-md bg-white/80 px-2.5 py-1 text-xs font-bold text-foreground">{col.length}</span>
                     </div>
                     <div className="num mt-2 text-sm font-semibold">{brl(col.reduce((sum, lead) => sum + lead.value, 0))}</div>
