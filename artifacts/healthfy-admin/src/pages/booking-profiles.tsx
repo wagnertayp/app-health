@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowUpRight, CalendarPlus, Copy, Link2, Plus, Trash2, UserRound } from "lucide-react";
 import {
@@ -60,15 +60,6 @@ export default function BookingProfiles() {
   const [notice, setNotice] = useState("");
   const busy = createProfile.isPending || updateProfile.isPending || deleteProfile.isPending || createSlot.isPending || deleteSlot.isPending || uploading.photo || uploading.banner;
 
-  useEffect(() => {
-    if (!editingId) { setForm(emptyForm); return; }
-    const profile = profiles.find(item => item.id === editingId);
-    if (profile) {
-      const { id: _id, createdAt: _createdAt, ...values } = profile;
-      setForm(values);
-    }
-  }, [editingId, profiles]);
-
   const invalidateProfiles = async () => qc.invalidateQueries({ queryKey: getListBookingProfilesQueryKey() });
   const invalidateSlots = async (profileId: string) => qc.invalidateQueries({ queryKey: getListBookingSlotsQueryKey({ profileId }) });
   const set = (patch: Partial<ProfileForm>) => setForm(current => ({ ...current, ...patch }));
@@ -83,6 +74,8 @@ export default function BookingProfiles() {
   const editProfile = (profile: BookingProfile) => {
     setSelectedId(profile.id);
     setEditingId(profile.id);
+    const { id: _id, createdAt: _createdAt, ...values } = profile;
+    setForm(values);
     setError("");
     setNotice("");
   };
