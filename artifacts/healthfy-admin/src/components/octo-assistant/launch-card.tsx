@@ -13,7 +13,6 @@ export function OctoLaunchCard() {
           <ThinkingOrb state={orbFor(voice.state, voice.muted)} size={64} theme="dark" paused={!live} aria-label="" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-[hsl(158_52%_56%)]">Protótipo de voz · tempo real</div>
           <h2 id="octo-card-title" className="mt-1 text-xl font-semibold">Agente Octo</h2>
           <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-white/60">Converse por voz sobre clientes, horas, invoices, contratos e agentes. O Octo orienta; nenhuma alteração é feita nos dados automaticamente.</p>
         </div>
