@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ParticleTextEffect } from "@/components/ui/particle-text-effect";
 import { OCTO_GLYPH_PATH, OCTO_LOGO_VIEWBOX, OCTO_WORDMARK_PATH } from "@/assets/octo/octo-logo-paths";
 import octoMascotUrl from "@/assets/octo/octo-mascot.svg";
+import { consumeArenaReturn } from "@/components/arena/arena-return";
 import "./welcome-intro.css";
 
 /** Keep in sync with the CSS timeline (`--octo-intro-duration`). */
@@ -12,9 +13,9 @@ const PARTICLE_ACT_MS = 4600;
 /** Back copies stacked behind the mascot to give it physical depth. */
 const DEPTH_LAYERS = [1, 2, 3, 4, 5, 6];
 
-/** Replays on each visit to the agents route, never on unrelated form updates. */
+/** Replays on each visit to the agents route (except when coming back from the arena), never on unrelated form updates. */
 export function OctoWelcomeIntro() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(() => !consumeArenaReturn());
   const [particlesOn, setParticlesOn] = useState(true);
   const skipRef = useRef<HTMLButtonElement>(null);
 

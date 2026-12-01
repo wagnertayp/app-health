@@ -1,12 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowLeft, MousePointerClick } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation } from "wouter";
+import { AlertTriangle, ArrowLeft } from "lucide-react";
 import { getGetArenaOverviewQueryKey, useGetArenaOverview, type ArenaAgent } from "@workspace/api-client-react";
-import { WarpCarousel, type WarpCard } from "@/components/ui/warp-carousel";
+import type { WarpCard } from "@/components/ui/warp-carousel";
 import { Button } from "@/components/ui/button";
 import { ErrorState, LoadingRows, Notice, PageHeader } from "@/components/kit";
 import { usePageMeta } from "@/lib/format";
 import { LOOK, STATUS, lookFor, shortName } from "@/components/arena/arena-look";
-import { DissolveBurst } from "@/components/arena/dissolve-burst";
+import { ArenaStudio } from "@/components/arena/arena-studio";
+import { markArenaEntered, markArenaLeft } from "@/components/arena/arena-return";
 import { AgentSettings } from "@/components/arena/agent-settings";
 import { AgentChat } from "@/components/arena/agent-chat";
 import { AgentHistory } from "@/components/arena/agent-history";
@@ -51,6 +53,11 @@ export default function AgentesArena() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   })), [signature]);
 
+  const [, navigate] = useLocation();
+  // leaving the arena by any route must not replay the Agentes Octo welcome intro
+  useEffect(() => { markArenaEntered(); return markArenaLeft; }, []);
+  const exit = useCallback(() => navigate("/agentes"), [navigate]);
+
   const select = (i: number) => {
     if (phase !== "gallery") return;
     setIndex(i);
@@ -70,48 +77,20 @@ export default function AgentesArena() {
           Nenhum provedor de IA está configurado no servidor. Os agentes não respondem até que a conexão seja feita.
         </Notice>
       )}
-
-      {phase !== "open" ? (
-        <section aria-label="Família Octo" className="relative overflow-hidden rounded-3xl bg-[#05060d]">
-          <div className={`mx-auto max-w-[960px] ${phase === "dissolving" ? "arena-dissolve-out" : "fade-up"}`}>
-            <WarpCarousel
-              cards={cards}
-              index={index}
-              onIndexChange={setIndex}
-              onSelect={select}
-              autoplay={false}
-              background="#05060d"
-              font="'Stage Grotesk', Arial, sans-serif"
-              ariaLabel="Agentes da Família Octo. Use as setas para trocar e Enter para abrir."
-              style={{ minHeight: 400, aspectRatio: "16 / 9", cursor: "pointer" }}
-            />
-          </div>
-          {phase === "dissolving" && (
-            <DissolveBurst src={lookFor(agent.key).art} color={lookFor(agent.key).color} onDone={() => setPhase("open")} />
-          )}
-          <div className="flex flex-wrap items-center justify-center gap-2 border-t border-white/10 px-4 py-3">
-            <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Escolher agente">
-              {agents.map((a, i) => (
-                <button
-                  key={a.key}
-                  role="tab"
-                  aria-selected={i === index}
-                  onClick={() => (i === index ? select(i) : setIndex(i))}
-                  data-testid={`tab-arena-${a.key}`}
-                  className={`flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${i === index ? "bg-white text-[#05060d]" : "text-white/70 hover:bg-white/10 hover:text-white"}`}
-                >
-                  <span className={`h-2 w-2 rounded-full ${STATUS[a.status].dot}`} aria-hidden />{shortName(a.name)}
-                </button>
-              ))}
-            </div>
-            <button onClick={() => select(index)} disabled={phase !== "gallery"} data-testid="button-arena-open"
-              className="ml-1 flex h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold text-white ring-1 ring-white/25 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70">
-              <MousePointerClick className="h-4 w-4" />Abrir {shortName(agent.name)}
-            </button>
-          </div>
-        </section>
-      ) : (
+      {phase === "open" ? (
         <AgentField agent={agent} engineReady={engine.configured} onBack={() => setPhase("gallery")} />
+      ) : (
+        <ArenaStudio
+          agents={agents}
+          cards={cards}
+          index={index}
+          onIndexChange={setIndex}
+          dissolving={phase === "dissolving"}
+          engineReady={engine.configured}
+          onSelect={select}
+          onDissolved={() => setPhase("open")}
+          onExit={exit}
+        />
       )}
     </div>
   );
