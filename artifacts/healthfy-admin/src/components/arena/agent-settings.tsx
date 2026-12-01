@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Save } from "lucide-react";
 import {
   getGetArenaAgentSettingsQueryKey, getGetArenaOverviewQueryKey, getListArenaEventsQueryKey,
-  useGetArenaAgentSettings, useUpdateArenaAgentSettings, type ArenaAgentSettingsInput,
+  useGetArenaAgentSettings, useUpdateArenaAgentSettings, type ArenaAgentSettingsInput, type ArenaAgentSettingsInputVoice,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,6 +12,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { ErrorState, Field, LoadingRows, Segmented } from "@/components/kit";
 import { useToast } from "@/hooks/use-toast";
 import { errMsg, relative } from "@/lib/format";
+
+/** OpenAI speech voices, described in Portuguese so the admin can pick by sound. */
+const VOICES: { value: ArenaAgentSettingsInputVoice; label: string }[] = [
+  { value: "coral", label: "Coral · calorosa e clara" },
+  { value: "nova", label: "Nova · leve e animada" },
+  { value: "shimmer", label: "Shimmer · suave" },
+  { value: "sage", label: "Sage · calma e ponderada" },
+  { value: "ballad", label: "Ballad · expressiva" },
+  { value: "ash", label: "Ash · firme e confiante" },
+  { value: "verse", label: "Verse · versátil" },
+  { value: "alloy", label: "Alloy · neutra" },
+  { value: "echo", label: "Echo · grave e serena" },
+  { value: "fable", label: "Fable · narradora" },
+  { value: "onyx", label: "Onyx · grave e marcante" },
+];
 
 export function AgentSettings({ agentKey, name, color }: { agentKey: string; name: string; color: string }) {
   const qc = useQueryClient();
@@ -27,6 +42,8 @@ export function AgentSettings({ agentKey, name, color }: { agentKey: string; nam
       responseStyle: settings.data.responseStyle,
       extraInstructions: settings.data.extraInstructions,
       sources: settings.data.sources.filter(s => s.enabled).map(s => s.key),
+      voice: settings.data.voice,
+      autoSpeak: settings.data.autoSpeak,
     });
   }, [settings.data]);
 
@@ -34,7 +51,7 @@ export function AgentSettings({ agentKey, name, color }: { agentKey: string; nam
   if (settings.isError || !form) return <ErrorState error={settings.error} onRetry={() => settings.refetch()} />;
 
   const saved = settings.data!;
-  const dirty = form.enabled !== saved.enabled || form.responseStyle !== saved.responseStyle
+  const dirty = form.voice !== saved.voice || form.autoSpeak !== saved.autoSpeak || form.enabled !== saved.enabled || form.responseStyle !== saved.responseStyle
     || form.extraInstructions.trim() !== saved.extraInstructions
     || form.sources.slice().sort().join() !== saved.sources.filter(s => s.enabled).map(s => s.key).sort().join();
 
@@ -69,6 +86,26 @@ export function AgentSettings({ agentKey, name, color }: { agentKey: string; nam
           options={[{ value: "objetiva", label: "Objetiva" }, { value: "detalhada", label: "Detalhada" }]}
           testId="seg-arena-style"
         />
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-[hsl(var(--border))] p-4">
+        <label className="flex items-center justify-between gap-4">
+          <span>
+            <span className="block text-sm font-semibold">Ler respostas em voz alta automaticamente</span>
+            <span className="font-description block text-xs text-muted-foreground">Cada nova resposta toca assim que chega.</span>
+          </span>
+          <Switch checked={form.autoSpeak} onCheckedChange={(autoSpeak) => setForm({ ...form, autoSpeak })} data-testid="switch-arena-autospeak" />
+        </label>
+        <Field label="Voz">
+          <select
+            className="field w-full"
+            value={form.voice}
+            onChange={(e) => setForm({ ...form, voice: e.target.value as ArenaAgentSettingsInputVoice })}
+            data-testid="select-arena-voice"
+          >
+            {VOICES.map(v => <option key={v.value} value={v.value}>{v.label}</option>)}
+          </select>
+        </Field>
       </div>
 
       <fieldset>

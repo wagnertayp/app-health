@@ -27,5 +27,8 @@ export const arenaAgentSettingsTable = pgTable("arena_agent_settings", {
   responseStyle: text("response_style").notNull().default("objetiva"),
   extraInstructions: text("extra_instructions").notNull().default(""),
   sources: jsonb("sources").$type<string[]>(),
+  /** OpenAI speech voice; null = the agent's default voice. */
+  voice: text("voice"),
+  autoSpeak: boolean("auto_speak").notNull().default(false),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

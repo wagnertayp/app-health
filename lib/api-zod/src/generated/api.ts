@@ -2340,6 +2340,8 @@ export const GetArenaAgentSettingsParams = zod.object({
 })
 
 export const GetArenaAgentSettingsResponse = zod.object({
+  "voice": zod.enum(['alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'nova', 'onyx', 'sage', 'shimmer', 'verse']),
+  "autoSpeak": zod.boolean(),
   "agentKey": zod.string(),
   "enabled": zod.boolean(),
   "responseStyle": zod.enum(['objetiva', 'detalhada']),
@@ -2362,6 +2364,8 @@ export const updateArenaAgentSettingsBodyExtraInstructionsMax = 2000;
 
 
 export const UpdateArenaAgentSettingsBody = zod.object({
+  "voice": zod.enum(['alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'nova', 'onyx', 'sage', 'shimmer', 'verse']),
+  "autoSpeak": zod.boolean(),
   "enabled": zod.boolean(),
   "responseStyle": zod.enum(['objetiva', 'detalhada']),
   "extraInstructions": zod.string().max(updateArenaAgentSettingsBodyExtraInstructionsMax),
@@ -2369,6 +2373,8 @@ export const UpdateArenaAgentSettingsBody = zod.object({
 })
 
 export const UpdateArenaAgentSettingsResponse = zod.object({
+  "voice": zod.enum(['alloy', 'ash', 'ballad', 'coral', 'echo', 'fable', 'nova', 'onyx', 'sage', 'shimmer', 'verse']),
+  "autoSpeak": zod.boolean(),
   "agentKey": zod.string(),
   "enabled": zod.boolean(),
   "responseStyle": zod.enum(['objetiva', 'detalhada']),
@@ -2380,5 +2386,13 @@ export const UpdateArenaAgentSettingsResponse = zod.object({
 })),
   "updatedAt": zod.string().nullable()
 })
+
+
+export const GetArenaMessageSpeechParams = zod.object({
+  "agentKey": zod.coerce.string(),
+  "messageId": zod.coerce.string().uuid()
+})
+
+export const GetArenaMessageSpeechResponse = zod.unknown()
 
 

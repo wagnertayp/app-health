@@ -417,3 +417,10 @@ textarea.field { height:auto; padding:.5rem .65rem; min-height:5rem; }
 .arena-reassemble { animation: arenaReassemble .9s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes arenaReassemble { from { opacity: 0; filter: blur(16px); transform: scale(.7); } to { opacity: 1; filter: none; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .arena-dissolve-out, .arena-field-in, .arena-reassemble { animation-duration: .01s; } }
+/* Small equalizer shown while an agent reply is being read aloud. */
+.arena-eq { display: inline-flex; align-items: flex-end; gap: 1.5px; height: 10px; }
+.arena-eq i { width: 2px; height: 100%; border-radius: 1px; background: currentColor; animation: arenaEq .9s ease-in-out infinite; transform-origin: bottom; }
+.arena-eq i:nth-child(2) { animation-delay: -.3s; }
+.arena-eq i:nth-child(3) { animation-delay: -.6s; }
+@keyframes arenaEq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .arena-eq i { animation: none; transform: scaleY(.7); } }

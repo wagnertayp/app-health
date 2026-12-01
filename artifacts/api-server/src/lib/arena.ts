@@ -51,9 +51,19 @@ export const ARENA_SOURCES: Record<ArenaAgentKey, Array<{ key: string; label: st
   ],
 };
 
-export type ArenaSettings = { enabled: boolean; responseStyle: "objetiva" | "detalhada"; extraInstructions: string; sources: string[] };
+export const ARENA_VOICES = ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse"] as const;
+export type ArenaVoice = typeof ARENA_VOICES[number];
+/** Default speaking voice per agent, chosen to match each personality. */
+export const ARENA_DEFAULT_VOICE: Record<ArenaAgentKey, ArenaVoice> = { lia: "coral", nico: "ash", otto: "sage" };
+export const isArenaVoice = (value: unknown): value is ArenaVoice => ARENA_VOICES.includes(value as ArenaVoice);
+
+export type ArenaSettings = {
+  enabled: boolean; responseStyle: "objetiva" | "detalhada"; extraInstructions: string; sources: string[];
+  voice: ArenaVoice; autoSpeak: boolean;
+};
 export const defaultArenaSettings = (key: ArenaAgentKey): ArenaSettings => ({
   enabled: true, responseStyle: "objetiva", extraInstructions: "", sources: ARENA_SOURCES[key].map(source => source.key),
+  voice: ARENA_DEFAULT_VOICE[key], autoSpeak: false,
 });
 
 type Row = Record<string, unknown>;
@@ -197,4 +207,49 @@ export async function arenaComplete(engine: ArenaEngine, messages: Array<{ role:
   const reply = data.choices?.[0]?.message?.content?.trim();
   if (!reply) throw new ArenaError("O modelo retornou uma resposta vazia.");
   return reply;
+}
+
+/** Longest reply text sent to the speech provider; longer replies are cut at a sentence boundary. */
+export const ARENA_SPEECH_MAX_CHARS = 3000;
+
+/** Text prepared for reading aloud: markdown symbols removed, length capped. */
+export function speechText(content: string) {
+  const plain = content
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/[*_`#>|]/g, "")
+    .replace(/\[(.*?)\]\((.*?)\)/g, "$1")
+    .replace(/^\s*[-•]\s+/gm, "")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
+  if (plain.length <= ARENA_SPEECH_MAX_CHARS) return plain;
+  const cut = plain.slice(0, ARENA_SPEECH_MAX_CHARS);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("\n"));
+  return `${end > ARENA_SPEECH_MAX_CHARS * 0.6 ? cut.slice(0, end + 1) : cut}…`;
+}
+
+/** Generates speech with the same provider as the chat. Returns MP3 bytes; nothing is stored. */
+export async function arenaSpeech(engine: ArenaEngine, text: string, voice: ArenaVoice): Promise<Buffer> {
+  let response: Response;
+  try {
+    response = await fetch(`${engine.baseUrl}/audio/speech`, {
+      method: "POST",
+      signal: AbortSignal.timeout(60_000),
+      headers: { Authorization: `Bearer ${engine.apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: process.env.ARENA_TTS_MODEL || "gpt-4o-mini-tts",
+        voice,
+        input: text,
+        response_format: "mp3",
+        instructions: "Fale em português do Brasil, com naturalidade e ritmo de conversa.",
+      }),
+    });
+  } catch (error) {
+    // Never surface the raw error: it can contain the request URL or credentials.
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    throw new ArenaError(timedOut ? "O provedor de voz demorou demais para responder." : "Não foi possível conectar ao provedor de voz.");
+  }
+  if (!response.ok) throw new ArenaError(`O provedor de voz respondeu com o código ${response.status}.`);
+  const audio = Buffer.from(await response.arrayBuffer());
+  if (!audio.length) throw new ArenaError("O provedor de voz retornou um áudio vazio.");
+  return audio;
 }

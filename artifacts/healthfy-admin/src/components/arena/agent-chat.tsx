@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Eraser, Loader2, Send } from "lucide-react";
+import { Eraser, Loader2, Send, Square, Volume2 } from "lucide-react";
 import {
-  getGetArenaOverviewQueryKey, getListArenaEventsQueryKey, getListArenaMessagesQueryKey,
-  useClearArenaMessages, useListArenaMessages, useSendArenaMessage, type ArenaAgent,
+  getGetArenaAgentSettingsQueryKey, getGetArenaOverviewQueryKey, getListArenaEventsQueryKey, getListArenaMessagesQueryKey,
+  useClearArenaMessages, useGetArenaAgentSettings, useListArenaMessages, useSendArenaMessage, type ArenaAgent,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Confirm, ErrorState, LoadingRows } from "@/components/kit";
 import { useToast } from "@/hooks/use-toast";
 import { errMsg } from "@/lib/format";
 import { QUICK, clock, lookFor, shortName } from "./arena-look";
+import { useArenaSpeech } from "./use-arena-speech";
 
 export function AgentChat({ agent, engineReady }: { agent: ArenaAgent; engineReady: boolean }) {
   const key = agent.key;
@@ -24,6 +25,9 @@ export function AgentChat({ agent, engineReady }: { agent: ArenaAgent; engineRea
   const [pending, setPending] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
+  const settings = useGetArenaAgentSettings(key, { query: { queryKey: getGetArenaAgentSettingsQueryKey(key) } });
+  const speech = useArenaSpeech(key, (description) => toast({ title: "Não foi possível tocar o áudio", description, variant: "destructive" }));
+  const speechBlocked = engineReady ? "" : "Áudio indisponível: nenhum provedor de IA configurado no servidor.";
   const paused = agent.status === "paused";
   const busy = agent.status === "working" || send.isPending;
   const blocked = busy || !engineReady || paused;
@@ -44,6 +48,7 @@ export function AgentChat({ agent, engineReady }: { agent: ArenaAgent; engineRea
     setPending(message);
     setDraft("");
     send.mutate({ agentKey: key, data: { message } }, {
+      onSuccess: (reply) => { if (settings.data?.autoSpeak && engineReady) void speech.play(reply.id); },
       onError: (e) => toast({ title: `${first} não respondeu`, description: errMsg(e), variant: "destructive" }),
       onSettled: () => { setPending(null); refresh(); },
     });
@@ -53,14 +58,14 @@ export function AgentChat({ agent, engineReady }: { agent: ArenaAgent; engineRea
   const submit = (e: FormEvent) => { e.preventDefault(); ask(draft); };
 
   return (
-    <section className="flex min-h-[560px] flex-col rounded-2xl border border-[hsl(var(--border))] bg-card" aria-label={`Conversa com ${agent.name}`}>
+    <section className="flex min-h-[640px] flex-col rounded-2xl border border-[hsl(var(--border))] bg-card" aria-label={`Conversa com ${agent.name}`}>
       <div className="flex items-center justify-between gap-3 border-b border-[hsl(var(--border))] px-5 py-3.5">
         <h3 className="font-semibold">Conversa com {first}</h3>
         <Button variant="ghost" size="sm" disabled={!messages.data?.length || clear.isPending} onClick={() => setConfirmClear(true)} data-testid="button-arena-clear">
           <Eraser className="mr-1.5 h-4 w-4" />Limpar conversa
         </Button>
       </div>
-      <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto px-5 py-4" style={{ maxHeight: 520 }} data-testid="list-arena-messages">
+      <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto px-5 py-4" style={{ maxHeight: "min(64vh, 720px)", minHeight: 360 }} data-testid="list-arena-messages">
         {messages.isLoading ? <LoadingRows rows={3} /> : messages.isError ? <ErrorState error={messages.error} onRetry={() => messages.refetch()} /> : (
           <>
             {!messages.data?.length && !pending && (
@@ -71,12 +76,21 @@ export function AgentChat({ agent, engineReady }: { agent: ArenaAgent; engineRea
             {messages.data?.map(m => (
               <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div
-                  className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.role === "user" ? "bg-foreground text-background" : "border border-[hsl(var(--border))]"}`}
+                  className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${m.role === "user" ? "bg-foreground text-background" : "border border-[hsl(var(--border))]"}`}
                   style={m.role === "assistant" ? { background: look.soft } : undefined}
                   data-testid={`msg-arena-${m.role}`}
                 >
                   {m.content}
-                  <div className={`mt-1 text-[10px] ${m.role === "user" ? "text-background/60" : "text-muted-foreground"}`}>{clock(m.createdAt)}</div>
+                  <div className={`mt-1.5 flex items-center gap-2 text-[10px] ${m.role === "user" ? "text-background/60" : "text-muted-foreground"}`}>
+                    {clock(m.createdAt)}
+                    {m.role === "assistant" && <ListenButton
+                      state={speech.state?.messageId === m.id ? speech.state.phase : null}
+                      disabledReason={speechBlocked}
+                      color={look.color}
+                      onPlay={() => void speech.play(m.id)}
+                      onStop={speech.stop}
+                    />}
+                  </div>
                 </div>
               </div>
             ))}
@@ -120,5 +134,30 @@ export function AgentChat({ agent, engineReady }: { agent: ArenaAgent; engineRea
         })}
       />
     </section>
+  );
+}
+
+/** "Ouvir" control for one reply: idle, generating the audio, or playing (press to stop). */
+function ListenButton({ state, disabledReason, color, onPlay, onStop }: {
+  state: "loading" | "playing" | null; disabledReason: string; color: string; onPlay: () => void; onStop: () => void;
+}) {
+  const label = state === "playing" ? "Parar" : state === "loading" ? "Gerando áudio…" : "Ouvir";
+  return (
+    <button
+      type="button"
+      onClick={state ? onStop : onPlay}
+      disabled={!!disabledReason}
+      title={disabledReason || undefined}
+      aria-label={disabledReason || label}
+      aria-pressed={state === "playing"}
+      className="ml-auto inline-flex min-h-[28px] items-center gap-1.5 rounded-full border border-[hsl(var(--border))] bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+      data-testid="button-arena-listen"
+    >
+      {state === "loading" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : state === "playing"
+        ? <Square className="h-3 w-3" style={{ color, fill: color }} />
+        : <Volume2 className="h-3.5 w-3.5" style={{ color }} />}
+      {label}
+      {state === "playing" && <span className="arena-eq" aria-hidden style={{ color }}><i /><i /><i /></span>}
+    </button>
   );
 }

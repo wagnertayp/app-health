@@ -101,6 +101,7 @@ function AgentField({ agent, engineReady, onBack }: { agent: ArenaAgent; engineR
   const look = lookFor(agent.key);
   const status = STATUS[agent.status];
   const busy = agent.status === "working";
+  const [side, setSide] = useState<"settings" | "history">("settings");
   useEffect(() => { window.scrollTo({ top: 0, behavior: "smooth" }); }, []);
   return (
     <div className="arena-field-in space-y-6" data-testid={`field-arena-${agent.key}`}>
@@ -126,13 +127,31 @@ function AgentField({ agent, engineReady, onBack }: { agent: ArenaAgent; engineR
         </div>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[340px_minmax(0,1fr)_320px]">
-        <section className="rounded-2xl border border-[hsl(var(--border))] bg-card p-5" aria-label="Configurações do agente">
-          <h3 className="mb-4 font-semibold">Configurações</h3>
-          <AgentSettings agentKey={agent.key} name={shortName(agent.name)} color={look.color} />
-        </section>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px] 2xl:grid-cols-[minmax(0,1fr)_400px]">
         <AgentChat agent={agent} engineReady={engineReady} />
-        <AgentHistory agentKey={agent.key} />
+        <aside className="space-y-3 lg:sticky lg:top-4" aria-label="Painel lateral do agente">
+          <div className="flex rounded-xl border border-[hsl(var(--border))] bg-muted/60 p-1" role="tablist" aria-label="Painel lateral">
+            {([["settings", "Configurações"], ["history", "Histórico ao vivo"]] as const).map(([value, label]) => (
+              <button
+                key={value}
+                role="tab"
+                aria-selected={side === value}
+                onClick={() => setSide(value)}
+                data-testid={`tab-arena-side-${value}`}
+                className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${side === value ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {side === "settings" ? (
+            <section className="rounded-2xl border border-[hsl(var(--border))] bg-card p-5" aria-label="Configurações do agente" role="tabpanel">
+              <AgentSettings agentKey={agent.key} name={shortName(agent.name)} color={look.color} />
+            </section>
+          ) : (
+            <div role="tabpanel"><AgentHistory agentKey={agent.key} /></div>
+          )}
+        </aside>
       </div>
     </div>
   );

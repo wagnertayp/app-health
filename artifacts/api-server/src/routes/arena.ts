@@ -1,12 +1,12 @@
 import { Router, type IRouter } from "express";
-import { desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { arenaAgentSettingsTable, arenaEventsTable, arenaMessagesTable, db } from "@workspace/db";
 import {
-  ClearArenaMessagesParams, GetArenaAgentSettingsParams, GetArenaAgentSettingsResponse, GetArenaOverviewResponse,
+  ClearArenaMessagesParams, GetArenaAgentSettingsParams, GetArenaMessageSpeechParams, GetArenaAgentSettingsResponse, GetArenaOverviewResponse,
   UpdateArenaAgentSettingsBody, UpdateArenaAgentSettingsParams, UpdateArenaAgentSettingsResponse, ListArenaEventsQueryParams, ListArenaEventsResponse,
   ListArenaMessagesParams, ListArenaMessagesResponse, SendArenaMessageBody, SendArenaMessageParams, SendArenaMessageResponse,
 } from "@workspace/api-zod";
-import { ARENA_AGENTS, ARENA_SOURCES, ArenaError, defaultArenaSettings, type ArenaAgentKey, type ArenaSettings, arenaAgent, arenaComplete, arenaEngine, arenaSystemPrompt, gatherArenaContext } from "../lib/arena";
+import { ARENA_AGENTS, ARENA_SOURCES, ArenaError, arenaSpeech, defaultArenaSettings, isArenaVoice, speechText, type ArenaAgentKey, type ArenaSettings, arenaAgent, arenaComplete, arenaEngine, arenaSystemPrompt, gatherArenaContext } from "../lib/arena";
 
 const router: IRouter = Router();
 /** Agents currently processing a request in this server process. */
@@ -28,6 +28,8 @@ async function loadSettings(key: ArenaAgentKey): Promise<ArenaSettings & { updat
     responseStyle: row.responseStyle === "detalhada" ? "detalhada" : "objetiva",
     extraInstructions: row.extraInstructions,
     sources: (row.sources ?? defaults.sources).filter(source => known.includes(source)),
+    voice: isArenaVoice(row.voice) ? row.voice : defaults.voice,
+    autoSpeak: row.autoSpeak,
     updatedAt: iso(row.updatedAt),
   };
 }
@@ -38,6 +40,8 @@ const settingsResponse = (key: ArenaAgentKey, settings: Awaited<ReturnType<typeo
   responseStyle: settings.responseStyle,
   extraInstructions: settings.extraInstructions,
   sources: ARENA_SOURCES[key].map(source => ({ ...source, enabled: settings.sources.includes(source.key) })),
+  voice: settings.voice,
+  autoSpeak: settings.autoSpeak,
   updatedAt: settings.updatedAt,
 });
 
@@ -155,6 +159,8 @@ router.put("/arena/agents/:agentKey/settings", async (req, res): Promise<void> =
     responseStyle: body.data.responseStyle,
     extraInstructions: body.data.extraInstructions.trim(),
     sources: known.filter(source => body.data.sources.includes(source)),
+    voice: body.data.voice,
+    autoSpeak: body.data.autoSpeak,
     updatedAt: new Date(),
   };
   await db.insert(arenaAgentSettingsTable).values({ agentKey: agent.key, ...values })
@@ -162,6 +168,33 @@ router.put("/arena/agents/:agentKey/settings", async (req, res): Promise<void> =
   await logEvent(agent.key, "settings", values.enabled ? "Configurações atualizadas" : "Agente pausado",
     `${values.sources.length} de ${known.length} fontes liberadas · respostas ${values.responseStyle}`);
   res.json(UpdateArenaAgentSettingsResponse.parse(settingsResponse(agent.key, await loadSettings(agent.key))));
+});
+
+router.get("/arena/agents/:agentKey/messages/:messageId/speech", async (req, res): Promise<void> => {
+  const params = GetArenaMessageSpeechParams.safeParse(req.params);
+  const agent = params.success ? arenaAgent(params.data.agentKey) : undefined;
+  if (!params.success || !agent) { res.status(404).json({ error: "Mensagem não encontrada." }); return; }
+  const engine = arenaEngine();
+  if (!engine.configured) { res.status(503).json({ error: "Nenhum provedor de IA configurado. Cadastre OPENAI_API_KEY no servidor." }); return; }
+  const [message] = await db.select().from(arenaMessagesTable).where(and(
+    eq(arenaMessagesTable.id, params.data.messageId),
+    eq(arenaMessagesTable.agentKey, agent.key),
+    eq(arenaMessagesTable.role, "assistant"),
+  ));
+  if (!message) { res.status(404).json({ error: "Mensagem não encontrada." }); return; }
+  const text = speechText(message.content);
+  if (!text) { res.status(404).json({ error: "Essa mensagem não tem texto para ler." }); return; }
+  try {
+    const settings = await loadSettings(agent.key);
+    const audio = await arenaSpeech(engine, text, settings.voice);
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Cache-Control", "private, no-store");
+    res.send(audio);
+  } catch (error) {
+    const detail = error instanceof ArenaError ? error.message : "Falha ao gerar o áudio.";
+    if (!(error instanceof ArenaError)) req.log.error({ err: error }, "arena speech failed");
+    res.status(502).json({ error: detail });
+  }
 });
 
 router.delete("/arena/agents/:agentKey/messages", async (req, res): Promise<void> => {

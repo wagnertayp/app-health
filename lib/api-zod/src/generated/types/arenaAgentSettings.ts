@@ -6,9 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ArenaAgentSettingsResponseStyle } from './arenaAgentSettingsResponseStyle';
+import type { ArenaAgentSettingsVoice } from './arenaAgentSettingsVoice';
 import type { ArenaSource } from './arenaSource';
 
 export interface ArenaAgentSettings {
+  voice: ArenaAgentSettingsVoice;
+  autoSpeak: boolean;
   agentKey: string;
   enabled: boolean;
   responseStyle: ArenaAgentSettingsResponseStyle;

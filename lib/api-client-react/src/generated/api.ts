@@ -6760,3 +6760,106 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getUpdateArenaAgentSettingsMutationOptions(options), queryClient);
     }
 
+export const getGetArenaMessageSpeechUrl = (agentKey: string,
+    messageId: string,) => {
+
+
+
+
+  return `/api/arena/agents/${agentKey}/messages/${messageId}/speech`
+}
+
+export const getArenaMessageSpeech = async (agentKey: string,
+    messageId: string, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+  return customFetch<Blob>(getGetArenaMessageSpeechUrl(agentKey,messageId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetArenaMessageSpeechQueryKey = (agentKey: string,
+    messageId: string,) => {
+    return [
+    `/api/arena/agents/${agentKey}/messages/${messageId}/speech`
+    ] as const;
+    }
+
+
+export const getGetArenaMessageSpeechQueryOptions = <TData = Awaited<ReturnType<typeof getArenaMessageSpeech>>, TError = ErrorType<void>>(agentKey: string,
+    messageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaMessageSpeech>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetArenaMessageSpeechQueryKey(agentKey,messageId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getArenaMessageSpeech>>> = ({ signal }) => getArenaMessageSpeech(agentKey,messageId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agentKey !== null && agentKey !== undefined && messageId !== null && messageId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getArenaMessageSpeech>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetArenaMessageSpeechQueryResult = NonNullable<Awaited<ReturnType<typeof getArenaMessageSpeech>>>
+export type GetArenaMessageSpeechQueryError = ErrorType<void>
+
+
+export function useGetArenaMessageSpeech<TData = Awaited<ReturnType<typeof getArenaMessageSpeech>>, TError = ErrorType<void>>(
+ agentKey: string,
+    messageId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaMessageSpeech>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaMessageSpeech>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaMessageSpeech>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaMessageSpeech<TData = Awaited<ReturnType<typeof getArenaMessageSpeech>>, TError = ErrorType<void>>(
+ agentKey: string,
+    messageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaMessageSpeech>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaMessageSpeech>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaMessageSpeech>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaMessageSpeech<TData = Awaited<ReturnType<typeof getArenaMessageSpeech>>, TError = ErrorType<void>>(
+ agentKey: string,
+    messageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaMessageSpeech>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetArenaMessageSpeech<TData = Awaited<ReturnType<typeof getArenaMessageSpeech>>, TError = ErrorType<void>>(
+ agentKey: string,
+    messageId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaMessageSpeech>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetArenaMessageSpeechQueryOptions(agentKey,messageId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+

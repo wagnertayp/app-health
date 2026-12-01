@@ -1024,6 +1024,23 @@ export interface ArenaSource {
   enabled: boolean;
 }
 
+export type ArenaAgentSettingsVoice = typeof ArenaAgentSettingsVoice[keyof typeof ArenaAgentSettingsVoice];
+
+
+export const ArenaAgentSettingsVoice = {
+  alloy: 'alloy',
+  ash: 'ash',
+  ballad: 'ballad',
+  coral: 'coral',
+  echo: 'echo',
+  fable: 'fable',
+  nova: 'nova',
+  onyx: 'onyx',
+  sage: 'sage',
+  shimmer: 'shimmer',
+  verse: 'verse',
+} as const;
+
 export type ArenaAgentSettingsResponseStyle = typeof ArenaAgentSettingsResponseStyle[keyof typeof ArenaAgentSettingsResponseStyle];
 
 
@@ -1033,6 +1050,8 @@ export const ArenaAgentSettingsResponseStyle = {
 } as const;
 
 export interface ArenaAgentSettings {
+  voice: ArenaAgentSettingsVoice;
+  autoSpeak: boolean;
   agentKey: string;
   enabled: boolean;
   responseStyle: ArenaAgentSettingsResponseStyle;
@@ -1041,6 +1060,23 @@ export interface ArenaAgentSettings {
   /** @nullable */
   updatedAt: string | null;
 }
+
+export type ArenaAgentSettingsInputVoice = typeof ArenaAgentSettingsInputVoice[keyof typeof ArenaAgentSettingsInputVoice];
+
+
+export const ArenaAgentSettingsInputVoice = {
+  alloy: 'alloy',
+  ash: 'ash',
+  ballad: 'ballad',
+  coral: 'coral',
+  echo: 'echo',
+  fable: 'fable',
+  nova: 'nova',
+  onyx: 'onyx',
+  sage: 'sage',
+  shimmer: 'shimmer',
+  verse: 'verse',
+} as const;
 
 export type ArenaAgentSettingsInputResponseStyle = typeof ArenaAgentSettingsInputResponseStyle[keyof typeof ArenaAgentSettingsInputResponseStyle];
 
@@ -1051,6 +1087,8 @@ export const ArenaAgentSettingsInputResponseStyle = {
 } as const;
 
 export interface ArenaAgentSettingsInput {
+  voice: ArenaAgentSettingsInputVoice;
+  autoSpeak: boolean;
   enabled: boolean;
   responseStyle: ArenaAgentSettingsInputResponseStyle;
   /** @maxLength 2000 */

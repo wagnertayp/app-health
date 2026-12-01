@@ -881,6 +881,21 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ArenaAgentSettings" }
+  /arena/agents/{agentKey}/messages/{messageId}/speech:
+    parameters:
+      - { name: agentKey, in: path, required: true, schema: { type: string } }
+      - { name: messageId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      operationId: getArenaMessageSpeech
+      responses:
+        "200":
+          description: Agent reply read aloud in the agent's voice (generated on demand, not stored)
+          content:
+            audio/mpeg:
+              schema: { type: string, format: binary }
+        "404": { description: Message not found }
+        "502": { description: Speech provider failed }
+        "503": { description: No AI provider configured }
 components:
   schemas:
     OctoVoiceOffer:
@@ -1486,8 +1501,10 @@ components:
         enabled: { type: boolean }
     ArenaAgentSettings:
       type: object
-      required: [agentKey, enabled, responseStyle, extraInstructions, sources, updatedAt]
+      required: [agentKey, enabled, responseStyle, extraInstructions, sources, voice, autoSpeak, updatedAt]
       properties:
+        voice: { type: string, enum: [alloy, ash, ballad, coral, echo, fable, nova, onyx, sage, shimmer, verse] }
+        autoSpeak: { type: boolean }
         agentKey: { type: string }
         enabled: { type: boolean }
         responseStyle: { type: string, enum: [objetiva, detalhada] }
@@ -1496,8 +1513,10 @@ components:
         updatedAt: { type: [string, "null"] }
     ArenaAgentSettingsInput:
       type: object
-      required: [enabled, responseStyle, extraInstructions, sources]
+      required: [enabled, responseStyle, extraInstructions, sources, voice, autoSpeak]
       properties:
+        voice: { type: string, enum: [alloy, ash, ballad, coral, echo, fable, nova, onyx, sage, shimmer, verse] }
+        autoSpeak: { type: boolean }
         enabled: { type: boolean }
         responseStyle: { type: string, enum: [objetiva, detalhada] }
         extraInstructions: { type: string, maxLength: 2000 }
