@@ -55,7 +55,7 @@ const clauseTitles = [
 ];
 
 const templateClauses = [
-  "De um lado, Healthfy IA, inscrita no CNPJ 58.484.325/0001-77, com endereço na Rua da Mooca, 1350 — São Paulo/SP — CEP 3104010, doravante PRESTADORA; e, de outro, a pessoa jurídica identificada neste instrumento como CONTRATANTE, representada pela pessoa responsável indicada ao final. As partes celebram este contrato de prestação de serviços técnicos, conforme as condições abaixo.",
+  "De um lado, OCTO, inscrita no CNPJ 58.484.325/0001-77, com endereço na Rua da Mooca, 1350 — São Paulo/SP — CEP 3104010, doravante PRESTADORA; e, de outro, a pessoa jurídica identificada neste instrumento como CONTRATANTE, representada pela pessoa responsável indicada ao final. As partes celebram este contrato de prestação de serviços técnicos, conforme as condições abaixo.",
   "Este contrato tem por objeto a disponibilização de um banco de horas de análise e desenvolvimento de sistema personalizado, para atividades técnicas e estratégicas relacionadas às necessidades da CONTRATANTE.",
   "O banco contratado compreende 10 (dez) horas técnicas, ao valor unitário de R$ 200,00 (duzentos reais) por hora, totalizando R$ 2.000,00 (dois mil reais). As horas poderão ser usadas para levantamento e análise de necessidades, entendimento de processos e requisitos, planejamento de soluções, desenvolvimento, configuração ou adaptação de funcionalidades, automações, integrações, regras de negócio, correções, melhorias, testes, reuniões, orientações e documentação. Cada atividade será registrada pela PRESTADORA; o consumo ocorrerá somente em atividades relacionadas ao objeto e poderá ser acompanhado pela CONTRATANTE mediante solicitação ou atualização de status.",
   "O banco de horas está limitado a 10 (dez) horas. A PRESTADORA comunicará quando o saldo estiver próximo do término ou quando uma atividade puder consumir parcela relevante das horas disponíveis. Atividades acima do limite, novos módulos, integrações adicionais, alterações relevantes de escopo ou horas extras dependem de aprovação prévia da CONTRATANTE e poderão ser objeto de contratação complementar. A PRESTADORA não garante que cada pedido será concluído dentro das horas contratadas; as prioridades dependem da relevância, complexidade e disponibilidade de informações e acessos.",
@@ -230,7 +230,7 @@ export default function Contratos() {
         installmentOne: Number(form.installmentOne) || 0,
         installmentTwo: Number(form.installmentTwo) || 0,
         pixKey: form.pixKey,
-        providerLegalName: "Healthfy IA",
+        providerLegalName: "OCTO",
         providerCnpj: "58.484.325/0001-77",
         providerAddress: "Rua da Mooca, 1350 — São Paulo/SP — CEP 3104010",
         forum: "São Paulo/SP",
@@ -279,7 +279,7 @@ export default function Contratos() {
     const saved = await saveDraft();
     if (saved) {
       const oldTitle = document.title;
-      document.title = form.title.trim().replace(/[\\/:*?"<>|]+/g, "-") || "Contrato Healthfy";
+      document.title = form.title.trim().replace(/[\\/:*?"<>|]+/g, "-") || "Contrato OCTO";
       window.setTimeout(() => {
         window.print();
         window.setTimeout(() => { document.title = oldTitle; }, 1000);
@@ -490,7 +490,7 @@ export default function Contratos() {
       <article className="print-area contract-paper mx-auto hidden max-w-[820px] bg-white px-12 py-10 text-slate-900 print:block" data-testid="contract-document">
         <div className="mb-8 flex items-start justify-between border-b border-slate-300 pb-5">
           <div>
-            <div className="text-xl font-bold tracking-tight">Healthfy IA</div>
+            <div className="text-xl font-bold tracking-tight">OCTO</div>
             <div className="mt-1 text-xs text-slate-600">Prestação de serviços técnicos</div>
           </div>
           <div className="text-right">
@@ -500,7 +500,7 @@ export default function Contratos() {
         </div>
         <h1 className="mb-6 text-center text-xl font-bold uppercase tracking-wide">{form.title}</h1>
         <p className="mb-5 text-justify text-[11px] leading-[1.75]">
-          Pelo presente instrumento, de um lado <strong>Healthfy IA</strong>, CNPJ 58.484.325/0001-77, com sede na Rua da Mooca, 1350 — São Paulo/SP — CEP 3104010, doravante denominada <strong>PRESTADORA</strong>; e, de outro, <strong>{form.customerName || "________________________________"}</strong>, CNPJ <strong>{form.cnpj || "________________________"}</strong>, com endereço em <strong>{form.address || "________________________________"}</strong>, neste ato representada por <strong>{form.responsible || "________________________________"}</strong>, doravante denominada <strong>CONTRATANTE</strong>, resolvem celebrar o presente contrato de prestação de serviços técnicos, regido pelas cláusulas seguintes.
+          Pelo presente instrumento, de um lado <strong>OCTO</strong>, CNPJ 58.484.325/0001-77, com sede na Rua da Mooca, 1350 — São Paulo/SP — CEP 3104010, doravante denominada <strong>PRESTADORA</strong>; e, de outro, <strong>{form.customerName || "________________________________"}</strong>, CNPJ <strong>{form.cnpj || "________________________"}</strong>, com endereço em <strong>{form.address || "________________________________"}</strong>, neste ato representada por <strong>{form.responsible || "________________________________"}</strong>, doravante denominada <strong>CONTRATANTE</strong>, resolvem celebrar o presente contrato de prestação de serviços técnicos, regido pelas cláusulas seguintes.
         </p>
         <div className="mb-6 grid grid-cols-3 gap-2 border-y border-slate-300 py-3 text-[10px]">
           <div><div className="uppercase tracking-wider text-slate-500">Horas técnicas</div><strong>{form.hours || 0} horas</strong></div>
@@ -517,7 +517,7 @@ export default function Contratos() {
         </div>
         <p className="mt-7 text-right text-[10px]">São Paulo/SP, {dateLong(form.contractDate)}.</p>
         <div className="mt-14 grid grid-cols-2 gap-12 text-center text-[10px]">
-          <div className="pt-2"><div className="border-t border-slate-500 pt-2 font-semibold">Healthfy IA</div><div>PRESTADORA · CNPJ 58.484.325/0001-77</div><div className="mt-1 text-slate-500">Assinatura</div></div>
+          <div className="pt-2"><div className="border-t border-slate-500 pt-2 font-semibold">OCTO</div><div>PRESTADORA · CNPJ 58.484.325/0001-77</div><div className="mt-1 text-slate-500">Assinatura</div></div>
           <div className="pt-2"><div className="border-t border-slate-500 pt-2 font-semibold">{form.responsible || "Responsável pela contratante"}</div><div>{form.customerName || "CONTRATANTE"} · CNPJ {form.cnpj || "________________"}</div><div className="mt-1 text-slate-500">Assinatura da pessoa responsável</div></div>
         </div>
         <footer className="mt-10 border-t border-slate-200 pt-3 text-center text-[8px] leading-relaxed text-slate-500">

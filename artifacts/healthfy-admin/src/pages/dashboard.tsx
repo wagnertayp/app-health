@@ -9,7 +9,7 @@ import { useRecords } from "@/components/records";
 import { brl, getPrefs, isOverdue, localISO, num, relative, usePageMeta } from "@/lib/format";
 
 export default function Dashboard() {
-  usePageMeta("Dashboard", "Visão geral da operação Healthfy.");
+  usePageMeta("Dashboard", "Visão geral da operação OCTO.");
   const [days, setDays] = useState<"7" | "30" | "90">("30");
   const params = { days: Number(days) };
   const ov = useGetOverview(params, { query: { queryKey: getGetOverviewQueryKey(params) } });

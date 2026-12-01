@@ -17,7 +17,7 @@ let k = 1;
 const blank = (): Line => ({ key: k++, productId: "", description: "", quantity: "1", unitPrice: "0" });
 
 export default function InvoiceNew({ editMode = false, invoiceId = "" }: { editMode?: boolean; invoiceId?: string }) {
-  usePageMeta(editMode ? "Editar invoice" : "Nova invoice", editMode ? "Editar rascunho de invoice." : "Emitir uma nova invoice Healthfy.");
+  usePageMeta(editMode ? "Editar invoice" : "Nova invoice", editMode ? "Editar rascunho de invoice." : "Emitir uma nova invoice OCTO.");
   const prefs = getPrefs();
   const searchValue = useSearch();
   const search = new URLSearchParams(searchValue);

@@ -6,7 +6,6 @@ import {
   Contact,
   Landmark,
   CalendarRange,
-  Bot,
   Radar,
   Settings2,
   ChevronDown,
@@ -26,9 +25,10 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/components/auth-gate";
-import logo from "../assets/healthfy-logo.png";
+import logo from "../assets/octo-logo.png";
+import { OctopusIcon } from "@/components/octopus-icon";
 
-type Item = { label: string; href: string; icon: LucideIcon; match?: (p: string) => boolean; children?: Item[] };
+type Item = { label: string; href: string; icon: LucideIcon | typeof OctopusIcon; match?: (p: string) => boolean; children?: Item[] };
 
 const NAV: Item[] = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -54,7 +54,7 @@ const NAV: Item[] = [
     ],
   },
   { label: "Multi-agenda", href: "/multi-agenda", icon: CalendarRange, match: (p) => p === "/multi-agenda" || p.startsWith("/multi-agenda/") },
-  { label: "Agentes Health", href: "/agentes", icon: Bot },
+  { label: "Agentes Octo", href: "/agentes", icon: OctopusIcon },
   { label: "Trackeamento", href: "/trackeamento", icon: Radar },
 ];
 
@@ -137,9 +137,10 @@ function SidebarBody({ collapsed, onNav, onToggle }: { collapsed: boolean; onNav
   return (
     <div className="flex h-full flex-col">
       <div className={cn("flex h-14 items-center gap-2.5 border-b border-sidebar-border", collapsed ? "justify-center px-2" : "px-4")}>
-        <img src={logo} alt="Healthfy" className="h-9 w-9 rounded-full object-cover ring-1 ring-white/15" />
-        {!collapsed && (
-          <span className="text-sm font-semibold tracking-tight text-sidebar-accent-foreground">Healthfy</span>
+        {collapsed ? (
+          <OctopusIcon aria-label="OCTO" className="h-7 w-7 text-sidebar-accent-foreground" />
+        ) : (
+          <img src={logo} alt="OCTO" className="h-7 w-auto max-w-[150px] object-contain" data-testid="img-brand-logo" />
         )}
       </div>
       <nav className={cn("flex-1 space-y-0.5 overflow-y-auto py-3", collapsed ? "flex flex-col items-center px-2" : "px-2.5")}>
@@ -196,8 +197,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Menu className="h-5 w-5" />
           </button>
           <div className="flex items-center gap-2 md:hidden">
-            <img src={logo} alt="" className="h-7 w-7 rounded-full object-cover" />
-            <span className="text-sm font-semibold">Healthfy</span>
+            <span className="flex h-8 items-center rounded-md bg-sidebar px-2.5"><img src={logo} alt="OCTO" className="h-4 w-auto object-contain" /></span>
           </div>
           <div className="flex-1" />
           {session && (

@@ -7,7 +7,7 @@ import { brl, num, usePageMeta } from "@/lib/format";
 import { productTypeLabel } from "@/lib/status";
 
 export default function Produtos() {
-  usePageMeta("Produtos", "Catálogo de pacotes de horas e serviços da Healthfy.");
+  usePageMeta("Produtos", "Catálogo de pacotes de horas e serviços da OCTO.");
   const products = useListProducts();
   return (
     <div>

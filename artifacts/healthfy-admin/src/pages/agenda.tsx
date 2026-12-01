@@ -16,7 +16,7 @@ import { Link } from "wouter";
 import { Link2 } from "lucide-react";
 
 export default function Agenda() {
-  usePageMeta("Multi-agenda", "Agendas dos vendedores e da equipe Healthfy.");
+  usePageMeta("Multi-agenda", "Agendas dos vendedores e da equipe OCTO.");
   const appts = useRecords("appointments");
   const customersQ = useListCustomers({ query: { queryKey: getListCustomersQueryKey() } });
   const { save, remove, pending } = useRecordActions("appointments");

@@ -1,6 +1,6 @@
-# Healthfy Admin
+# OCTO Admin
 
-Painel em português para a operação da Healthfy IA: clientes, produtos, banco de horas e invoices.
+Painel em português para a operação da OCTO: clientes, produtos, banco de horas e invoices.
 
 ## Run & Operate
 
@@ -50,7 +50,8 @@ Painel em português para a operação da Healthfy IA: clientes, produtos, banco
 - The user approved the existing local email/password mode. Preserve the administrative allowlist and password verification; never allow email-only access.
 - The user explicitly requested removing checkout functionality. Preserve the product catalog, customers, invoices and existing records; do not reintroduce public purchase pages.
 
-- Follow the supplied Healthfy brief: dark collapsible sidebar, predominantly white content, restrained Shopify-inspired professional presentation.
+- Use the supplied OCTO logo and the name "Agentes Octo" with an octopus icon. Preserve the dark collapsible sidebar, predominantly white content and professional presentation.
+- The rebrand is visual: preserve technical package names, environment variables, storage keys, routes and historical customer/document records. Do not invent new legal registration details.
 - Use the supplied Stage Grotesk family for interface typography and Arial for descriptions. Avoid subtitles; keep necessary form guidance and operational warnings.
 - Clientes should use the supplied interactive glass-folder pattern, with the client's/company's name and uploaded logo highly visible. Folders should float directly over the page without a surrounding panel, with space for their shadows and opening animation; list mode should use larger rows, logos and names. Preserve projects, invoices and customer actions.
 - Multi Agenda should remain a light calendar with large day cells, names and photo avatars for every participant, visible labels, and combinable filters.

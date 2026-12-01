@@ -9,7 +9,7 @@ import { DEFAULT_TERMS, getPrefs, setPrefs, usePageMeta, type Prefs } from "@/li
 type PrefsDraft = Omit<Prefs, "dueDays"> & { dueDays: string };
 
 export default function Configuracoes() {
-  usePageMeta("Configurações", "Preferências locais do workspace Healthfy.");
+  usePageMeta("Configurações", "Preferências locais do workspace OCTO.");
   const [p, setP] = useState<PrefsDraft>(() => {
     const prefs = getPrefs();
     return { ...prefs, dueDays: String(prefs.dueDays) };

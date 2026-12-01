@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  Activity as ActivityIcon, Bot, Brain, Cable, Check, CircleHelp, FileText, Gauge, Info,
+  Activity as ActivityIcon, Brain, Cable, Check, CircleHelp, FileText, Gauge, Info,
   MessageCircle, MessageSquareText, Plus, Send, Settings2, ShieldCheck, Sparkles, Trash2,
   Users, WandSparkles,
 } from "lucide-react";
@@ -18,6 +18,7 @@ import {
   type AgentConfiguration, type AgentConversation, type AgentCredentialsInput, type AgentKnowledge, type AgentMessage,
   type AgentSimulationResponse, type ModuleRecord, type SharedEvolutionInput,
 } from "@workspace/api-client-react";
+import { OctopusIcon } from "@/components/octopus-icon";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Confirm, EmptyState, ErrorState, LoadingRows, Notice, PageHeader, Pill } from "@/components/kit";
@@ -65,7 +66,7 @@ const capabilityLabels: Record<keyof AgentConfiguration["capabilities"], string>
 };
 
 export default function Agentes() {
-  usePageMeta("Agentes Health", "Configuração e operação dos assistentes conversacionais Healthfy.");
+  usePageMeta("Agentes Octo", "Configuração e operação dos assistentes conversacionais OCTO.");
   const qc = useQueryClient();
   const { toast } = useToast();
   const agents = useRecords("agents");
@@ -173,7 +174,7 @@ export default function Agentes() {
 
   return (
     <div className="space-y-6 pb-10">
-      <PageHeader title="Agentes Health" subtitle="Configure assistentes, acompanhe conversas e gerencie conexões em um só lugar." actions={
+      <PageHeader title="Agentes Octo" subtitle="Configure assistentes, acompanhe conversas e gerencie conexões em um só lugar." actions={
         <Button onClick={() => { setEdit(null); setOpen(true); }} data-testid="button-new-agent"><Plus className="mr-1.5 h-4 w-4" />Novo agente</Button>
       } />
       <Notice tone="amber" icon={ShieldCheck} title="Privacidade e processamento de conteúdo">
@@ -181,13 +182,13 @@ export default function Agentes() {
       </Notice>
 
       {agents.isLoading ? <LoadingRows rows={3} /> : agents.isError ? <ErrorState error={agents.error} onRetry={() => agents.refetch()} /> : list.length === 0 ? (
-        <EmptyState icon={Bot} title="Seu primeiro agente começa aqui" body="Crie um agente para configurar identidade, comportamento e canais de atendimento." action={<Button onClick={() => { setEdit(null); setOpen(true); }}>Criar agente</Button>} />
+        <EmptyState icon={OctopusIcon} title="Seu primeiro agente começa aqui" body="Crie um agente para configurar identidade, comportamento e canais de atendimento." action={<Button onClick={() => { setEdit(null); setOpen(true); }}>Criar agente</Button>} />
       ) : (
         <>
           <div className="rounded-2xl border border-[hsl(var(--border))] bg-[linear-gradient(112deg,hsl(var(--card)),hsl(var(--accent)/.55))] p-4 sm:p-5">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm"><Bot className="h-6 w-6" /></div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-sm"><OctopusIcon className="h-6 w-6" /></div>
                 <div><div className="text-xs font-semibold uppercase tracking-[.14em] text-muted-foreground">Workspace · Assistentes</div><h2 className="mt-0.5 text-lg font-semibold">{selected?.title ?? "Selecione um agente"}</h2></div>
               </div>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

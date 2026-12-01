@@ -118,7 +118,7 @@ function CustomerSheet({ c, onClose, onEdit, focusHistory }: { c: Customer | nul
 }
 
 export default function Clientes() {
-  usePageMeta("Clientes", "Central de clientes da Healthfy.");
+  usePageMeta("Clientes", "Central de clientes da OCTO.");
   const customers = useListCustomers();
   const del = useDeleteCustomer();
   const inv = useInvalidateAll();

@@ -26,7 +26,7 @@ const stageStyle: Record<CrmStage, { column: string; card: string; titleColor: s
 type Interaction = { at: string; text: string; kind: string };
 
 export default function Crm() {
-  usePageMeta("CRM", "Pipeline comercial e leads da Healthfy.");
+  usePageMeta("CRM", "Pipeline comercial e leads da OCTO.");
   const leads = useRecords("leads");
   const { save, remove } = useRecordActions("leads");
   const [q, setQ] = useState("");

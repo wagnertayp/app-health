@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 type F = "all" | "draft" | "pending" | "overdue" | "paid" | "cancelled";
 
 export default function Invoices() {
-  usePageMeta("Invoices", "Lista de invoices emitidas pela Healthfy.");
+  usePageMeta("Invoices", "Lista de invoices emitidas pela OCTO.");
   const search = useSearch();
   const initial = (new URLSearchParams(search).get("status") as F) || "all";
   const [f, setF] = useState<F>(initial);

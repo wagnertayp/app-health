@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type ComponentType, type ReactNode } from "react";
 import { Link } from "wouter";
 import { AlertTriangle, ArrowLeft, RotateCw, Search, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -114,7 +114,7 @@ export function Pill({ tone = "neutral", children, className }: { tone?: Tone; c
   );
 }
 
-export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIcon; title: string; body: ReactNode; action?: ReactNode }) {
+export function EmptyState({ icon: Icon, title, body, action }: { icon: LucideIcon | ComponentType<{ className?: string }>; title: string; body: ReactNode; action?: ReactNode }) {
   return (
     <div className="dot-grid flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-12 text-center fade-up">
       <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border bg-card shadow-sm">

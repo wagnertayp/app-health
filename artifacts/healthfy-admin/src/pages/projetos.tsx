@@ -30,7 +30,7 @@ export function progressOf(p: ModuleRecord) {
 export const statusTone = (s: string) => (s === "Concluído" ? "green" : s === "Em andamento" ? "blue" : s === "Pendente" ? "amber" : s === "Cancelado" ? "red" : "neutral") as "green";
 
 export default function Projetos() {
-  usePageMeta("Projetos", "Projetos de clientes Healthfy.");
+  usePageMeta("Projetos", "Projetos de clientes OCTO.");
   const projects = useRecords("projects");
   const customers = useListCustomers();
   const { save } = useRecordActions("projects");

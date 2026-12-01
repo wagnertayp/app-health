@@ -21,7 +21,7 @@ const fields: FieldDef[] = [
 const settled = (t: ModuleRecord) => t.metadata?.paid === true || /^(paid|pago|recebido)$/i.test(t.status);
 
 export default function Financeiro() {
-  usePageMeta("Financeiro", "Fluxo de caixa, receitas e despesas da Healthfy.");
+  usePageMeta("Financeiro", "Fluxo de caixa, receitas e despesas da OCTO.");
   const [days, setDays] = useState<"30" | "90" | "365">("30");
   const params = { days: Number(days) };
   const ov = useGetOverview(params, { query: { queryKey: getGetOverviewQueryKey(params) } });

@@ -69,7 +69,7 @@ export function initials(name: string) {
 
 export function usePageMeta(title: string, description: string) {
   useEffect(() => {
-    document.title = `${title} · Healthfy Admin`;
+    document.title = `${title} · OCTO Admin`;
     let m = document.querySelector('meta[name="description"]');
     if (!m) {
       m = document.createElement("meta");

@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@workspace/replit-auth-web";
 import { LogIn, LogOut, ShieldX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import logo from "../assets/healthfy-logo.png";
+import logo from "../assets/octo-logo.png";
 
 type Session = { name: string; email: string; initials: string; signOut: () => void };
 const SessionCtx = createContext<Session | null>(null);
@@ -15,7 +15,7 @@ function Frame({ children }: { children: ReactNode }) {
       <div className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:radial-gradient(hsl(40_20%_97%)_1px,transparent_1px)] [background-size:18px_18px]" />
       <div className="pointer-events-none absolute -bottom-40 left-1/2 h-80 w-[44rem] -translate-x-1/2 rounded-full bg-[hsl(158_52%_46%/0.18)] blur-3xl" />
       <div className="fade-up relative w-full max-w-sm rounded-2xl border border-sidebar-border bg-[hsl(222_16%_13%)] p-8 text-sidebar-accent-foreground shadow-2xl">
-        <img src={logo} alt="Healthfy" className="h-14 w-14 rounded-xl ring-1 ring-white/10" />
+        <img src={logo} alt="OCTO" className="h-10 w-auto max-w-[200px] object-contain" data-testid="img-login-logo" />
         {children}
       </div>
     </div>
@@ -76,7 +76,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (!isAuthenticated || !user) {
     return (
       <Frame>
-        <h1 className="mt-8 text-3xl font-semibold tracking-tight" data-testid="text-login-title">Healthfy Admin</h1>
+        <h1 className="mt-8 text-3xl font-semibold tracking-tight" data-testid="text-login-title">OCTO Admin</h1>
         {localAuth ? (
           <form onSubmit={submitLocalLogin} className="mt-8 space-y-4">
             <label className="block space-y-2 text-sm font-medium">

@@ -259,7 +259,7 @@ export default function BookingProfiles() {
 }
 
 export function PublicBookingPage({ slug }: { slug: string }) {
-  usePageMeta("Agende um horário", "Escolha um horário disponível para conversar com a equipe Healthfy.");
+  usePageMeta("Agende um horário", "Escolha um horário disponível para conversar com a equipe OCTO.");
   const query = useGetPublicBookingPage(slug, { query: { refetchOnWindowFocus: true, staleTime: 0, retry: false } });
   const createBooking = useCreatePublicBooking();
   const qc = useQueryClient();

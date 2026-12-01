@@ -9,7 +9,7 @@ import { Confirm, ErrorState, LoadingRows, PageHeader, Pill } from "@/components
 import { useInvalidateAll } from "@/components/records";
 import { brl, errMsg, fmtDate, fmtDateTime, num, usePageMeta } from "@/lib/format";
 import { invoiceKey, invoiceStatusLabel, invoiceStatusTone } from "@/lib/status";
-import logo from "../assets/healthfy-logo.png";
+import logo from "../assets/octo-logo.png";
 
 const actionCopy: Record<InvoiceStatusInputStatus, { title: string; body: string; label: string }> = {
   pending: { title: "Emitir invoice?", body: "A invoice passa a pendente e entra no contas a receber.", label: "Emitir" },
@@ -21,7 +21,7 @@ const actionCopy: Record<InvoiceStatusInputStatus, { title: string; body: string
 export default function InvoiceDetail() {
   const { id = "" } = useParams<{ id: string }>();
   const q = useGetInvoice(id, { query: { enabled: !!id, queryKey: getGetInvoiceQueryKey(id) } });
-  usePageMeta(q.data ? `Invoice ${q.data.number}` : "Invoice", "Documento de invoice Healthfy para impressão em PDF.");
+  usePageMeta(q.data ? `Invoice ${q.data.number}` : "Invoice", "Documento de invoice OCTO para impressão em PDF.");
   const upd = useUpdateInvoiceStatus();
   const del = useDeleteInvoice();
   const inv = useInvalidateAll();
@@ -62,9 +62,9 @@ export default function InvoiceDetail() {
       <article className="print-area card-surface mx-auto max-w-[820px] p-8 sm:p-12" data-testid="invoice-document">
         <header className="flex flex-col justify-between gap-6 border-b pb-8 sm:flex-row">
           <div className="flex items-start gap-3">
-            <img src={logo} alt="Healthfy" className="h-12 w-12 rounded-lg" />
+            <span className="flex h-12 items-center rounded-lg bg-[hsl(222_16%_10%)] px-3 [print-color-adjust:exact] [-webkit-print-color-adjust:exact]"><img src={logo} alt="OCTO" className="h-6 w-auto object-contain" /></span>
             <div>
-              <div className="text-lg font-semibold">Healthfy IA</div>
+              <div className="text-lg font-semibold">OCTO</div>
               <div className="text-xs text-muted-foreground">Sistemas e automação</div>
             </div>
           </div>
@@ -82,7 +82,7 @@ export default function InvoiceDetail() {
         <section className="grid gap-6 py-8 sm:grid-cols-2">
           <div>
             <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Emitente</div>
-            <div className="text-sm font-medium">Healthfy IA</div>
+            <div className="text-sm font-medium">OCTO</div>
             <div className="text-xs text-muted-foreground">CNPJ 58.484.325/0001-77</div>
             <div className="text-xs text-muted-foreground">Rua da Mooca, 1350 · São Paulo/SP</div>
           </div>

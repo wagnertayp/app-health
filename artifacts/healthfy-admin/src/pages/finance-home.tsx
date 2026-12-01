@@ -7,7 +7,7 @@ import { brl, fmtDate, getPrefs, num, usePageMeta } from "@/lib/format";
 import { invoiceKey, invoiceStatusLabel, invoiceStatusTone, productTypeLabel } from "@/lib/status";
 
 export default function FinanceHome() {
-  usePageMeta("Central de faturas", "Venda de horas e emissão de invoices da Healthfy IA.");
+  usePageMeta("Central de faturas", "Venda de horas e emissão de invoices da OCTO.");
   const paymentLink = getPrefs().paymentLink.trim();
   const safePaymentLink = (() => {
     try {
