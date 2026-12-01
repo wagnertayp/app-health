@@ -2265,7 +2265,7 @@ export const GetArenaOverviewResponse = zod.object({
   "role": zod.string(),
   "personality": zod.string(),
   "area": zod.string(),
-  "status": zod.enum(['idle', 'working', 'error']),
+  "status": zod.enum(['idle', 'working', 'error', 'paused']),
   "actionsToday": zod.number().int(),
   "messagesTotal": zod.number().int(),
   "lastAction": zod.string().nullable(),
@@ -2284,7 +2284,7 @@ export const ListArenaEventsQueryParams = zod.object({
 export const ListArenaEventsResponseItem = zod.object({
   "id": zod.string(),
   "agentKey": zod.string(),
-  "type": zod.enum(['request', 'lookup', 'reply', 'error']),
+  "type": zod.enum(['request', 'lookup', 'reply', 'error', 'settings']),
   "title": zod.string(),
   "detail": zod.string(),
   "durationMs": zod.number().int(),
@@ -2333,5 +2333,52 @@ export const ClearArenaMessagesParams = zod.object({
 })
 
 export const ClearArenaMessagesResponse = zod.void()
+
+
+export const GetArenaAgentSettingsParams = zod.object({
+  "agentKey": zod.coerce.string()
+})
+
+export const GetArenaAgentSettingsResponse = zod.object({
+  "agentKey": zod.string(),
+  "enabled": zod.boolean(),
+  "responseStyle": zod.enum(['objetiva', 'detalhada']),
+  "extraInstructions": zod.string(),
+  "sources": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "enabled": zod.boolean()
+})),
+  "updatedAt": zod.string().nullable()
+})
+
+
+export const UpdateArenaAgentSettingsParams = zod.object({
+  "agentKey": zod.coerce.string()
+})
+
+export const updateArenaAgentSettingsBodyExtraInstructionsMax = 2000;
+
+
+
+export const UpdateArenaAgentSettingsBody = zod.object({
+  "enabled": zod.boolean(),
+  "responseStyle": zod.enum(['objetiva', 'detalhada']),
+  "extraInstructions": zod.string().max(updateArenaAgentSettingsBodyExtraInstructionsMax),
+  "sources": zod.array(zod.string())
+})
+
+export const UpdateArenaAgentSettingsResponse = zod.object({
+  "agentKey": zod.string(),
+  "enabled": zod.boolean(),
+  "responseStyle": zod.enum(['objetiva', 'detalhada']),
+  "extraInstructions": zod.string(),
+  "sources": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "enabled": zod.boolean()
+})),
+  "updatedAt": zod.string().nullable()
+})
 
 

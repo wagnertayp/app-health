@@ -30,6 +30,8 @@ export interface WarpCard {
   accent?: string;
   /** Labels for the detail: slider ends, or the crosshair pill and its two badges. */
   labels?: string[];
+  /** Loaded image drawn as the card's hero, replacing the numeral and detail. The value then shows as a small badge. */
+  image?: CanvasImageSource & { width: number; height: number };
 }
 
 export interface WarpCarouselProps {
@@ -41,6 +43,8 @@ export interface WarpCarouselProps {
   defaultIndex?: number;
   /** Called when the front card should change: autoplay, drag, click, or arrow keys. */
   onIndexChange?: (index: number) => void;
+  /** Called when the front card is clicked or Enter is pressed on it. */
+  onSelect?: (index: number) => void;
   /** Spin to the next card on a timer. */
   autoplay?: boolean;
   /** Seconds between autoplay spins. Longer intervals only stretch the slow tail of the spin; shorter ones compress the whole curve. */
@@ -411,6 +415,11 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
     ctx.fillText(card.footer, 17, 295);
   }
 
+  if (card.image) {
+    paintHero(ctx, card, family, accent, k);
+    return;
+  }
+
   // numeral
   const big = sizeForCap(ctx, 300, family, 50);
   const unitPx = big * 0.31;
@@ -550,6 +559,38 @@ function paintCard(cv: HTMLCanvasElement, card: WarpCard, family: string) {
     ctx.fillText(card.unit, x0 + vw + 4, 186 - 50 + unitPx * 0.72);
   }
   ctx.restore();
+}
+
+/** Image card: soft halo, the image fitted in the middle, and the value as a pill top right. */
+function paintHero(ctx: CanvasRenderingContext2D, card: WarpCard, family: string, accent: [number, number, number], k: number) {
+  const img = card.image!;
+  const box = { x: 18, y: 58, w: 220, h: 214 };
+  const halo = ctx.createRadialGradient(128, 170, 8, 128, 170, 118);
+  halo.addColorStop(0, rgba(accent, 0.42));
+  halo.addColorStop(1, rgba(accent, 0));
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 40, CW, 250);
+  const scale = Math.min(box.w / img.width, box.h / img.height);
+  const w = img.width * scale;
+  const h = img.height * scale;
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.45)"; // ls:keep
+  ctx.shadowBlur = 14 * k;
+  ctx.shadowOffsetY = 6 * k;
+  ctx.drawImage(img, box.x + (box.w - w) / 2, box.y + (box.h - h) / 2, w, h);
+  ctx.restore();
+  if (card.value) {
+    const label = `${card.value}${card.unit || ""}`;
+    ctx.font = fontStr(500, 9, family);
+    const tw = ctx.measureText(label).width;
+    const px = CW - 17 - tw - 14;
+    ctx.fillStyle = "rgba(255, 255, 255, 0.14)"; // ls:keep
+    ctx.beginPath();
+    ctx.roundRect(px, 24, tw + 14, 17, 8.5);
+    ctx.fill();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.95)"; // ls:keep
+    ctx.fillText(label, px + 7, 35.5);
+  }
 }
 
 /**
@@ -996,6 +1037,7 @@ export function WarpCarousel({
   index,
   defaultIndex = 0,
   onIndexChange,
+  onSelect,
   autoplay = true,
   interval = 3.6667,
   step = 2,
@@ -1047,8 +1089,8 @@ export function WarpCarousel({
     visible: true,
     hiddenAt: 0,
   });
-  const props = React.useRef({ onIndexChange, controlled, autoplay, gap, stepN, seconds, reduced, realCount });
-  props.current = { onIndexChange, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
+  const props = React.useRef({ onIndexChange, onSelect, controlled, autoplay, gap, stepN, seconds, reduced, realCount });
+  props.current = { onIndexChange, onSelect, controlled, autoplay, gap, stepN, seconds, reduced, realCount };
   const handles = React.useRef<{ kick: () => void; draw: () => void }>({ kick: () => {}, draw: () => {} });
 
   const lastIndex = React.useRef(current);
@@ -1377,6 +1419,7 @@ export function WarpCarousel({
       const u = (e.clientX - r.left - r.width / 2) / Math.min(r.width / 720, r.height / 440);
       if (u > 168) request(lastIndex.current + 1);
       else if (u < -168) request(lastIndex.current - 1);
+      else props.current.onSelect?.(mod(lastIndex.current, props.current.realCount));
       return;
     }
     if (now - L.lastT > 0.08) L.v = 0;
@@ -1395,6 +1438,10 @@ export function WarpCarousel({
     handles.current.kick();
   };
   const onKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      if (props.current.onSelect) { e.preventDefault(); props.current.onSelect(mod(lastIndex.current, props.current.realCount)); }
+      return;
+    }
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
     request(lastIndex.current + (e.key === "ArrowRight" ? 1 : -1));

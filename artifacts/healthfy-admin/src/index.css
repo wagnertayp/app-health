@@ -409,3 +409,11 @@ textarea.field { height:auto; padding:.5rem .65rem; min-height:5rem; }
 @keyframes arenaFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-8px) rotate(-1.5deg); } }
 @keyframes arenaWork { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .arena-idle, .arena-working { animation: none; } }
+/* Arena selection: the ring dissolves, then the agent field opens from the centre and the illustration reassembles. */
+.arena-dissolve-out { animation: arenaDissolve .9s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes arenaDissolve { to { opacity: 0; filter: blur(14px) saturate(1.6); transform: scale(1.06); } }
+.arena-field-in { animation: arenaFieldIn .7s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes arenaFieldIn { from { opacity: 0; clip-path: circle(8% at 50% 18%); } to { opacity: 1; clip-path: circle(150% at 50% 18%); } }
+.arena-reassemble { animation: arenaReassemble .9s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes arenaReassemble { from { opacity: 0; filter: blur(16px); transform: scale(.7); } to { opacity: 1; filter: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .arena-dissolve-out, .arena-field-in, .arena-reassemble { animation-duration: .01s; } }

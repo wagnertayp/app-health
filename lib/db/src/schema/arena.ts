@@ -1,4 +1,4 @@
-import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 /** Conversation turns between administrators and the Octo family agents (Lia, Nico, Otto). */
 export const arenaMessagesTable = pgTable("arena_messages", {
@@ -19,3 +19,13 @@ export const arenaEventsTable = pgTable("arena_events", {
   durationMs: integer("duration_ms").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, table => [index("arena_events_time_idx").on(table.createdAt), index("arena_events_agent_time_idx").on(table.agentKey, table.createdAt)]);
+
+/** Administrator-editable behaviour for each Octo family agent. Missing row = defaults. */
+export const arenaAgentSettingsTable = pgTable("arena_agent_settings", {
+  agentKey: text("agent_key").primaryKey(),
+  enabled: boolean("enabled").notNull().default(true),
+  responseStyle: text("response_style").notNull().default("objetiva"),
+  extraInstructions: text("extra_instructions").notNull().default(""),
+  sources: jsonb("sources").$type<string[]>(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});

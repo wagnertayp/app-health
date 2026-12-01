@@ -13,4 +13,5 @@ export const ArenaAgentStatus = {
   idle: 'idle',
   working: 'working',
   error: 'error',
+  paused: 'paused',
 } as const;

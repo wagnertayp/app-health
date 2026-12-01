@@ -41,6 +41,8 @@ import type {
   AgentSimulationResponse,
   AgentWebhookStatus,
   AgentWhatsappStatus,
+  ArenaAgentSettings,
+  ArenaAgentSettingsInput,
   ArenaEvent,
   ArenaMessage,
   ArenaMessageInput,
@@ -6578,5 +6580,183 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getClearArenaMessagesMutationOptions(options), queryClient);
+    }
+
+export const getGetArenaAgentSettingsUrl = (agentKey: string,) => {
+
+
+
+
+  return `/api/arena/agents/${agentKey}/settings`
+}
+
+export const getArenaAgentSettings = async (agentKey: string, options?: Parameters<typeof customFetch>[1]): Promise<ArenaAgentSettings> => {
+
+  return customFetch<ArenaAgentSettings>(getGetArenaAgentSettingsUrl(agentKey),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetArenaAgentSettingsQueryKey = (agentKey: string,) => {
+    return [
+    `/api/arena/agents/${agentKey}/settings`
+    ] as const;
+    }
+
+
+export const getGetArenaAgentSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getArenaAgentSettings>>, TError = ErrorType<unknown>>(agentKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaAgentSettings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetArenaAgentSettingsQueryKey(agentKey);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getArenaAgentSettings>>> = ({ signal }) => getArenaAgentSettings(agentKey, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agentKey !== null && agentKey !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getArenaAgentSettings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetArenaAgentSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getArenaAgentSettings>>>
+export type GetArenaAgentSettingsQueryError = ErrorType<unknown>
+
+
+export function useGetArenaAgentSettings<TData = Awaited<ReturnType<typeof getArenaAgentSettings>>, TError = ErrorType<unknown>>(
+ agentKey: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaAgentSettings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaAgentSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaAgentSettings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaAgentSettings<TData = Awaited<ReturnType<typeof getArenaAgentSettings>>, TError = ErrorType<unknown>>(
+ agentKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaAgentSettings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaAgentSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaAgentSettings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaAgentSettings<TData = Awaited<ReturnType<typeof getArenaAgentSettings>>, TError = ErrorType<unknown>>(
+ agentKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaAgentSettings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetArenaAgentSettings<TData = Awaited<ReturnType<typeof getArenaAgentSettings>>, TError = ErrorType<unknown>>(
+ agentKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaAgentSettings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetArenaAgentSettingsQueryOptions(agentKey,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateArenaAgentSettingsUrl = (agentKey: string,) => {
+
+
+
+
+  return `/api/arena/agents/${agentKey}/settings`
+}
+
+export const updateArenaAgentSettings = async (agentKey: string,
+    arenaAgentSettingsInput: ArenaAgentSettingsInput, options?: Parameters<typeof customFetch>[1]): Promise<ArenaAgentSettings> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ArenaAgentSettings>(getUpdateArenaAgentSettingsUrl(agentKey),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(arenaAgentSettingsInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateArenaAgentSettingsMutationKey = () => ['updateArenaAgentSettings'] as const;
+
+export const getUpdateArenaAgentSettingsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateArenaAgentSettings>>, TError,UpdateArenaAgentSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateArenaAgentSettings>>, TError,UpdateArenaAgentSettingsMutationVariables, TContext> => {
+
+const mutationKey = getUpdateArenaAgentSettingsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateArenaAgentSettings>>, UpdateArenaAgentSettingsMutationVariables> = (props) => {
+          const {agentKey,data} = props ?? {};
+
+          return  updateArenaAgentSettings(agentKey,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateArenaAgentSettingsMutationResult = NonNullable<Awaited<ReturnType<typeof updateArenaAgentSettings>>>
+    export type UpdateArenaAgentSettingsMutationBody = BodyType<ArenaAgentSettingsInput>
+    export type UpdateArenaAgentSettingsMutationError = ErrorType<unknown>
+    export type UpdateArenaAgentSettingsMutationVariables = {agentKey: string;data: BodyType<ArenaAgentSettingsInput>}
+
+    export const useUpdateArenaAgentSettings = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateArenaAgentSettings>>, TError,UpdateArenaAgentSettingsMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateArenaAgentSettings>>,
+        TError,
+        UpdateArenaAgentSettingsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateArenaAgentSettingsMutationOptions(options), queryClient);
     }
 

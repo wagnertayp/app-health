@@ -14,4 +14,5 @@ export const ArenaEventType = {
   lookup: 'lookup',
   reply: 'reply',
   error: 'error',
+  settings: 'settings',
 } as const;

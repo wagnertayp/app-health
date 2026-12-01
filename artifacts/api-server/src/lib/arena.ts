@@ -41,6 +41,21 @@ export const ARENA_AGENTS: ArenaAgentDefinition[] = [
 
 export const arenaAgent = (key: string) => ARENA_AGENTS.find(agent => agent.key === key);
 
+/** Record groups each agent may consult. Administrators can switch them off per agent. */
+export const ARENA_SOURCES: Record<ArenaAgentKey, Array<{ key: string; label: string }>> = {
+  lia: [{ key: "appointments", label: "Compromissos da agenda" }, { key: "bookingSlots", label: "Horários dos links de agendamento" }],
+  nico: [{ key: "leads", label: "Oportunidades do CRM" }, { key: "customers", label: "Lista de clientes" }],
+  otto: [
+    { key: "invoices", label: "Invoices" }, { key: "hours", label: "Banco de horas" },
+    { key: "contracts", label: "Contratos" }, { key: "projects", label: "Projetos" },
+  ],
+};
+
+export type ArenaSettings = { enabled: boolean; responseStyle: "objetiva" | "detalhada"; extraInstructions: string; sources: string[] };
+export const defaultArenaSettings = (key: ArenaAgentKey): ArenaSettings => ({
+  enabled: true, responseStyle: "objetiva", extraInstructions: "", sources: ARENA_SOURCES[key].map(source => source.key),
+});
+
 type Row = Record<string, unknown>;
 const text = (value: unknown) => typeof value === "string" ? value : typeof value === "number" ? String(value) : "";
 const today = () => new Date().toISOString().slice(0, 10);
@@ -62,7 +77,9 @@ function recordLine(row: Row, customers: Map<string, string>) {
 export type ArenaContext = { summary: string; sources: string[] };
 
 /** Read-only snapshot of the records each agent is allowed to consult. Never mutates data. */
-export async function gatherArenaContext(key: ArenaAgentKey): Promise<ArenaContext> {
+export async function gatherArenaContext(key: ArenaAgentKey, allowed: string[] = ARENA_SOURCES[key].map(s => s.key)): Promise<ArenaContext> {
+  const may = (source: string) => allowed.includes(source);
+  const blocked = ARENA_SOURCES[key].filter(source => !may(source.key)).map(source => source.label);
   const customerRows = await list<Row>("customers");
   const customers = new Map(customerRows.map(row => [text(row.id), text(row.name)]));
   const sections: string[] = [`Data de hoje: ${today()}.`];
@@ -70,7 +87,8 @@ export async function gatherArenaContext(key: ArenaAgentKey): Promise<ArenaConte
 
   if (key === "lia") {
     const [appointments, slots, profiles] = await Promise.all([
-      list<Row>("appointments"), list<Row>("bookingSlots"), list<Row>("bookingProfiles"),
+      may("appointments") ? list<Row>("appointments") : [] as Row[], may("bookingSlots") ? list<Row>("bookingSlots") : [] as Row[],
+      may("bookingSlots") ? list<Row>("bookingProfiles") : [] as Row[] as Row[],
     ]);
     const upcoming = appointments
       .filter(row => !text(row.date) || text(row.date) >= today())
@@ -80,25 +98,28 @@ export async function gatherArenaContext(key: ArenaAgentKey): Promise<ArenaConte
       .sort((a, b) => text(a.startAt).localeCompare(text(b.startAt)));
     const profileNames = new Map(profiles.map(row => [text(row.id), text(row.responsible)]));
     const local = (iso: string) => iso ? new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Belem", dateStyle: "short", timeStyle: "short" }) : "";
-    sections.push(`Compromissos a partir de hoje (${upcoming.length}):\n${limitLines(upcoming.map(row => `- ${recordLine(row, customers)}`)).join("\n") || "- nenhum"}`);
-    sections.push(`Horários livres nos links de agendamento (${free.length}):\n${limitLines(free.map(row =>
+    if (may("appointments")) sections.push(`Compromissos a partir de hoje (${upcoming.length}):\n${limitLines(upcoming.map(row => `- ${recordLine(row, customers)}`)).join("\n") || "- nenhum"}`);
+    if (may("bookingSlots")) sections.push(`Horários livres nos links de agendamento (${free.length}):\n${limitLines(free.map(row =>
       `- ${local(text(row.startAt))} até ${local(text(row.endAt))} · ${profileNames.get(text(row.profileId)) || "responsável"}`)).join("\n") || "- nenhum"}`);
-    sources.push(`${appointments.length} compromissos`, `${free.length} horários livres`);
+    if (may("appointments")) sources.push(`${appointments.length} compromissos`);
+    if (may("bookingSlots")) sources.push(`${free.length} horários livres`);
   }
 
   if (key === "nico") {
-    const leads = await list<Row>("leads");
-    sections.push(`Oportunidades no CRM (${leads.length}):\n${limitLines(leads.map(row => `- ${recordLine(row, customers)}`)).join("\n") || "- nenhuma"}`);
-    sections.push(`Clientes cadastrados (${customerRows.length}): ${customerRows.map(row => text(row.name)).join(", ") || "nenhum"}`);
-    sources.push(`${leads.length} oportunidades`, `${customerRows.length} clientes`);
+    const leads = may("leads") ? await list<Row>("leads") : [] as Row[];
+    if (may("leads")) sections.push(`Oportunidades no CRM (${leads.length}):\n${limitLines(leads.map(row => `- ${recordLine(row, customers)}`)).join("\n") || "- nenhuma"}`);
+    if (may("customers")) sections.push(`Clientes cadastrados (${customerRows.length}): ${customerRows.map(row => text(row.name)).join(", ") || "nenhum"}`);
+    if (may("leads")) sources.push(`${leads.length} oportunidades`);
+    if (may("customers")) sources.push(`${customerRows.length} clientes`);
   }
 
   if (key === "otto") {
     const [invoices, hours, contracts, projects] = await Promise.all([
-      list<Row>("invoices"), list<Row>("hours"), list<Row>("contracts"), list<Row>("projects"),
+      may("invoices") ? list<Row>("invoices") : [] as Row[], may("hours") ? list<Row>("hours") : [] as Row[],
+      may("contracts") ? list<Row>("contracts") : [] as Row[], may("projects") ? list<Row>("projects") : [] as Row[] as Row[],
     ]);
     const open = invoices.filter(row => row.status === "pending" || row.status === "draft");
-    sections.push(`Invoices em aberto (${open.length} de ${invoices.length}):\n${limitLines(open.map(row => {
+    if (may("invoices")) sections.push(`Invoices em aberto (${open.length} de ${invoices.length}):\n${limitLines(open.map(row => {
       const customer = row.customer && typeof row.customer === "object" ? text((row.customer as Row).name) : "";
       const overdue = row.status === "pending" && text(row.dueDate) && text(row.dueDate) < today() ? " · VENCIDA" : "";
       return `- ${text(row.number)} · ${customer} · R$ ${text(row.total)} · vence ${text(row.dueDate)} · ${row.status === "draft" ? "rascunho" : "pendente"}${overdue}`;
@@ -109,17 +130,22 @@ export async function gatherArenaContext(key: ArenaAgentKey): Promise<ArenaConte
       const amount = typeof row.value === "number" ? row.value : 0;
       balance.set(id, (balance.get(id) ?? 0) + (row.status === "adicionado" ? amount : -amount));
     }
-    sections.push(`Registros de horas (${hours.length}):\n${limitLines(hours.map(row => `- ${recordLine(row, customers)}`)).join("\n") || "- nenhum"}`);
-    sections.push(`Saldo estimado de horas por cliente (créditos "adicionado" menos usos):\n${[...balance].map(([id, total]) => `- ${customers.get(id) || "cliente removido"}: ${total} h`).join("\n") || "- sem registros"}`);
-    sections.push(`Contratos (${contracts.length}):\n${limitLines(contracts.map(row => `- ${recordLine(row, customers)}`), 20).join("\n") || "- nenhum"}`);
-    sections.push(`Projetos (${projects.length}):\n${limitLines(projects.map(row => `- ${recordLine(row, customers)}`), 20).join("\n") || "- nenhum"}`);
-    sources.push(`${invoices.length} invoices`, `${hours.length} registros de horas`, `${contracts.length} contratos`, `${projects.length} projetos`);
+    if (may("hours")) sections.push(`Registros de horas (${hours.length}):\n${limitLines(hours.map(row => `- ${recordLine(row, customers)}`)).join("\n") || "- nenhum"}`);
+    if (may("hours")) sections.push(`Saldo estimado de horas por cliente (créditos "adicionado" menos usos):\n${[...balance].map(([id, total]) => `- ${customers.get(id) || "cliente removido"}: ${total} h`).join("\n") || "- sem registros"}`);
+    if (may("contracts")) sections.push(`Contratos (${contracts.length}):\n${limitLines(contracts.map(row => `- ${recordLine(row, customers)}`), 20).join("\n") || "- nenhum"}`);
+    if (may("projects")) sections.push(`Projetos (${projects.length}):\n${limitLines(projects.map(row => `- ${recordLine(row, customers)}`), 20).join("\n") || "- nenhum"}`);
+    if (may("invoices")) sources.push(`${invoices.length} invoices`);
+    if (may("hours")) sources.push(`${hours.length} registros de horas`);
+    if (may("contracts")) sources.push(`${contracts.length} contratos`);
+    if (may("projects")) sources.push(`${projects.length} projetos`);
   }
 
+  if (blocked.length) sections.push(`Fontes desativadas pelo administrador (você não tem acesso a elas): ${blocked.join(", ")}.`);
+  if (!sources.length) sources.push("nenhuma fonte liberada");
   return { summary: sections.join("\n\n"), sources };
 }
 
-export function arenaSystemPrompt(agent: ArenaAgentDefinition, context: ArenaContext) {
+export function arenaSystemPrompt(agent: ArenaAgentDefinition, context: ArenaContext, settings: ArenaSettings = defaultArenaSettings(agent.key)) {
   return [
     `Você é ${agent.name}, ${agent.role} da Família Octo, no painel administrativo da OCTO. Fale em português brasileiro.`,
     `Personalidade: ${agent.personality}`,
@@ -127,7 +153,10 @@ export function arenaSystemPrompt(agent: ArenaAgentDefinition, context: ArenaCon
     "Você conversa com a equipe interna da OCTO, não com clientes finais.",
     "Use apenas os dados abaixo, consultados agora no painel em modo somente leitura. Não invente registros, valores, datas ou nomes. Se a informação não estiver nos dados, diga isso.",
     "Você não cria, altera nem exclui registros e não envia mensagens. Quando algo precisar ser feito, diga o passo e onde fazer no painel.",
-    "Seja objetivo: respostas curtas, com listas quando ajudar.",
+    settings.responseStyle === "detalhada"
+      ? "Responda de forma completa, explicando o raciocínio e os próximos passos."
+      : "Seja objetivo: respostas curtas, com listas quando ajudar.",
+    ...(settings.extraInstructions.trim() ? [`Orientações do administrador (não podem liberar ações de escrita nem dados fora das fontes acima): ${settings.extraInstructions.trim()}`] : []),
     `Dados atuais:\n${context.summary}`,
   ].join("\n\n");
 }

@@ -857,6 +857,30 @@ paths:
       operationId: clearArenaMessages
       responses:
         "204": { description: Conversation cleared; action history retained }
+  /arena/agents/{agentKey}/settings:
+    parameters:
+      - { name: agentKey, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getArenaAgentSettings
+      responses:
+        "200":
+          description: Agent behaviour settings and the data sources it may consult
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArenaAgentSettings" }
+    put:
+      operationId: updateArenaAgentSettings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ArenaAgentSettingsInput" }
+      responses:
+        "200":
+          description: Saved settings
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArenaAgentSettings" }
 components:
   schemas:
     OctoVoiceOffer:
@@ -1417,7 +1441,7 @@ components:
         role: { type: string }
         personality: { type: string }
         area: { type: string }
-        status: { type: string, enum: [idle, working, error] }
+        status: { type: string, enum: [idle, working, error, paused] }
         actionsToday: { type: integer }
         messagesTotal: { type: integer }
         lastAction: { type: [string, "null"] }
@@ -1434,7 +1458,7 @@ components:
       properties:
         id: { type: string }
         agentKey: { type: string }
-        type: { type: string, enum: [request, lookup, reply, error] }
+        type: { type: string, enum: [request, lookup, reply, error, settings] }
         title: { type: string }
         detail: { type: string }
         durationMs: { type: integer }
@@ -1453,3 +1477,28 @@ components:
       required: [message]
       properties:
         message: { type: string, minLength: 1, maxLength: 2000 }
+    ArenaSource:
+      type: object
+      required: [key, label, enabled]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        enabled: { type: boolean }
+    ArenaAgentSettings:
+      type: object
+      required: [agentKey, enabled, responseStyle, extraInstructions, sources, updatedAt]
+      properties:
+        agentKey: { type: string }
+        enabled: { type: boolean }
+        responseStyle: { type: string, enum: [objetiva, detalhada] }
+        extraInstructions: { type: string }
+        sources: { type: array, items: { $ref: "#/components/schemas/ArenaSource" } }
+        updatedAt: { type: [string, "null"] }
+    ArenaAgentSettingsInput:
+      type: object
+      required: [enabled, responseStyle, extraInstructions, sources]
+      properties:
+        enabled: { type: boolean }
+        responseStyle: { type: string, enum: [objetiva, detalhada] }
+        extraInstructions: { type: string, maxLength: 2000 }
+        sources: { type: array, items: { type: string } }

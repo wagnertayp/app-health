@@ -950,6 +950,7 @@ export const ArenaAgentStatus = {
   idle: 'idle',
   working: 'working',
   error: 'error',
+  paused: 'paused',
 } as const;
 
 export interface ArenaAgent {
@@ -980,6 +981,7 @@ export const ArenaEventType = {
   lookup: 'lookup',
   reply: 'reply',
   error: 'error',
+  settings: 'settings',
 } as const;
 
 export interface ArenaEvent {
@@ -1014,6 +1016,46 @@ export interface ArenaMessageInput {
      * @maxLength 2000
      */
   message: string;
+}
+
+export interface ArenaSource {
+  key: string;
+  label: string;
+  enabled: boolean;
+}
+
+export type ArenaAgentSettingsResponseStyle = typeof ArenaAgentSettingsResponseStyle[keyof typeof ArenaAgentSettingsResponseStyle];
+
+
+export const ArenaAgentSettingsResponseStyle = {
+  objetiva: 'objetiva',
+  detalhada: 'detalhada',
+} as const;
+
+export interface ArenaAgentSettings {
+  agentKey: string;
+  enabled: boolean;
+  responseStyle: ArenaAgentSettingsResponseStyle;
+  extraInstructions: string;
+  sources: ArenaSource[];
+  /** @nullable */
+  updatedAt: string | null;
+}
+
+export type ArenaAgentSettingsInputResponseStyle = typeof ArenaAgentSettingsInputResponseStyle[keyof typeof ArenaAgentSettingsInputResponseStyle];
+
+
+export const ArenaAgentSettingsInputResponseStyle = {
+  objetiva: 'objetiva',
+  detalhada: 'detalhada',
+} as const;
+
+export interface ArenaAgentSettingsInput {
+  enabled: boolean;
+  responseStyle: ArenaAgentSettingsInputResponseStyle;
+  /** @maxLength 2000 */
+  extraInstructions: string;
+  sources: string[];
 }
 
 export type GetOctoVoiceStatus200 = {
