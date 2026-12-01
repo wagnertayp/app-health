@@ -137,7 +137,7 @@ export type ArenaEngine = { configured: boolean; source: "openai_key" | "replit"
 /** OPENAI_API_KEY (works on any server) takes precedence; the Replit AI integration is used when present. */
 export function arenaEngine(): ArenaEngine {
   const own = process.env.OPENAI_API_KEY;
-  if (own) return { configured: true, source: "openai_key", model: process.env.ARENA_OPENAI_MODEL || "gpt-4o-mini", baseUrl: "https://api.openai.com/v1", apiKey: own };
+  if (own) return { configured: true, source: "openai_key", model: process.env.ARENA_OPENAI_MODEL || "gpt-5-mini", baseUrl: "https://api.openai.com/v1", apiKey: own };
   const base = process.env.AI_INTEGRATIONS_OPENAI_BASE_URL;
   const key = process.env.AI_INTEGRATIONS_OPENAI_API_KEY;
   // The provisioned base URL is not always a URL; fall back to the standard OpenAI endpoint then.
