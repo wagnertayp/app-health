@@ -18,7 +18,6 @@ import {
   type AgentConfiguration, type AgentConversation, type AgentCredentialsInput, type AgentKnowledge, type AgentMessage,
   type AgentSimulationResponse, type ModuleRecord, type SharedEvolutionInput,
 } from "@workspace/api-client-react";
-import { OctoLaunchCard } from "@/components/octo-assistant/launch-card";
 import { ArenaLaunchCard } from "@/components/arena-launch-card";
 import { OctopusIcon } from "@/components/octopus-icon";
 import { Button } from "@/components/ui/button";
@@ -176,7 +175,6 @@ export default function Agentes() {
 
   return (
     <div className="space-y-6 pb-10">
-      <OctoLaunchCard />
       <ArenaLaunchCard />
       <PageHeader title="Agentes Octo" subtitle="Configure assistentes, acompanhe conversas e gerencie conexões em um só lugar." actions={
         <Button onClick={() => { setEdit(null); setOpen(true); }} data-testid="button-new-agent"><Plus className="mr-1.5 h-4 w-4" />Novo agente</Button>
