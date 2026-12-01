@@ -5,6 +5,68 @@
  * Healthfy management API
  * OpenAPI spec version: 0.1.0
  */
+export type MeetingStatus = typeof MeetingStatus[keyof typeof MeetingStatus];
+
+
+export const MeetingStatus = {
+  scheduled: 'scheduled',
+  ended: 'ended',
+  cancelled: 'cancelled',
+} as const;
+
+export interface Meeting {
+  id: string;
+  title: string;
+  description: string;
+  startAt: string;
+  endAt: string;
+  status: MeetingStatus;
+  inviteEnabled: boolean;
+  createdAt: string;
+}
+
+export interface MeetingInput {
+  /**
+     * @minLength 1
+     * @maxLength 160
+     */
+  title: string;
+  /** @maxLength 4000 */
+  description: string;
+  startAt: string;
+  endAt: string;
+}
+
+export interface MeetingJoinInput {
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  name: string;
+}
+
+export interface MeetingInviteInput {
+  /**
+     * @minLength 43
+     * @maxLength 43
+     * @pattern ^[A-Za-z0-9_-]{43}$
+     */
+  inviteToken: string;
+}
+
+export interface MeetingSession {
+  serverUrl: string;
+  participantToken: string;
+  title: string;
+}
+
+export interface PublicMeeting {
+  title: string;
+  startAt: string;
+  endAt: string;
+  canJoin: boolean;
+}
+
 export type OctoVoiceOfferPage = typeof OctoVoiceOfferPage[keyof typeof OctoVoiceOfferPage];
 
 
@@ -1511,5 +1573,14 @@ profileId: string;
 export type ListArenaEventsParams = {
 agentKey?: string;
 limit?: number;
+};
+
+export type GetMeetingConfig200 = {
+  configured: boolean;
+};
+
+export type CreateMeetingInvite200 = {
+  token: string;
+  expiresAt: string;
 };
 

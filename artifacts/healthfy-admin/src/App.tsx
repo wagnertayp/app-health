@@ -29,6 +29,9 @@ import Trackeamento from '@/pages/trackeamento';
 import Configuracoes from '@/pages/configuracoes';
 import BookingProfiles, { PublicBookingPage } from '@/pages/booking-profiles';
 import PublicDemoPage from '@/pages/demo-publico';
+import AgendaKanban from '@/pages/agenda-kanban';
+import Reunioes from '@/pages/reunioes';
+import PublicMeetingPage from '@/pages/reuniao-publica';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false, retry: 1 } } });
 
@@ -37,6 +40,10 @@ function Router() {
   if (loc.startsWith("/agendar/")) {
     const slug = decodeURIComponent(loc.slice("/agendar/".length).split(/[?#]/, 1)[0] ?? "");
     return <PublicBookingPage slug={slug} />;
+  }
+  if (loc.startsWith("/reuniao/")) {
+    const token = loc.slice("/reuniao/".length).split(/[?#/]/, 1)[0] ?? "";
+    return <PublicMeetingPage key={token} token={token} />;
   }
   if (loc.startsWith("/demo/")) {
     const token = decodeURIComponent(loc.slice("/demo/".length).split(/[?#/]/, 1)[0] ?? "");
@@ -76,6 +83,9 @@ function Router() {
           <Route path="/produtos/:id" component={ProdutoEditor} />
           <Route path="/horas" component={Horas} />
           <Route path="/multi-agenda" component={Agenda} />
+          <Route path="/agenda" component={Agenda} />
+          <Route path="/agenda/kanban" component={AgendaKanban} />
+          <Route path="/agenda/reunioes" component={Reunioes} />
           <Route path="/agentes/arena" component={AgentesArena} />
           <Route path="/agentes" component={Agentes} />
           <Route path="/trackeamento" component={Trackeamento} />

@@ -53,7 +53,7 @@ const NAV: Item[] = [
       { label: "Horas", href: "/horas", icon: Timer },
     ],
   },
-  { label: "Multi-agenda", href: "/multi-agenda", icon: CalendarRange, match: (p) => p === "/multi-agenda" || p.startsWith("/multi-agenda/") },
+  { label: "Agenda", href: "/agenda", icon: CalendarRange, match: (p) => p === "/agenda" || p.startsWith("/agenda/") || p === "/multi-agenda" || p.startsWith("/multi-agenda/") },
   { label: "Agentes Octo", href: "/agentes", icon: OctopusIcon, match: (p) => p === "/agentes" || p.startsWith("/agentes/") },
   { label: "Trackeamento", href: "/trackeamento", icon: Radar },
 ];

@@ -68,6 +68,7 @@ import type {
   BookingProfileInput,
   BookingSlot,
   BookingSlotInput,
+  CreateMeetingInvite200,
   Customer,
   CustomerAttachmentUpload,
   CustomerAttachmentUploadInput,
@@ -75,6 +76,7 @@ import type {
   CustomerEntryInput,
   CustomerInput,
   EvolutionWebhookInput,
+  GetMeetingConfig200,
   GetOctoVoiceStatus200,
   GetOverviewParams,
   HealthStatus,
@@ -85,6 +87,11 @@ import type {
   ListArenaEventsParams,
   ListBookingSlotsParams,
   LocalLoginInput,
+  Meeting,
+  MeetingInput,
+  MeetingInviteInput,
+  MeetingJoinInput,
+  MeetingSession,
   ModuleRecord,
   OctoVoiceOffer,
   Overview,
@@ -95,6 +102,7 @@ import type {
   PublicBookingConfirmation,
   PublicBookingInput,
   PublicBookingPage,
+  PublicMeeting,
   RecordInput,
   RecordKind,
   SharedEvolutionInput,
@@ -8758,5 +8766,947 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getDisconnectPublicArenaDemoMutationOptions(options), queryClient);
+    }
+
+export const getGetMeetingConfigUrl = () => {
+
+
+
+
+  return `/api/meetings/config`
+}
+
+export const getMeetingConfig = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetMeetingConfig200> => {
+
+  return customFetch<GetMeetingConfig200>(getGetMeetingConfigUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMeetingConfigQueryKey = () => {
+    return [
+    `/api/meetings/config`
+    ] as const;
+    }
+
+
+export const getGetMeetingConfigQueryOptions = <TData = Awaited<ReturnType<typeof getMeetingConfig>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeetingConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMeetingConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMeetingConfig>>> = ({ signal }) => getMeetingConfig({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMeetingConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetMeetingConfigQueryResult = NonNullable<Awaited<ReturnType<typeof getMeetingConfig>>>
+export type GetMeetingConfigQueryError = ErrorType<unknown>
+
+
+export function useGetMeetingConfig<TData = Awaited<ReturnType<typeof getMeetingConfig>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeetingConfig>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMeetingConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getMeetingConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMeetingConfig<TData = Awaited<ReturnType<typeof getMeetingConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeetingConfig>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMeetingConfig>>,
+          TError,
+          Awaited<ReturnType<typeof getMeetingConfig>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetMeetingConfig<TData = Awaited<ReturnType<typeof getMeetingConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeetingConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetMeetingConfig<TData = Awaited<ReturnType<typeof getMeetingConfig>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getMeetingConfig>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetMeetingConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListMeetingsUrl = () => {
+
+
+
+
+  return `/api/meetings`
+}
+
+export const listMeetings = async ( options?: Parameters<typeof customFetch>[1]): Promise<Meeting[]> => {
+
+  return customFetch<Meeting[]>(getListMeetingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMeetingsQueryKey = () => {
+    return [
+    `/api/meetings`
+    ] as const;
+    }
+
+
+export const getListMeetingsQueryOptions = <TData = Awaited<ReturnType<typeof listMeetings>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMeetings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMeetingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMeetings>>> = ({ signal }) => listMeetings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMeetings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListMeetingsQueryResult = NonNullable<Awaited<ReturnType<typeof listMeetings>>>
+export type ListMeetingsQueryError = ErrorType<unknown>
+
+
+export function useListMeetings<TData = Awaited<ReturnType<typeof listMeetings>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMeetings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMeetings>>,
+          TError,
+          Awaited<ReturnType<typeof listMeetings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMeetings<TData = Awaited<ReturnType<typeof listMeetings>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMeetings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMeetings>>,
+          TError,
+          Awaited<ReturnType<typeof listMeetings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListMeetings<TData = Awaited<ReturnType<typeof listMeetings>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMeetings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListMeetings<TData = Awaited<ReturnType<typeof listMeetings>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMeetings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListMeetingsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateMeetingUrl = () => {
+
+
+
+
+  return `/api/meetings`
+}
+
+export const createMeeting = async (meetingInput: MeetingInput, options?: Parameters<typeof customFetch>[1]): Promise<Meeting> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Meeting>(getCreateMeetingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(meetingInput)
+  }
+);}
+
+
+
+
+
+export const getCreateMeetingMutationKey = () => ['createMeeting'] as const;
+
+export const getCreateMeetingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMeeting>>, TError,CreateMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMeeting>>, TError,CreateMeetingMutationVariables, TContext> => {
+
+const mutationKey = getCreateMeetingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMeeting>>, CreateMeetingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMeeting(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof createMeeting>>>
+    export type CreateMeetingMutationBody = BodyType<MeetingInput>
+    export type CreateMeetingMutationError = ErrorType<unknown>
+    export type CreateMeetingMutationVariables = {data: BodyType<MeetingInput>}
+
+    export const useCreateMeeting = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMeeting>>, TError,CreateMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createMeeting>>,
+        TError,
+        CreateMeetingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateMeetingMutationOptions(options), queryClient);
+    }
+
+export const getUpdateMeetingUrl = (meetingId: string,) => {
+
+
+
+
+  return `/api/meetings/${meetingId}`
+}
+
+export const updateMeeting = async (meetingId: string,
+    meetingInput: MeetingInput, options?: Parameters<typeof customFetch>[1]): Promise<Meeting> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Meeting>(getUpdateMeetingUrl(meetingId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(meetingInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateMeetingMutationKey = () => ['updateMeeting'] as const;
+
+export const getUpdateMeetingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMeeting>>, TError,UpdateMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMeeting>>, TError,UpdateMeetingMutationVariables, TContext> => {
+
+const mutationKey = getUpdateMeetingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMeeting>>, UpdateMeetingMutationVariables> = (props) => {
+          const {meetingId,data} = props ?? {};
+
+          return  updateMeeting(meetingId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof updateMeeting>>>
+    export type UpdateMeetingMutationBody = BodyType<MeetingInput>
+    export type UpdateMeetingMutationError = ErrorType<unknown>
+    export type UpdateMeetingMutationVariables = {meetingId: string;data: BodyType<MeetingInput>}
+
+    export const useUpdateMeeting = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMeeting>>, TError,UpdateMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateMeeting>>,
+        TError,
+        UpdateMeetingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateMeetingMutationOptions(options), queryClient);
+    }
+
+export const getDeleteMeetingUrl = (meetingId: string,) => {
+
+
+
+
+  return `/api/meetings/${meetingId}`
+}
+
+export const deleteMeeting = async (meetingId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteMeetingUrl(meetingId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteMeetingMutationKey = () => ['deleteMeeting'] as const;
+
+export const getDeleteMeetingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMeeting>>, TError,DeleteMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMeeting>>, TError,DeleteMeetingMutationVariables, TContext> => {
+
+const mutationKey = getDeleteMeetingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMeeting>>, DeleteMeetingMutationVariables> = (props) => {
+          const {meetingId} = props ?? {};
+
+          return  deleteMeeting(meetingId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMeeting>>>
+
+    export type DeleteMeetingMutationError = ErrorType<unknown>
+    export type DeleteMeetingMutationVariables = {meetingId: string}
+
+    export const useDeleteMeeting = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMeeting>>, TError,DeleteMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMeeting>>,
+        TError,
+        DeleteMeetingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteMeetingMutationOptions(options), queryClient);
+    }
+
+export const getJoinMeetingUrl = (meetingId: string,) => {
+
+
+
+
+  return `/api/meetings/${meetingId}/join`
+}
+
+export const joinMeeting = async (meetingId: string,
+    meetingJoinInput: MeetingJoinInput, options?: Parameters<typeof customFetch>[1]): Promise<MeetingSession> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MeetingSession>(getJoinMeetingUrl(meetingId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(meetingJoinInput)
+  }
+);}
+
+
+
+
+
+export const getJoinMeetingMutationKey = () => ['joinMeeting'] as const;
+
+export const getJoinMeetingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof joinMeeting>>, TError,JoinMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof joinMeeting>>, TError,JoinMeetingMutationVariables, TContext> => {
+
+const mutationKey = getJoinMeetingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof joinMeeting>>, JoinMeetingMutationVariables> = (props) => {
+          const {meetingId,data} = props ?? {};
+
+          return  joinMeeting(meetingId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type JoinMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof joinMeeting>>>
+    export type JoinMeetingMutationBody = BodyType<MeetingJoinInput>
+    export type JoinMeetingMutationError = ErrorType<unknown>
+    export type JoinMeetingMutationVariables = {meetingId: string;data: BodyType<MeetingJoinInput>}
+
+    export const useJoinMeeting = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof joinMeeting>>, TError,JoinMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof joinMeeting>>,
+        TError,
+        JoinMeetingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getJoinMeetingMutationOptions(options), queryClient);
+    }
+
+export const getEndMeetingUrl = (meetingId: string,) => {
+
+
+
+
+  return `/api/meetings/${meetingId}/end`
+}
+
+export const endMeeting = async (meetingId: string, options?: Parameters<typeof customFetch>[1]): Promise<Meeting> => {
+
+  return customFetch<Meeting>(getEndMeetingUrl(meetingId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getEndMeetingMutationKey = () => ['endMeeting'] as const;
+
+export const getEndMeetingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMeeting>>, TError,EndMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof endMeeting>>, TError,EndMeetingMutationVariables, TContext> => {
+
+const mutationKey = getEndMeetingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof endMeeting>>, EndMeetingMutationVariables> = (props) => {
+          const {meetingId} = props ?? {};
+
+          return  endMeeting(meetingId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EndMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof endMeeting>>>
+
+    export type EndMeetingMutationError = ErrorType<unknown>
+    export type EndMeetingMutationVariables = {meetingId: string}
+
+    export const useEndMeeting = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof endMeeting>>, TError,EndMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof endMeeting>>,
+        TError,
+        EndMeetingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getEndMeetingMutationOptions(options), queryClient);
+    }
+
+export const getCancelMeetingUrl = (meetingId: string,) => {
+
+
+
+
+  return `/api/meetings/${meetingId}/cancel`
+}
+
+export const cancelMeeting = async (meetingId: string, options?: Parameters<typeof customFetch>[1]): Promise<Meeting> => {
+
+  return customFetch<Meeting>(getCancelMeetingUrl(meetingId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCancelMeetingMutationKey = () => ['cancelMeeting'] as const;
+
+export const getCancelMeetingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelMeeting>>, TError,CancelMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof cancelMeeting>>, TError,CancelMeetingMutationVariables, TContext> => {
+
+const mutationKey = getCancelMeetingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cancelMeeting>>, CancelMeetingMutationVariables> = (props) => {
+          const {meetingId} = props ?? {};
+
+          return  cancelMeeting(meetingId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CancelMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof cancelMeeting>>>
+
+    export type CancelMeetingMutationError = ErrorType<unknown>
+    export type CancelMeetingMutationVariables = {meetingId: string}
+
+    export const useCancelMeeting = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cancelMeeting>>, TError,CancelMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cancelMeeting>>,
+        TError,
+        CancelMeetingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCancelMeetingMutationOptions(options), queryClient);
+    }
+
+export const getCreateMeetingInviteUrl = (meetingId: string,) => {
+
+
+
+
+  return `/api/meetings/${meetingId}/invite`
+}
+
+export const createMeetingInvite = async (meetingId: string, options?: Parameters<typeof customFetch>[1]): Promise<CreateMeetingInvite200> => {
+
+  return customFetch<CreateMeetingInvite200>(getCreateMeetingInviteUrl(meetingId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getCreateMeetingInviteMutationKey = () => ['createMeetingInvite'] as const;
+
+export const getCreateMeetingInviteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMeetingInvite>>, TError,CreateMeetingInviteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMeetingInvite>>, TError,CreateMeetingInviteMutationVariables, TContext> => {
+
+const mutationKey = getCreateMeetingInviteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMeetingInvite>>, CreateMeetingInviteMutationVariables> = (props) => {
+          const {meetingId} = props ?? {};
+
+          return  createMeetingInvite(meetingId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMeetingInviteMutationResult = NonNullable<Awaited<ReturnType<typeof createMeetingInvite>>>
+
+    export type CreateMeetingInviteMutationError = ErrorType<unknown>
+    export type CreateMeetingInviteMutationVariables = {meetingId: string}
+
+    export const useCreateMeetingInvite = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMeetingInvite>>, TError,CreateMeetingInviteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createMeetingInvite>>,
+        TError,
+        CreateMeetingInviteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateMeetingInviteMutationOptions(options), queryClient);
+    }
+
+export const getRevokeMeetingInviteUrl = (meetingId: string,) => {
+
+
+
+
+  return `/api/meetings/${meetingId}/invite`
+}
+
+export const revokeMeetingInvite = async (meetingId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeMeetingInviteUrl(meetingId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeMeetingInviteMutationKey = () => ['revokeMeetingInvite'] as const;
+
+export const getRevokeMeetingInviteMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeMeetingInvite>>, TError,RevokeMeetingInviteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeMeetingInvite>>, TError,RevokeMeetingInviteMutationVariables, TContext> => {
+
+const mutationKey = getRevokeMeetingInviteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeMeetingInvite>>, RevokeMeetingInviteMutationVariables> = (props) => {
+          const {meetingId} = props ?? {};
+
+          return  revokeMeetingInvite(meetingId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeMeetingInviteMutationResult = NonNullable<Awaited<ReturnType<typeof revokeMeetingInvite>>>
+
+    export type RevokeMeetingInviteMutationError = ErrorType<unknown>
+    export type RevokeMeetingInviteMutationVariables = {meetingId: string}
+
+    export const useRevokeMeetingInvite = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeMeetingInvite>>, TError,RevokeMeetingInviteMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revokeMeetingInvite>>,
+        TError,
+        RevokeMeetingInviteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeMeetingInviteMutationOptions(options), queryClient);
+    }
+
+export const getGetPublicMeetingUrl = () => {
+
+
+
+
+  return `/api/public/meetings/info`
+}
+
+export const getPublicMeeting = async (meetingInviteInput: MeetingInviteInput, options?: Parameters<typeof customFetch>[1]): Promise<PublicMeeting> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<PublicMeeting>(getGetPublicMeetingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(meetingInviteInput)
+  }
+);}
+
+
+
+
+
+export const getGetPublicMeetingMutationKey = () => ['getPublicMeeting'] as const;
+
+export const getGetPublicMeetingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getPublicMeeting>>, TError,GetPublicMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof getPublicMeeting>>, TError,GetPublicMeetingMutationVariables, TContext> => {
+
+const mutationKey = getGetPublicMeetingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getPublicMeeting>>, GetPublicMeetingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  getPublicMeeting(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GetPublicMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof getPublicMeeting>>>
+    export type GetPublicMeetingMutationBody = BodyType<MeetingInviteInput>
+    export type GetPublicMeetingMutationError = ErrorType<unknown>
+    export type GetPublicMeetingMutationVariables = {data: BodyType<MeetingInviteInput>}
+
+    export const useGetPublicMeeting = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getPublicMeeting>>, TError,GetPublicMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof getPublicMeeting>>,
+        TError,
+        GetPublicMeetingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGetPublicMeetingMutationOptions(options), queryClient);
+    }
+
+export const getJoinPublicMeetingUrl = () => {
+
+
+
+
+  return `/api/public/meetings/join`
+}
+
+export const joinPublicMeeting = async (meetingInviteInputMeetingJoinInput: MeetingInviteInput & MeetingJoinInput, options?: Parameters<typeof customFetch>[1]): Promise<MeetingSession> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<MeetingSession>(getJoinPublicMeetingUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(meetingInviteInputMeetingJoinInput)
+  }
+);}
+
+
+
+
+
+export const getJoinPublicMeetingMutationKey = () => ['joinPublicMeeting'] as const;
+
+export const getJoinPublicMeetingMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof joinPublicMeeting>>, TError,JoinPublicMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof joinPublicMeeting>>, TError,JoinPublicMeetingMutationVariables, TContext> => {
+
+const mutationKey = getJoinPublicMeetingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof joinPublicMeeting>>, JoinPublicMeetingMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  joinPublicMeeting(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type JoinPublicMeetingMutationResult = NonNullable<Awaited<ReturnType<typeof joinPublicMeeting>>>
+    export type JoinPublicMeetingMutationBody = BodyType<MeetingInviteInput & MeetingJoinInput>
+    export type JoinPublicMeetingMutationError = ErrorType<unknown>
+    export type JoinPublicMeetingMutationVariables = {data: BodyType<MeetingInviteInput & MeetingJoinInput>}
+
+    export const useJoinPublicMeeting = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof joinPublicMeeting>>, TError,JoinPublicMeetingMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof joinPublicMeeting>>,
+        TError,
+        JoinPublicMeetingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getJoinPublicMeetingMutationOptions(options), queryClient);
     }
 

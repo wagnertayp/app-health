@@ -2949,3 +2949,191 @@ export const DisconnectPublicArenaDemoResponse = zod.object({
 })
 
 
+export const GetMeetingConfigResponse = zod.object({
+  "configured": zod.boolean()
+})
+
+
+export const ListMeetingsResponseItem = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "startAt": zod.string(),
+  "endAt": zod.string(),
+  "status": zod.enum(['scheduled', 'ended', 'cancelled']),
+  "inviteEnabled": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListMeetingsResponse = zod.array(ListMeetingsResponseItem)
+
+
+export const createMeetingBodyTitleMax = 160;
+
+export const createMeetingBodyDescriptionMax = 4000;
+
+
+
+export const CreateMeetingBody = zod.object({
+  "title": zod.string().min(1).max(createMeetingBodyTitleMax),
+  "description": zod.string().max(createMeetingBodyDescriptionMax),
+  "startAt": zod.coerce.date(),
+  "endAt": zod.coerce.date()
+})
+
+export const CreateMeetingResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "startAt": zod.string(),
+  "endAt": zod.string(),
+  "status": zod.enum(['scheduled', 'ended', 'cancelled']),
+  "inviteEnabled": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+export const UpdateMeetingParams = zod.object({
+  "meetingId": zod.coerce.string().uuid()
+})
+
+export const updateMeetingBodyTitleMax = 160;
+
+export const updateMeetingBodyDescriptionMax = 4000;
+
+
+
+export const UpdateMeetingBody = zod.object({
+  "title": zod.string().min(1).max(updateMeetingBodyTitleMax),
+  "description": zod.string().max(updateMeetingBodyDescriptionMax),
+  "startAt": zod.coerce.date(),
+  "endAt": zod.coerce.date()
+})
+
+export const UpdateMeetingResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "startAt": zod.string(),
+  "endAt": zod.string(),
+  "status": zod.enum(['scheduled', 'ended', 'cancelled']),
+  "inviteEnabled": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+export const DeleteMeetingParams = zod.object({
+  "meetingId": zod.coerce.string().uuid()
+})
+
+export const DeleteMeetingResponse = zod.void()
+
+
+export const JoinMeetingParams = zod.object({
+  "meetingId": zod.coerce.string().uuid()
+})
+
+export const joinMeetingBodyNameMax = 80;
+
+
+
+export const JoinMeetingBody = zod.object({
+  "name": zod.string().min(1).max(joinMeetingBodyNameMax)
+})
+
+export const JoinMeetingResponse = zod.object({
+  "serverUrl": zod.string(),
+  "participantToken": zod.string(),
+  "title": zod.string()
+})
+
+
+export const EndMeetingParams = zod.object({
+  "meetingId": zod.coerce.string().uuid()
+})
+
+export const EndMeetingResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "startAt": zod.string(),
+  "endAt": zod.string(),
+  "status": zod.enum(['scheduled', 'ended', 'cancelled']),
+  "inviteEnabled": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+export const CancelMeetingParams = zod.object({
+  "meetingId": zod.coerce.string().uuid()
+})
+
+export const CancelMeetingResponse = zod.object({
+  "id": zod.string(),
+  "title": zod.string(),
+  "description": zod.string(),
+  "startAt": zod.string(),
+  "endAt": zod.string(),
+  "status": zod.enum(['scheduled', 'ended', 'cancelled']),
+  "inviteEnabled": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+export const CreateMeetingInviteParams = zod.object({
+  "meetingId": zod.coerce.string().uuid()
+})
+
+export const CreateMeetingInviteResponse = zod.object({
+  "token": zod.string(),
+  "expiresAt": zod.string()
+})
+
+
+export const RevokeMeetingInviteParams = zod.object({
+  "meetingId": zod.coerce.string().uuid()
+})
+
+export const RevokeMeetingInviteResponse = zod.void()
+
+
+export const getPublicMeetingBodyInviteTokenMin = 43;
+export const getPublicMeetingBodyInviteTokenMax = 43;
+
+
+export const getPublicMeetingBodyInviteTokenRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+
+
+export const GetPublicMeetingBody = zod.object({
+  "inviteToken": zod.string().min(getPublicMeetingBodyInviteTokenMin).max(getPublicMeetingBodyInviteTokenMax).regex(getPublicMeetingBodyInviteTokenRegExp)
+})
+
+export const GetPublicMeetingResponse = zod.object({
+  "title": zod.string(),
+  "startAt": zod.string(),
+  "endAt": zod.string(),
+  "canJoin": zod.boolean()
+})
+
+
+export const joinPublicMeetingBodyOneInviteTokenMin = 43;
+export const joinPublicMeetingBodyOneInviteTokenMax = 43;
+
+
+export const joinPublicMeetingBodyOneInviteTokenRegExp = new RegExp('^[A-Za-z0-9_-]{43}$');
+export const joinPublicMeetingBodyTwoNameMax = 80;
+
+
+
+export const JoinPublicMeetingBody = zod.object({
+  "inviteToken": zod.string().min(joinPublicMeetingBodyOneInviteTokenMin).max(joinPublicMeetingBodyOneInviteTokenMax).regex(joinPublicMeetingBodyOneInviteTokenRegExp)
+}).and(zod.object({
+  "name": zod.string().min(1).max(joinPublicMeetingBodyTwoNameMax)
+}))
+
+export const JoinPublicMeetingResponse = zod.object({
+  "serverUrl": zod.string(),
+  "participantToken": zod.string(),
+  "title": zod.string()
+})
+
+

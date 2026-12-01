@@ -1160,8 +1160,209 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PublicArenaDemoConnection" }
+  /meetings/config:
+    get:
+      operationId: getMeetingConfig
+      tags: [Meetings]
+      responses:
+        "200":
+          description: LiveKit configuration availability
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [configured]
+                properties:
+                  configured: { type: boolean }
+  /meetings:
+    get:
+      operationId: listMeetings
+      tags: [Meetings]
+      responses:
+        "200":
+          description: Scheduled meetings
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Meeting" } }
+    post:
+      operationId: createMeeting
+      tags: [Meetings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MeetingInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meeting" }
+  /meetings/{meetingId}:
+    parameters:
+      - { name: meetingId, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      operationId: updateMeeting
+      tags: [Meetings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MeetingInput" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meeting" }
+    delete:
+      operationId: deleteMeeting
+      tags: [Meetings]
+      responses:
+        "204": { description: Removed and room closed }
+  /meetings/{meetingId}/join:
+    parameters:
+      - { name: meetingId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: joinMeeting
+      tags: [Meetings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MeetingJoinInput" }
+      responses:
+        "200":
+          description: Room-scoped short lived token
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MeetingSession" }
+  /meetings/{meetingId}/end:
+    parameters:
+      - { name: meetingId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: endMeeting
+      tags: [Meetings]
+      responses:
+        "200":
+          description: Room closed for everyone
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meeting" }
+  /meetings/{meetingId}/cancel:
+    parameters:
+      - { name: meetingId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: cancelMeeting
+      tags: [Meetings]
+      responses:
+        "200":
+          description: Meeting cancelled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Meeting" }
+  /meetings/{meetingId}/invite:
+    parameters:
+      - { name: meetingId, in: path, required: true, schema: { type: string, format: uuid } }
+    post:
+      operationId: createMeetingInvite
+      tags: [Meetings]
+      responses:
+        "200":
+          description: New link, replacing previous invitation
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, expiresAt]
+                properties:
+                  token: { type: string }
+                  expiresAt: { type: string }
+    delete:
+      operationId: revokeMeetingInvite
+      tags: [Meetings]
+      responses:
+        "204": { description: Invitation revoked for new entries }
+  /public/meetings/info:
+    post:
+      operationId: getPublicMeeting
+      tags: [Meetings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/MeetingInviteInput" }
+      responses:
+        "200":
+          description: Minimal public meeting information
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PublicMeeting" }
+  /public/meetings/join:
+    post:
+      operationId: joinPublicMeeting
+      tags: [Meetings]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/MeetingInviteInput" }
+                - { $ref: "#/components/schemas/MeetingJoinInput" }
+      responses:
+        "200":
+          description: Guest room token without admin permissions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MeetingSession" }
 components:
   schemas:
+    Meeting:
+      type: object
+      required: [id, title, description, startAt, endAt, status, inviteEnabled, createdAt]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        description: { type: string }
+        startAt: { type: string }
+        endAt: { type: string }
+        status: { type: string, enum: [scheduled, ended, cancelled] }
+        inviteEnabled: { type: boolean }
+        createdAt: { type: string }
+    MeetingInput:
+      type: object
+      required: [title, description, startAt, endAt]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 160 }
+        description: { type: string, maxLength: 4000 }
+        startAt: { type: string, format: date-time }
+        endAt: { type: string, format: date-time }
+    MeetingJoinInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80 }
+    MeetingInviteInput:
+      type: object
+      required: [inviteToken]
+      properties:
+        inviteToken: { type: string, minLength: 43, maxLength: 43, pattern: "^[A-Za-z0-9_-]{43}$" }
+    MeetingSession:
+      type: object
+      required: [serverUrl, participantToken, title]
+      properties:
+        serverUrl: { type: string }
+        participantToken: { type: string }
+        title: { type: string }
+    PublicMeeting:
+      type: object
+      required: [title, startAt, endAt, canJoin]
+      properties:
+        title: { type: string }
+        startAt: { type: string }
+        endAt: { type: string }
+        canJoin: { type: boolean }
     OctoVoiceOffer:
       type: object
       required: [sdp, consent]

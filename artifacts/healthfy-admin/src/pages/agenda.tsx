@@ -14,9 +14,10 @@ import { dayKey, deriveOptions, emptyFilters, eventsOnDay, filterAppointments, g
 import { usePageMeta } from "@/lib/format";
 import { Link } from "wouter";
 import { Link2 } from "lucide-react";
+import { AgendaTabs } from "@/components/agenda/agenda-tabs";
 
 export default function Agenda() {
-  usePageMeta("Multi-agenda", "Agendas dos vendedores e da equipe OCTO.");
+  usePageMeta("Agenda", "Agendas dos vendedores e da equipe OCTO.");
   const appts = useRecords("appointments");
   const customersQ = useListCustomers({ query: { queryKey: getListCustomersQueryKey() } });
   const { save, remove, pending } = useRecordActions("appointments");
@@ -56,7 +57,8 @@ export default function Agenda() {
 
   return (
     <div className="min-w-0">
-      <PageHeader title="Multi-agenda" actions={<><Link href="/multi-agenda/links" className="inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground" data-testid="link-booking-profiles"><Link2 className="mr-1.5 h-4 w-4" />Links por responsável</Link><Button onClick={() => openNew()} data-testid="button-new-appointment"><Plus className="mr-1.5 h-4 w-4" />Compromisso</Button></>} />
+      <PageHeader title="Agenda" actions={<><Link href="/multi-agenda/links" className="inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground" data-testid="link-booking-profiles"><Link2 className="mr-1.5 h-4 w-4" />Links por responsável</Link><Button onClick={() => openNew()} data-testid="button-new-appointment"><Plus className="mr-1.5 h-4 w-4" />Compromisso</Button></>} />
+      <AgendaTabs />
 
       <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
