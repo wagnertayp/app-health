@@ -5,3 +5,4 @@
 - [JSX generics vs metadata plugin](jsx-generic-metadata-plugin.md) — `<Comp<T>>` breaks the healthfy-admin dev server though tsc/build pass; type the callback instead.
 - [Office autonomy](office-autonomy.md) — user explicitly chose automatic operational actions and real live-office activity over read-only agents.
 - [Arena entry flow](arena-entry-flow.md) — preserve the original selector first; choose an agent, then open the office.
+- [Agenda meetings](agenda-meetings.md) — Agenda includes commitments, Kanban and embedded LiveKit meetings with external client invitation links.
