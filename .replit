@@ -26,3 +26,5 @@ channel = "stable-25_05"
 
 [userenv.shared]
 ADMIN_EMAILS = "contas@hubsprint.com.br"
+AUTH_DRIVER = "local"
+VITE_AUTH_MODE = "local"

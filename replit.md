@@ -31,7 +31,7 @@ Painel em português para a operação da Healthfy IA: clientes, produtos, banco
 
 ## Architecture decisions
 
-- Administrative routes require Replit OIDC sessions and an email allowlist in `ADMIN_EMAILS`. An authenticated account is not automatically an administrator. Keep customer data, financial data and uploads protected in development and production.
+- Administrative routes require authenticated sessions and an email allowlist in `ADMIN_EMAILS`. The preview uses the existing local email/password mode; Replit OIDC remains available when configured. An authenticated account is not automatically an administrator. Keep customer data, financial data and uploads protected in development and production.
 - Checkout is removed. Old public purchase API URLs return 410 and cannot create requests or leads. Historical purchase requests and leads are retained. No payment provider is connected; never collect card data or fabricate Pix QR codes.
 - Invoice amounts and customer information are snapshots. Later product/customer edits must not alter issued documents. Numbers come from a database sequence, not list counts.
 - Financial values use BRL; totals round to centavos. Manual transactions and invoices are independent sources and should not duplicate the same revenue.
@@ -47,7 +47,7 @@ Painel em português para a operação da Healthfy IA: clientes, produtos, banco
 
 ## User preferences
 
-- The user requested email/password access but declined the authentication-provider migration. Preserve the current Replit Auth setup and administrative allowlist.
+- The user approved the existing local email/password mode. Preserve the administrative allowlist and password verification; never allow email-only access.
 - The user explicitly requested removing checkout functionality. Preserve the product catalog, customers, invoices and existing records; do not reintroduce public purchase pages.
 
 - Follow the supplied Healthfy brief: dark collapsible sidebar, predominantly white content, restrained Shopify-inspired professional presentation.
