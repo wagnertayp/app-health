@@ -43,6 +43,17 @@ import type {
   AgentWhatsappStatus,
   ArenaAgentSettings,
   ArenaAgentSettingsInput,
+  ArenaDemo,
+  ArenaDemoCompany,
+  ArenaDemoConnection,
+  ArenaDemoConversation,
+  ArenaDemoDraft,
+  ArenaDemoInput,
+  ArenaDemoLinkCreated,
+  ArenaDemoLinkInput,
+  ArenaDemoMessage,
+  ArenaDemoStatusInput,
+  ArenaDemoSummary,
   ArenaEvent,
   ArenaMessage,
   ArenaMessageInput,
@@ -75,6 +86,8 @@ import type {
   Overview,
   Product,
   ProductInput,
+  PublicArenaDemo,
+  PublicArenaDemoConnection,
   PublicBookingConfirmation,
   PublicBookingInput,
   PublicBookingPage,
@@ -6862,4 +6875,1556 @@ export function useGetArenaMessageSpeech<TData = Awaited<ReturnType<typeof getAr
 
 
 
+
+export const getListArenaDemosUrl = () => {
+
+
+
+
+  return `/api/arena/demos`
+}
+
+export const listArenaDemos = async ( options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemoSummary[]> => {
+
+  return customFetch<ArenaDemoSummary[]>(getListArenaDemosUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListArenaDemosQueryKey = () => {
+    return [
+    `/api/arena/demos`
+    ] as const;
+    }
+
+
+export const getListArenaDemosQueryOptions = <TData = Awaited<ReturnType<typeof listArenaDemos>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListArenaDemosQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listArenaDemos>>> = ({ signal }) => listArenaDemos({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listArenaDemos>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListArenaDemosQueryResult = NonNullable<Awaited<ReturnType<typeof listArenaDemos>>>
+export type ListArenaDemosQueryError = ErrorType<unknown>
+
+
+export function useListArenaDemos<TData = Awaited<ReturnType<typeof listArenaDemos>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemos>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArenaDemos>>,
+          TError,
+          Awaited<ReturnType<typeof listArenaDemos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListArenaDemos<TData = Awaited<ReturnType<typeof listArenaDemos>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemos>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArenaDemos>>,
+          TError,
+          Awaited<ReturnType<typeof listArenaDemos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListArenaDemos<TData = Awaited<ReturnType<typeof listArenaDemos>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListArenaDemos<TData = Awaited<ReturnType<typeof listArenaDemos>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemos>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListArenaDemosQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateArenaDemoUrl = () => {
+
+
+
+
+  return `/api/arena/demos`
+}
+
+export const createArenaDemo = async (arenaDemoInput: ArenaDemoInput, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemo> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ArenaDemo>(getCreateArenaDemoUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(arenaDemoInput)
+  }
+);}
+
+
+
+
+
+export const getCreateArenaDemoMutationKey = () => ['createArenaDemo'] as const;
+
+export const getCreateArenaDemoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createArenaDemo>>, TError,CreateArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createArenaDemo>>, TError,CreateArenaDemoMutationVariables, TContext> => {
+
+const mutationKey = getCreateArenaDemoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createArenaDemo>>, CreateArenaDemoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createArenaDemo(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateArenaDemoMutationResult = NonNullable<Awaited<ReturnType<typeof createArenaDemo>>>
+    export type CreateArenaDemoMutationBody = BodyType<ArenaDemoInput>
+    export type CreateArenaDemoMutationError = ErrorType<unknown>
+    export type CreateArenaDemoMutationVariables = {data: BodyType<ArenaDemoInput>}
+
+    export const useCreateArenaDemo = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createArenaDemo>>, TError,CreateArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createArenaDemo>>,
+        TError,
+        CreateArenaDemoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateArenaDemoMutationOptions(options), queryClient);
+    }
+
+export const getGenerateArenaDemoUrl = () => {
+
+
+
+
+  return `/api/arena/demos/generate`
+}
+
+export const generateArenaDemo = async (arenaDemoCompany: ArenaDemoCompany, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemoDraft> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ArenaDemoDraft>(getGenerateArenaDemoUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(arenaDemoCompany)
+  }
+);}
+
+
+
+
+
+export const getGenerateArenaDemoMutationKey = () => ['generateArenaDemo'] as const;
+
+export const getGenerateArenaDemoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateArenaDemo>>, TError,GenerateArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateArenaDemo>>, TError,GenerateArenaDemoMutationVariables, TContext> => {
+
+const mutationKey = getGenerateArenaDemoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateArenaDemo>>, GenerateArenaDemoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  generateArenaDemo(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateArenaDemoMutationResult = NonNullable<Awaited<ReturnType<typeof generateArenaDemo>>>
+    export type GenerateArenaDemoMutationBody = BodyType<ArenaDemoCompany>
+    export type GenerateArenaDemoMutationError = ErrorType<unknown>
+    export type GenerateArenaDemoMutationVariables = {data: BodyType<ArenaDemoCompany>}
+
+    export const useGenerateArenaDemo = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateArenaDemo>>, TError,GenerateArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof generateArenaDemo>>,
+        TError,
+        GenerateArenaDemoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGenerateArenaDemoMutationOptions(options), queryClient);
+    }
+
+export const getGetArenaDemoUrl = (demoId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}`
+}
+
+export const getArenaDemo = async (demoId: string, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemo> => {
+
+  return customFetch<ArenaDemo>(getGetArenaDemoUrl(demoId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetArenaDemoQueryKey = (demoId: string,) => {
+    return [
+    `/api/arena/demos/${demoId}`
+    ] as const;
+    }
+
+
+export const getGetArenaDemoQueryOptions = <TData = Awaited<ReturnType<typeof getArenaDemo>>, TError = ErrorType<unknown>>(demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaDemo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetArenaDemoQueryKey(demoId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getArenaDemo>>> = ({ signal }) => getArenaDemo(demoId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: demoId !== null && demoId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getArenaDemo>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetArenaDemoQueryResult = NonNullable<Awaited<ReturnType<typeof getArenaDemo>>>
+export type GetArenaDemoQueryError = ErrorType<unknown>
+
+
+export function useGetArenaDemo<TData = Awaited<ReturnType<typeof getArenaDemo>>, TError = ErrorType<unknown>>(
+ demoId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaDemo>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaDemo>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaDemo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaDemo<TData = Awaited<ReturnType<typeof getArenaDemo>>, TError = ErrorType<unknown>>(
+ demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaDemo>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaDemo>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaDemo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaDemo<TData = Awaited<ReturnType<typeof getArenaDemo>>, TError = ErrorType<unknown>>(
+ demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaDemo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetArenaDemo<TData = Awaited<ReturnType<typeof getArenaDemo>>, TError = ErrorType<unknown>>(
+ demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaDemo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetArenaDemoQueryOptions(demoId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateArenaDemoUrl = (demoId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}`
+}
+
+export const updateArenaDemo = async (demoId: string,
+    arenaDemoInput: ArenaDemoInput, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemo> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ArenaDemo>(getUpdateArenaDemoUrl(demoId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(arenaDemoInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateArenaDemoMutationKey = () => ['updateArenaDemo'] as const;
+
+export const getUpdateArenaDemoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateArenaDemo>>, TError,UpdateArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateArenaDemo>>, TError,UpdateArenaDemoMutationVariables, TContext> => {
+
+const mutationKey = getUpdateArenaDemoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateArenaDemo>>, UpdateArenaDemoMutationVariables> = (props) => {
+          const {demoId,data} = props ?? {};
+
+          return  updateArenaDemo(demoId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateArenaDemoMutationResult = NonNullable<Awaited<ReturnType<typeof updateArenaDemo>>>
+    export type UpdateArenaDemoMutationBody = BodyType<ArenaDemoInput>
+    export type UpdateArenaDemoMutationError = ErrorType<unknown>
+    export type UpdateArenaDemoMutationVariables = {demoId: string;data: BodyType<ArenaDemoInput>}
+
+    export const useUpdateArenaDemo = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateArenaDemo>>, TError,UpdateArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateArenaDemo>>,
+        TError,
+        UpdateArenaDemoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateArenaDemoMutationOptions(options), queryClient);
+    }
+
+export const getDeleteArenaDemoUrl = (demoId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}`
+}
+
+export const deleteArenaDemo = async (demoId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteArenaDemoUrl(demoId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteArenaDemoMutationKey = () => ['deleteArenaDemo'] as const;
+
+export const getDeleteArenaDemoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteArenaDemo>>, TError,DeleteArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteArenaDemo>>, TError,DeleteArenaDemoMutationVariables, TContext> => {
+
+const mutationKey = getDeleteArenaDemoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteArenaDemo>>, DeleteArenaDemoMutationVariables> = (props) => {
+          const {demoId} = props ?? {};
+
+          return  deleteArenaDemo(demoId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteArenaDemoMutationResult = NonNullable<Awaited<ReturnType<typeof deleteArenaDemo>>>
+
+    export type DeleteArenaDemoMutationError = ErrorType<unknown>
+    export type DeleteArenaDemoMutationVariables = {demoId: string}
+
+    export const useDeleteArenaDemo = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteArenaDemo>>, TError,DeleteArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteArenaDemo>>,
+        TError,
+        DeleteArenaDemoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteArenaDemoMutationOptions(options), queryClient);
+    }
+
+export const getSetArenaDemoStatusUrl = (demoId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}/status`
+}
+
+export const setArenaDemoStatus = async (demoId: string,
+    arenaDemoStatusInput: ArenaDemoStatusInput, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemo> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ArenaDemo>(getSetArenaDemoStatusUrl(demoId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(arenaDemoStatusInput)
+  }
+);}
+
+
+
+
+
+export const getSetArenaDemoStatusMutationKey = () => ['setArenaDemoStatus'] as const;
+
+export const getSetArenaDemoStatusMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setArenaDemoStatus>>, TError,SetArenaDemoStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setArenaDemoStatus>>, TError,SetArenaDemoStatusMutationVariables, TContext> => {
+
+const mutationKey = getSetArenaDemoStatusMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setArenaDemoStatus>>, SetArenaDemoStatusMutationVariables> = (props) => {
+          const {demoId,data} = props ?? {};
+
+          return  setArenaDemoStatus(demoId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetArenaDemoStatusMutationResult = NonNullable<Awaited<ReturnType<typeof setArenaDemoStatus>>>
+    export type SetArenaDemoStatusMutationBody = BodyType<ArenaDemoStatusInput>
+    export type SetArenaDemoStatusMutationError = ErrorType<unknown>
+    export type SetArenaDemoStatusMutationVariables = {demoId: string;data: BodyType<ArenaDemoStatusInput>}
+
+    export const useSetArenaDemoStatus = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setArenaDemoStatus>>, TError,SetArenaDemoStatusMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof setArenaDemoStatus>>,
+        TError,
+        SetArenaDemoStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSetArenaDemoStatusMutationOptions(options), queryClient);
+    }
+
+export const getSimulateArenaDemoUrl = (demoId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}/simulate`
+}
+
+export const simulateArenaDemo = async (demoId: string,
+    arenaMessageInput: ArenaMessageInput, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemoMessage> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ArenaDemoMessage>(getSimulateArenaDemoUrl(demoId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(arenaMessageInput)
+  }
+);}
+
+
+
+
+
+export const getSimulateArenaDemoMutationKey = () => ['simulateArenaDemo'] as const;
+
+export const getSimulateArenaDemoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof simulateArenaDemo>>, TError,SimulateArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof simulateArenaDemo>>, TError,SimulateArenaDemoMutationVariables, TContext> => {
+
+const mutationKey = getSimulateArenaDemoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof simulateArenaDemo>>, SimulateArenaDemoMutationVariables> = (props) => {
+          const {demoId,data} = props ?? {};
+
+          return  simulateArenaDemo(demoId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SimulateArenaDemoMutationResult = NonNullable<Awaited<ReturnType<typeof simulateArenaDemo>>>
+    export type SimulateArenaDemoMutationBody = BodyType<ArenaMessageInput>
+    export type SimulateArenaDemoMutationError = ErrorType<unknown>
+    export type SimulateArenaDemoMutationVariables = {demoId: string;data: BodyType<ArenaMessageInput>}
+
+    export const useSimulateArenaDemo = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof simulateArenaDemo>>, TError,SimulateArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof simulateArenaDemo>>,
+        TError,
+        SimulateArenaDemoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSimulateArenaDemoMutationOptions(options), queryClient);
+    }
+
+export const getListArenaDemoConversationsUrl = (demoId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}/conversations`
+}
+
+export const listArenaDemoConversations = async (demoId: string, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemoConversation[]> => {
+
+  return customFetch<ArenaDemoConversation[]>(getListArenaDemoConversationsUrl(demoId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListArenaDemoConversationsQueryKey = (demoId: string,) => {
+    return [
+    `/api/arena/demos/${demoId}/conversations`
+    ] as const;
+    }
+
+
+export const getListArenaDemoConversationsQueryOptions = <TData = Awaited<ReturnType<typeof listArenaDemoConversations>>, TError = ErrorType<unknown>>(demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoConversations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListArenaDemoConversationsQueryKey(demoId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listArenaDemoConversations>>> = ({ signal }) => listArenaDemoConversations(demoId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: demoId !== null && demoId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoConversations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListArenaDemoConversationsQueryResult = NonNullable<Awaited<ReturnType<typeof listArenaDemoConversations>>>
+export type ListArenaDemoConversationsQueryError = ErrorType<unknown>
+
+
+export function useListArenaDemoConversations<TData = Awaited<ReturnType<typeof listArenaDemoConversations>>, TError = ErrorType<unknown>>(
+ demoId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoConversations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArenaDemoConversations>>,
+          TError,
+          Awaited<ReturnType<typeof listArenaDemoConversations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListArenaDemoConversations<TData = Awaited<ReturnType<typeof listArenaDemoConversations>>, TError = ErrorType<unknown>>(
+ demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoConversations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArenaDemoConversations>>,
+          TError,
+          Awaited<ReturnType<typeof listArenaDemoConversations>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListArenaDemoConversations<TData = Awaited<ReturnType<typeof listArenaDemoConversations>>, TError = ErrorType<unknown>>(
+ demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoConversations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListArenaDemoConversations<TData = Awaited<ReturnType<typeof listArenaDemoConversations>>, TError = ErrorType<unknown>>(
+ demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoConversations>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListArenaDemoConversationsQueryOptions(demoId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDeleteArenaDemoConversationUrl = (demoId: string,
+    conversationId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}/conversations/${conversationId}`
+}
+
+export const deleteArenaDemoConversation = async (demoId: string,
+    conversationId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteArenaDemoConversationUrl(demoId,conversationId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteArenaDemoConversationMutationKey = () => ['deleteArenaDemoConversation'] as const;
+
+export const getDeleteArenaDemoConversationMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteArenaDemoConversation>>, TError,DeleteArenaDemoConversationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteArenaDemoConversation>>, TError,DeleteArenaDemoConversationMutationVariables, TContext> => {
+
+const mutationKey = getDeleteArenaDemoConversationMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteArenaDemoConversation>>, DeleteArenaDemoConversationMutationVariables> = (props) => {
+          const {demoId,conversationId} = props ?? {};
+
+          return  deleteArenaDemoConversation(demoId,conversationId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteArenaDemoConversationMutationResult = NonNullable<Awaited<ReturnType<typeof deleteArenaDemoConversation>>>
+
+    export type DeleteArenaDemoConversationMutationError = ErrorType<unknown>
+    export type DeleteArenaDemoConversationMutationVariables = {demoId: string;conversationId: string}
+
+    export const useDeleteArenaDemoConversation = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteArenaDemoConversation>>, TError,DeleteArenaDemoConversationMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteArenaDemoConversation>>,
+        TError,
+        DeleteArenaDemoConversationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteArenaDemoConversationMutationOptions(options), queryClient);
+    }
+
+export const getListArenaDemoMessagesUrl = (demoId: string,
+    conversationId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}/conversations/${conversationId}/messages`
+}
+
+export const listArenaDemoMessages = async (demoId: string,
+    conversationId: string, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemoMessage[]> => {
+
+  return customFetch<ArenaDemoMessage[]>(getListArenaDemoMessagesUrl(demoId,conversationId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListArenaDemoMessagesQueryKey = (demoId: string,
+    conversationId: string,) => {
+    return [
+    `/api/arena/demos/${demoId}/conversations/${conversationId}/messages`
+    ] as const;
+    }
+
+
+export const getListArenaDemoMessagesQueryOptions = <TData = Awaited<ReturnType<typeof listArenaDemoMessages>>, TError = ErrorType<unknown>>(demoId: string,
+    conversationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListArenaDemoMessagesQueryKey(demoId,conversationId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listArenaDemoMessages>>> = ({ signal }) => listArenaDemoMessages(demoId,conversationId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: demoId !== null && demoId !== undefined && conversationId !== null && conversationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoMessages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListArenaDemoMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof listArenaDemoMessages>>>
+export type ListArenaDemoMessagesQueryError = ErrorType<unknown>
+
+
+export function useListArenaDemoMessages<TData = Awaited<ReturnType<typeof listArenaDemoMessages>>, TError = ErrorType<unknown>>(
+ demoId: string,
+    conversationId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoMessages>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArenaDemoMessages>>,
+          TError,
+          Awaited<ReturnType<typeof listArenaDemoMessages>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListArenaDemoMessages<TData = Awaited<ReturnType<typeof listArenaDemoMessages>>, TError = ErrorType<unknown>>(
+ demoId: string,
+    conversationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoMessages>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArenaDemoMessages>>,
+          TError,
+          Awaited<ReturnType<typeof listArenaDemoMessages>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListArenaDemoMessages<TData = Awaited<ReturnType<typeof listArenaDemoMessages>>, TError = ErrorType<unknown>>(
+ demoId: string,
+    conversationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListArenaDemoMessages<TData = Awaited<ReturnType<typeof listArenaDemoMessages>>, TError = ErrorType<unknown>>(
+ demoId: string,
+    conversationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaDemoMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListArenaDemoMessagesQueryOptions(demoId,conversationId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getConnectArenaDemoWhatsappUrl = (demoId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}/whatsapp/connect`
+}
+
+export const connectArenaDemoWhatsapp = async (demoId: string, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemoConnection> => {
+
+  return customFetch<ArenaDemoConnection>(getConnectArenaDemoWhatsappUrl(demoId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getConnectArenaDemoWhatsappMutationKey = () => ['connectArenaDemoWhatsapp'] as const;
+
+export const getConnectArenaDemoWhatsappMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof connectArenaDemoWhatsapp>>, TError,ConnectArenaDemoWhatsappMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof connectArenaDemoWhatsapp>>, TError,ConnectArenaDemoWhatsappMutationVariables, TContext> => {
+
+const mutationKey = getConnectArenaDemoWhatsappMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof connectArenaDemoWhatsapp>>, ConnectArenaDemoWhatsappMutationVariables> = (props) => {
+          const {demoId} = props ?? {};
+
+          return  connectArenaDemoWhatsapp(demoId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConnectArenaDemoWhatsappMutationResult = NonNullable<Awaited<ReturnType<typeof connectArenaDemoWhatsapp>>>
+
+    export type ConnectArenaDemoWhatsappMutationError = ErrorType<unknown>
+    export type ConnectArenaDemoWhatsappMutationVariables = {demoId: string}
+
+    export const useConnectArenaDemoWhatsapp = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof connectArenaDemoWhatsapp>>, TError,ConnectArenaDemoWhatsappMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof connectArenaDemoWhatsapp>>,
+        TError,
+        ConnectArenaDemoWhatsappMutationVariables,
+        TContext
+      > => {
+      return useMutation(getConnectArenaDemoWhatsappMutationOptions(options), queryClient);
+    }
+
+export const getGetArenaDemoWhatsappStateUrl = (demoId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}/whatsapp/state`
+}
+
+export const getArenaDemoWhatsappState = async (demoId: string, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemoConnection> => {
+
+  return customFetch<ArenaDemoConnection>(getGetArenaDemoWhatsappStateUrl(demoId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetArenaDemoWhatsappStateQueryKey = (demoId: string,) => {
+    return [
+    `/api/arena/demos/${demoId}/whatsapp/state`
+    ] as const;
+    }
+
+
+export const getGetArenaDemoWhatsappStateQueryOptions = <TData = Awaited<ReturnType<typeof getArenaDemoWhatsappState>>, TError = ErrorType<unknown>>(demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaDemoWhatsappState>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetArenaDemoWhatsappStateQueryKey(demoId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getArenaDemoWhatsappState>>> = ({ signal }) => getArenaDemoWhatsappState(demoId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: demoId !== null && demoId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getArenaDemoWhatsappState>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetArenaDemoWhatsappStateQueryResult = NonNullable<Awaited<ReturnType<typeof getArenaDemoWhatsappState>>>
+export type GetArenaDemoWhatsappStateQueryError = ErrorType<unknown>
+
+
+export function useGetArenaDemoWhatsappState<TData = Awaited<ReturnType<typeof getArenaDemoWhatsappState>>, TError = ErrorType<unknown>>(
+ demoId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaDemoWhatsappState>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaDemoWhatsappState>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaDemoWhatsappState>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaDemoWhatsappState<TData = Awaited<ReturnType<typeof getArenaDemoWhatsappState>>, TError = ErrorType<unknown>>(
+ demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaDemoWhatsappState>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaDemoWhatsappState>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaDemoWhatsappState>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaDemoWhatsappState<TData = Awaited<ReturnType<typeof getArenaDemoWhatsappState>>, TError = ErrorType<unknown>>(
+ demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaDemoWhatsappState>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetArenaDemoWhatsappState<TData = Awaited<ReturnType<typeof getArenaDemoWhatsappState>>, TError = ErrorType<unknown>>(
+ demoId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaDemoWhatsappState>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetArenaDemoWhatsappStateQueryOptions(demoId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getDisconnectArenaDemoWhatsappUrl = (demoId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}/whatsapp/disconnect`
+}
+
+export const disconnectArenaDemoWhatsapp = async (demoId: string, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemoConnection> => {
+
+  return customFetch<ArenaDemoConnection>(getDisconnectArenaDemoWhatsappUrl(demoId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getDisconnectArenaDemoWhatsappMutationKey = () => ['disconnectArenaDemoWhatsapp'] as const;
+
+export const getDisconnectArenaDemoWhatsappMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectArenaDemoWhatsapp>>, TError,DisconnectArenaDemoWhatsappMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof disconnectArenaDemoWhatsapp>>, TError,DisconnectArenaDemoWhatsappMutationVariables, TContext> => {
+
+const mutationKey = getDisconnectArenaDemoWhatsappMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof disconnectArenaDemoWhatsapp>>, DisconnectArenaDemoWhatsappMutationVariables> = (props) => {
+          const {demoId} = props ?? {};
+
+          return  disconnectArenaDemoWhatsapp(demoId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DisconnectArenaDemoWhatsappMutationResult = NonNullable<Awaited<ReturnType<typeof disconnectArenaDemoWhatsapp>>>
+
+    export type DisconnectArenaDemoWhatsappMutationError = ErrorType<unknown>
+    export type DisconnectArenaDemoWhatsappMutationVariables = {demoId: string}
+
+    export const useDisconnectArenaDemoWhatsapp = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectArenaDemoWhatsapp>>, TError,DisconnectArenaDemoWhatsappMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof disconnectArenaDemoWhatsapp>>,
+        TError,
+        DisconnectArenaDemoWhatsappMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDisconnectArenaDemoWhatsappMutationOptions(options), queryClient);
+    }
+
+export const getCreateArenaDemoLinkUrl = (demoId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}/link`
+}
+
+export const createArenaDemoLink = async (demoId: string,
+    arenaDemoLinkInput: ArenaDemoLinkInput, options?: Parameters<typeof customFetch>[1]): Promise<ArenaDemoLinkCreated> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ArenaDemoLinkCreated>(getCreateArenaDemoLinkUrl(demoId),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(arenaDemoLinkInput)
+  }
+);}
+
+
+
+
+
+export const getCreateArenaDemoLinkMutationKey = () => ['createArenaDemoLink'] as const;
+
+export const getCreateArenaDemoLinkMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createArenaDemoLink>>, TError,CreateArenaDemoLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createArenaDemoLink>>, TError,CreateArenaDemoLinkMutationVariables, TContext> => {
+
+const mutationKey = getCreateArenaDemoLinkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createArenaDemoLink>>, CreateArenaDemoLinkMutationVariables> = (props) => {
+          const {demoId,data} = props ?? {};
+
+          return  createArenaDemoLink(demoId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateArenaDemoLinkMutationResult = NonNullable<Awaited<ReturnType<typeof createArenaDemoLink>>>
+    export type CreateArenaDemoLinkMutationBody = BodyType<ArenaDemoLinkInput>
+    export type CreateArenaDemoLinkMutationError = ErrorType<unknown>
+    export type CreateArenaDemoLinkMutationVariables = {demoId: string;data: BodyType<ArenaDemoLinkInput>}
+
+    export const useCreateArenaDemoLink = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createArenaDemoLink>>, TError,CreateArenaDemoLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createArenaDemoLink>>,
+        TError,
+        CreateArenaDemoLinkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateArenaDemoLinkMutationOptions(options), queryClient);
+    }
+
+export const getRevokeArenaDemoLinkUrl = (demoId: string,) => {
+
+
+
+
+  return `/api/arena/demos/${demoId}/link`
+}
+
+export const revokeArenaDemoLink = async (demoId: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getRevokeArenaDemoLinkUrl(demoId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getRevokeArenaDemoLinkMutationKey = () => ['revokeArenaDemoLink'] as const;
+
+export const getRevokeArenaDemoLinkMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeArenaDemoLink>>, TError,RevokeArenaDemoLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof revokeArenaDemoLink>>, TError,RevokeArenaDemoLinkMutationVariables, TContext> => {
+
+const mutationKey = getRevokeArenaDemoLinkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof revokeArenaDemoLink>>, RevokeArenaDemoLinkMutationVariables> = (props) => {
+          const {demoId} = props ?? {};
+
+          return  revokeArenaDemoLink(demoId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RevokeArenaDemoLinkMutationResult = NonNullable<Awaited<ReturnType<typeof revokeArenaDemoLink>>>
+
+    export type RevokeArenaDemoLinkMutationError = ErrorType<unknown>
+    export type RevokeArenaDemoLinkMutationVariables = {demoId: string}
+
+    export const useRevokeArenaDemoLink = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof revokeArenaDemoLink>>, TError,RevokeArenaDemoLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof revokeArenaDemoLink>>,
+        TError,
+        RevokeArenaDemoLinkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getRevokeArenaDemoLinkMutationOptions(options), queryClient);
+    }
+
+export const getGetPublicArenaDemoUrl = (token: string,) => {
+
+
+
+
+  return `/api/public/demos/${token}`
+}
+
+export const getPublicArenaDemo = async (token: string, options?: Parameters<typeof customFetch>[1]): Promise<PublicArenaDemo> => {
+
+  return customFetch<PublicArenaDemo>(getGetPublicArenaDemoUrl(token),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicArenaDemoQueryKey = (token: string,) => {
+    return [
+    `/api/public/demos/${token}`
+    ] as const;
+    }
+
+
+export const getGetPublicArenaDemoQueryOptions = <TData = Awaited<ReturnType<typeof getPublicArenaDemo>>, TError = ErrorType<unknown>>(token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicArenaDemo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetPublicArenaDemoQueryKey(token);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPublicArenaDemo>>> = ({ signal }) => getPublicArenaDemo(token, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: token !== null && token !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPublicArenaDemo>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPublicArenaDemoQueryResult = NonNullable<Awaited<ReturnType<typeof getPublicArenaDemo>>>
+export type GetPublicArenaDemoQueryError = ErrorType<unknown>
+
+
+export function useGetPublicArenaDemo<TData = Awaited<ReturnType<typeof getPublicArenaDemo>>, TError = ErrorType<unknown>>(
+ token: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicArenaDemo>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicArenaDemo>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicArenaDemo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPublicArenaDemo<TData = Awaited<ReturnType<typeof getPublicArenaDemo>>, TError = ErrorType<unknown>>(
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicArenaDemo>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicArenaDemo>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicArenaDemo>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPublicArenaDemo<TData = Awaited<ReturnType<typeof getPublicArenaDemo>>, TError = ErrorType<unknown>>(
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicArenaDemo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetPublicArenaDemo<TData = Awaited<ReturnType<typeof getPublicArenaDemo>>, TError = ErrorType<unknown>>(
+ token: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPublicArenaDemo>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetPublicArenaDemoQueryOptions(token,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetPublicArenaDemoQrCodeUrl = (token: string,) => {
+
+
+
+
+  return `/api/public/demos/${token}/qrcode`
+}
+
+export const getPublicArenaDemoQrCode = async (token: string, options?: Parameters<typeof customFetch>[1]): Promise<PublicArenaDemoConnection> => {
+
+  return customFetch<PublicArenaDemoConnection>(getGetPublicArenaDemoQrCodeUrl(token),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetPublicArenaDemoQrCodeMutationKey = () => ['getPublicArenaDemoQrCode'] as const;
+
+export const getGetPublicArenaDemoQrCodeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getPublicArenaDemoQrCode>>, TError,GetPublicArenaDemoQrCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof getPublicArenaDemoQrCode>>, TError,GetPublicArenaDemoQrCodeMutationVariables, TContext> => {
+
+const mutationKey = getGetPublicArenaDemoQrCodeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof getPublicArenaDemoQrCode>>, GetPublicArenaDemoQrCodeMutationVariables> = (props) => {
+          const {token} = props ?? {};
+
+          return  getPublicArenaDemoQrCode(token,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GetPublicArenaDemoQrCodeMutationResult = NonNullable<Awaited<ReturnType<typeof getPublicArenaDemoQrCode>>>
+
+    export type GetPublicArenaDemoQrCodeMutationError = ErrorType<unknown>
+    export type GetPublicArenaDemoQrCodeMutationVariables = {token: string}
+
+    export const useGetPublicArenaDemoQrCode = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof getPublicArenaDemoQrCode>>, TError,GetPublicArenaDemoQrCodeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof getPublicArenaDemoQrCode>>,
+        TError,
+        GetPublicArenaDemoQrCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGetPublicArenaDemoQrCodeMutationOptions(options), queryClient);
+    }
+
+export const getDisconnectPublicArenaDemoUrl = (token: string,) => {
+
+
+
+
+  return `/api/public/demos/${token}/disconnect`
+}
+
+export const disconnectPublicArenaDemo = async (token: string, options?: Parameters<typeof customFetch>[1]): Promise<PublicArenaDemoConnection> => {
+
+  return customFetch<PublicArenaDemoConnection>(getDisconnectPublicArenaDemoUrl(token),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getDisconnectPublicArenaDemoMutationKey = () => ['disconnectPublicArenaDemo'] as const;
+
+export const getDisconnectPublicArenaDemoMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectPublicArenaDemo>>, TError,DisconnectPublicArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof disconnectPublicArenaDemo>>, TError,DisconnectPublicArenaDemoMutationVariables, TContext> => {
+
+const mutationKey = getDisconnectPublicArenaDemoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof disconnectPublicArenaDemo>>, DisconnectPublicArenaDemoMutationVariables> = (props) => {
+          const {token} = props ?? {};
+
+          return  disconnectPublicArenaDemo(token,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DisconnectPublicArenaDemoMutationResult = NonNullable<Awaited<ReturnType<typeof disconnectPublicArenaDemo>>>
+
+    export type DisconnectPublicArenaDemoMutationError = ErrorType<unknown>
+    export type DisconnectPublicArenaDemoMutationVariables = {token: string}
+
+    export const useDisconnectPublicArenaDemo = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectPublicArenaDemo>>, TError,DisconnectPublicArenaDemoMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof disconnectPublicArenaDemo>>,
+        TError,
+        DisconnectPublicArenaDemoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDisconnectPublicArenaDemoMutationOptions(options), queryClient);
+    }
 

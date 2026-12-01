@@ -2396,3 +2396,472 @@ export const GetArenaMessageSpeechParams = zod.object({
 export const GetArenaMessageSpeechResponse = zod.unknown()
 
 
+export const ListArenaDemosResponseItem = zod.object({
+  "id": zod.string(),
+  "companyName": zod.string(),
+  "segment": zod.string(),
+  "status": zod.enum(['draft', 'active', 'paused', 'connected', 'expired']),
+  "whatsappStatus": zod.enum(['not_connected', 'connecting', 'connected', 'error']),
+  "conversations": zod.number().int(),
+  "createdAt": zod.string(),
+  "expiresAt": zod.string(),
+  "link": zod.object({
+  "active": zod.boolean(),
+  "expiresAt": zod.string().nullable()
+})
+})
+export const ListArenaDemosResponse = zod.array(ListArenaDemosResponseItem)
+
+
+export const createArenaDemoBodyCompanyNameMax = 120;
+
+export const createArenaDemoBodySegmentMax = 120;
+
+export const createArenaDemoBodyOfferingMax = 1500;
+
+export const createArenaDemoBodyAudienceMax = 600;
+
+export const createArenaDemoBodyLocationMax = 300;
+
+export const createArenaDemoBodyToneMax = 200;
+
+export const createArenaDemoBodyFaqsItemQuestionMax = 300;
+
+export const createArenaDemoBodyFaqsItemAnswerMax = 1000;
+
+export const createArenaDemoBodyFaqsMax = 15;
+
+export const createArenaDemoBodyWebsiteMax = 300;
+
+export const createArenaDemoBodyPersonaMax = 3000;
+
+export const createArenaDemoBodyInstructionsMax = 6000;
+
+export const createArenaDemoBodyGreetingMax = 1000;
+
+export const createArenaDemoBodyValidityDaysMax = 60;
+
+
+
+export const CreateArenaDemoBody = zod.object({
+  "companyName": zod.string().min(1).max(createArenaDemoBodyCompanyNameMax),
+  "segment": zod.string().min(1).max(createArenaDemoBodySegmentMax),
+  "offering": zod.string().min(1).max(createArenaDemoBodyOfferingMax),
+  "audience": zod.string().max(createArenaDemoBodyAudienceMax),
+  "location": zod.string().max(createArenaDemoBodyLocationMax),
+  "tone": zod.string().max(createArenaDemoBodyToneMax),
+  "faqs": zod.array(zod.object({
+  "question": zod.string().min(1).max(createArenaDemoBodyFaqsItemQuestionMax),
+  "answer": zod.string().min(1).max(createArenaDemoBodyFaqsItemAnswerMax)
+})).max(createArenaDemoBodyFaqsMax),
+  "website": zod.string().max(createArenaDemoBodyWebsiteMax),
+  "persona": zod.string().min(1).max(createArenaDemoBodyPersonaMax),
+  "instructions": zod.string().min(1).max(createArenaDemoBodyInstructionsMax),
+  "greeting": zod.string().min(1).max(createArenaDemoBodyGreetingMax),
+  "validityDays": zod.number().int().min(1).max(createArenaDemoBodyValidityDaysMax)
+})
+
+export const createArenaDemoResponseFaqsItemQuestionMax = 300;
+
+export const createArenaDemoResponseFaqsItemAnswerMax = 1000;
+
+
+
+export const CreateArenaDemoResponse = zod.object({
+  "id": zod.string(),
+  "companyName": zod.string(),
+  "segment": zod.string(),
+  "offering": zod.string(),
+  "audience": zod.string(),
+  "location": zod.string(),
+  "tone": zod.string(),
+  "faqs": zod.array(zod.object({
+  "question": zod.string().min(1).max(createArenaDemoResponseFaqsItemQuestionMax),
+  "answer": zod.string().min(1).max(createArenaDemoResponseFaqsItemAnswerMax)
+})),
+  "website": zod.string(),
+  "persona": zod.string(),
+  "instructions": zod.string(),
+  "greeting": zod.string(),
+  "status": zod.enum(['draft', 'active', 'paused', 'connected', 'expired']),
+  "whatsappStatus": zod.enum(['not_connected', 'connecting', 'connected', 'error']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "expiresAt": zod.string(),
+  "link": zod.object({
+  "active": zod.boolean(),
+  "expiresAt": zod.string().nullable()
+}),
+  "evolutionReady": zod.boolean().describe('Shared Evolution connection is configured with a public server URL')
+})
+
+
+export const generateArenaDemoBodyCompanyNameMax = 120;
+
+export const generateArenaDemoBodySegmentMax = 120;
+
+export const generateArenaDemoBodyOfferingMax = 1500;
+
+export const generateArenaDemoBodyAudienceMax = 600;
+
+export const generateArenaDemoBodyLocationMax = 300;
+
+export const generateArenaDemoBodyToneMax = 200;
+
+export const generateArenaDemoBodyFaqsItemQuestionMax = 300;
+
+export const generateArenaDemoBodyFaqsItemAnswerMax = 1000;
+
+export const generateArenaDemoBodyFaqsMax = 15;
+
+export const generateArenaDemoBodyWebsiteMax = 300;
+
+
+
+export const GenerateArenaDemoBody = zod.object({
+  "companyName": zod.string().min(1).max(generateArenaDemoBodyCompanyNameMax),
+  "segment": zod.string().min(1).max(generateArenaDemoBodySegmentMax),
+  "offering": zod.string().min(1).max(generateArenaDemoBodyOfferingMax),
+  "audience": zod.string().max(generateArenaDemoBodyAudienceMax),
+  "location": zod.string().max(generateArenaDemoBodyLocationMax),
+  "tone": zod.string().max(generateArenaDemoBodyToneMax),
+  "faqs": zod.array(zod.object({
+  "question": zod.string().min(1).max(generateArenaDemoBodyFaqsItemQuestionMax),
+  "answer": zod.string().min(1).max(generateArenaDemoBodyFaqsItemAnswerMax)
+})).max(generateArenaDemoBodyFaqsMax),
+  "website": zod.string().max(generateArenaDemoBodyWebsiteMax)
+})
+
+export const GenerateArenaDemoResponse = zod.object({
+  "persona": zod.string(),
+  "instructions": zod.string(),
+  "greeting": zod.string()
+})
+
+
+export const GetArenaDemoParams = zod.object({
+  "demoId": zod.coerce.string().uuid()
+})
+
+export const getArenaDemoResponseFaqsItemQuestionMax = 300;
+
+export const getArenaDemoResponseFaqsItemAnswerMax = 1000;
+
+
+
+export const GetArenaDemoResponse = zod.object({
+  "id": zod.string(),
+  "companyName": zod.string(),
+  "segment": zod.string(),
+  "offering": zod.string(),
+  "audience": zod.string(),
+  "location": zod.string(),
+  "tone": zod.string(),
+  "faqs": zod.array(zod.object({
+  "question": zod.string().min(1).max(getArenaDemoResponseFaqsItemQuestionMax),
+  "answer": zod.string().min(1).max(getArenaDemoResponseFaqsItemAnswerMax)
+})),
+  "website": zod.string(),
+  "persona": zod.string(),
+  "instructions": zod.string(),
+  "greeting": zod.string(),
+  "status": zod.enum(['draft', 'active', 'paused', 'connected', 'expired']),
+  "whatsappStatus": zod.enum(['not_connected', 'connecting', 'connected', 'error']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "expiresAt": zod.string(),
+  "link": zod.object({
+  "active": zod.boolean(),
+  "expiresAt": zod.string().nullable()
+}),
+  "evolutionReady": zod.boolean().describe('Shared Evolution connection is configured with a public server URL')
+})
+
+
+export const UpdateArenaDemoParams = zod.object({
+  "demoId": zod.coerce.string().uuid()
+})
+
+export const updateArenaDemoBodyCompanyNameMax = 120;
+
+export const updateArenaDemoBodySegmentMax = 120;
+
+export const updateArenaDemoBodyOfferingMax = 1500;
+
+export const updateArenaDemoBodyAudienceMax = 600;
+
+export const updateArenaDemoBodyLocationMax = 300;
+
+export const updateArenaDemoBodyToneMax = 200;
+
+export const updateArenaDemoBodyFaqsItemQuestionMax = 300;
+
+export const updateArenaDemoBodyFaqsItemAnswerMax = 1000;
+
+export const updateArenaDemoBodyFaqsMax = 15;
+
+export const updateArenaDemoBodyWebsiteMax = 300;
+
+export const updateArenaDemoBodyPersonaMax = 3000;
+
+export const updateArenaDemoBodyInstructionsMax = 6000;
+
+export const updateArenaDemoBodyGreetingMax = 1000;
+
+export const updateArenaDemoBodyValidityDaysMax = 60;
+
+
+
+export const UpdateArenaDemoBody = zod.object({
+  "companyName": zod.string().min(1).max(updateArenaDemoBodyCompanyNameMax),
+  "segment": zod.string().min(1).max(updateArenaDemoBodySegmentMax),
+  "offering": zod.string().min(1).max(updateArenaDemoBodyOfferingMax),
+  "audience": zod.string().max(updateArenaDemoBodyAudienceMax),
+  "location": zod.string().max(updateArenaDemoBodyLocationMax),
+  "tone": zod.string().max(updateArenaDemoBodyToneMax),
+  "faqs": zod.array(zod.object({
+  "question": zod.string().min(1).max(updateArenaDemoBodyFaqsItemQuestionMax),
+  "answer": zod.string().min(1).max(updateArenaDemoBodyFaqsItemAnswerMax)
+})).max(updateArenaDemoBodyFaqsMax),
+  "website": zod.string().max(updateArenaDemoBodyWebsiteMax),
+  "persona": zod.string().min(1).max(updateArenaDemoBodyPersonaMax),
+  "instructions": zod.string().min(1).max(updateArenaDemoBodyInstructionsMax),
+  "greeting": zod.string().min(1).max(updateArenaDemoBodyGreetingMax),
+  "validityDays": zod.number().int().min(1).max(updateArenaDemoBodyValidityDaysMax)
+})
+
+export const updateArenaDemoResponseFaqsItemQuestionMax = 300;
+
+export const updateArenaDemoResponseFaqsItemAnswerMax = 1000;
+
+
+
+export const UpdateArenaDemoResponse = zod.object({
+  "id": zod.string(),
+  "companyName": zod.string(),
+  "segment": zod.string(),
+  "offering": zod.string(),
+  "audience": zod.string(),
+  "location": zod.string(),
+  "tone": zod.string(),
+  "faqs": zod.array(zod.object({
+  "question": zod.string().min(1).max(updateArenaDemoResponseFaqsItemQuestionMax),
+  "answer": zod.string().min(1).max(updateArenaDemoResponseFaqsItemAnswerMax)
+})),
+  "website": zod.string(),
+  "persona": zod.string(),
+  "instructions": zod.string(),
+  "greeting": zod.string(),
+  "status": zod.enum(['draft', 'active', 'paused', 'connected', 'expired']),
+  "whatsappStatus": zod.enum(['not_connected', 'connecting', 'connected', 'error']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "expiresAt": zod.string(),
+  "link": zod.object({
+  "active": zod.boolean(),
+  "expiresAt": zod.string().nullable()
+}),
+  "evolutionReady": zod.boolean().describe('Shared Evolution connection is configured with a public server URL')
+})
+
+
+export const DeleteArenaDemoParams = zod.object({
+  "demoId": zod.coerce.string().uuid()
+})
+
+export const DeleteArenaDemoResponse = zod.void()
+
+
+export const SetArenaDemoStatusParams = zod.object({
+  "demoId": zod.coerce.string().uuid()
+})
+
+export const SetArenaDemoStatusBody = zod.object({
+  "status": zod.enum(['active', 'paused'])
+})
+
+export const setArenaDemoStatusResponseFaqsItemQuestionMax = 300;
+
+export const setArenaDemoStatusResponseFaqsItemAnswerMax = 1000;
+
+
+
+export const SetArenaDemoStatusResponse = zod.object({
+  "id": zod.string(),
+  "companyName": zod.string(),
+  "segment": zod.string(),
+  "offering": zod.string(),
+  "audience": zod.string(),
+  "location": zod.string(),
+  "tone": zod.string(),
+  "faqs": zod.array(zod.object({
+  "question": zod.string().min(1).max(setArenaDemoStatusResponseFaqsItemQuestionMax),
+  "answer": zod.string().min(1).max(setArenaDemoStatusResponseFaqsItemAnswerMax)
+})),
+  "website": zod.string(),
+  "persona": zod.string(),
+  "instructions": zod.string(),
+  "greeting": zod.string(),
+  "status": zod.enum(['draft', 'active', 'paused', 'connected', 'expired']),
+  "whatsappStatus": zod.enum(['not_connected', 'connecting', 'connected', 'error']),
+  "createdAt": zod.string(),
+  "updatedAt": zod.string(),
+  "expiresAt": zod.string(),
+  "link": zod.object({
+  "active": zod.boolean(),
+  "expiresAt": zod.string().nullable()
+}),
+  "evolutionReady": zod.boolean().describe('Shared Evolution connection is configured with a public server URL')
+})
+
+
+export const SimulateArenaDemoParams = zod.object({
+  "demoId": zod.coerce.string().uuid()
+})
+
+export const simulateArenaDemoBodyMessageMax = 2000;
+
+
+
+export const SimulateArenaDemoBody = zod.object({
+  "message": zod.string().min(1).max(simulateArenaDemoBodyMessageMax)
+})
+
+export const SimulateArenaDemoResponse = zod.object({
+  "id": zod.string(),
+  "conversationId": zod.string(),
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+export const ListArenaDemoConversationsParams = zod.object({
+  "demoId": zod.coerce.string().uuid()
+})
+
+export const ListArenaDemoConversationsResponseItem = zod.object({
+  "id": zod.string(),
+  "channel": zod.enum(['simulator', 'whatsapp']),
+  "contactName": zod.string(),
+  "messages": zod.number().int(),
+  "lastMessageAt": zod.string()
+})
+export const ListArenaDemoConversationsResponse = zod.array(ListArenaDemoConversationsResponseItem)
+
+
+export const DeleteArenaDemoConversationParams = zod.object({
+  "demoId": zod.coerce.string().uuid(),
+  "conversationId": zod.coerce.string().uuid()
+})
+
+export const DeleteArenaDemoConversationResponse = zod.void()
+
+
+export const ListArenaDemoMessagesParams = zod.object({
+  "demoId": zod.coerce.string().uuid(),
+  "conversationId": zod.coerce.string().uuid()
+})
+
+export const ListArenaDemoMessagesResponseItem = zod.object({
+  "id": zod.string(),
+  "conversationId": zod.string(),
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListArenaDemoMessagesResponse = zod.array(ListArenaDemoMessagesResponseItem)
+
+
+export const ConnectArenaDemoWhatsappParams = zod.object({
+  "demoId": zod.coerce.string().uuid()
+})
+
+export const ConnectArenaDemoWhatsappResponse = zod.object({
+  "status": zod.enum(['not_connected', 'connecting', 'connected', 'error']),
+  "qrCodeBase64": zod.string().nullable(),
+  "message": zod.string()
+})
+
+
+export const GetArenaDemoWhatsappStateParams = zod.object({
+  "demoId": zod.coerce.string().uuid()
+})
+
+export const GetArenaDemoWhatsappStateResponse = zod.object({
+  "status": zod.enum(['not_connected', 'connecting', 'connected', 'error']),
+  "qrCodeBase64": zod.string().nullable(),
+  "message": zod.string()
+})
+
+
+export const DisconnectArenaDemoWhatsappParams = zod.object({
+  "demoId": zod.coerce.string().uuid()
+})
+
+export const DisconnectArenaDemoWhatsappResponse = zod.object({
+  "status": zod.enum(['not_connected', 'connecting', 'connected', 'error']),
+  "qrCodeBase64": zod.string().nullable(),
+  "message": zod.string()
+})
+
+
+export const CreateArenaDemoLinkParams = zod.object({
+  "demoId": zod.coerce.string().uuid()
+})
+
+export const createArenaDemoLinkBodyValidityDaysMax = 30;
+
+
+
+export const CreateArenaDemoLinkBody = zod.object({
+  "validityDays": zod.number().int().min(1).max(createArenaDemoLinkBodyValidityDaysMax)
+})
+
+export const CreateArenaDemoLinkResponse = zod.object({
+  "token": zod.string(),
+  "expiresAt": zod.string()
+})
+
+
+export const RevokeArenaDemoLinkParams = zod.object({
+  "demoId": zod.coerce.string().uuid()
+})
+
+export const RevokeArenaDemoLinkResponse = zod.void()
+
+
+export const GetPublicArenaDemoParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const GetPublicArenaDemoResponse = zod.object({
+  "companyName": zod.string(),
+  "segment": zod.string(),
+  "status": zod.enum(['waiting', 'connected', 'unavailable']),
+  "linkExpiresAt": zod.string()
+})
+
+
+export const GetPublicArenaDemoQrCodeParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const GetPublicArenaDemoQrCodeResponse = zod.object({
+  "status": zod.enum(['waiting', 'connected', 'unavailable']),
+  "qrCodeBase64": zod.string().nullable(),
+  "message": zod.string()
+})
+
+
+export const DisconnectPublicArenaDemoParams = zod.object({
+  "token": zod.coerce.string()
+})
+
+export const DisconnectPublicArenaDemoResponse = zod.object({
+  "status": zod.enum(['waiting', 'connected', 'unavailable']),
+  "qrCodeBase64": zod.string().nullable(),
+  "message": zod.string()
+})
+
+

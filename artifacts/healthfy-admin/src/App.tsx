@@ -28,6 +28,7 @@ import AgentesArena from '@/pages/agentes-arena';
 import Trackeamento from '@/pages/trackeamento';
 import Configuracoes from '@/pages/configuracoes';
 import BookingProfiles, { PublicBookingPage } from '@/pages/booking-profiles';
+import PublicDemoPage from '@/pages/demo-publico';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, refetchOnWindowFocus: false, retry: 1 } } });
 
@@ -36,6 +37,10 @@ function Router() {
   if (loc.startsWith("/agendar/")) {
     const slug = decodeURIComponent(loc.slice("/agendar/".length).split(/[?#]/, 1)[0] ?? "");
     return <PublicBookingPage slug={slug} />;
+  }
+  if (loc.startsWith("/demo/")) {
+    const token = decodeURIComponent(loc.slice("/demo/".length).split(/[?#/]/, 1)[0] ?? "");
+    return <PublicDemoPage token={token} />;
   }
   if (loc === '/checkout' || loc.startsWith('/checkout/')) {
     return (

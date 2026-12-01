@@ -12,6 +12,7 @@ import { markArenaEntered, markArenaLeft } from "@/components/arena/arena-return
 import { AgentSettings } from "@/components/arena/agent-settings";
 import { AgentChat } from "@/components/arena/agent-chat";
 import { AgentHistory } from "@/components/arena/agent-history";
+import { DemoAgents } from "@/components/arena/demo-agents";
 
 type Phase = "gallery" | "dissolving" | "open";
 
@@ -153,6 +154,7 @@ function AgentField({ agent, engineReady, onBack }: { agent: ArenaAgent; engineR
           )}
         </aside>
       </div>
+      {agent.key === "nico" && <DemoAgents />}
     </div>
   );
 }

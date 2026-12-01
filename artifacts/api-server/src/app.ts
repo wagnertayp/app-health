@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import { authMiddleware } from "./middlewares/authMiddleware";
 import { logger } from "./lib/logger";
 import evolutionWebhookRouter from "./routes/evolution-webhook";
+import demoWebhookRouter from "./routes/demo-webhook";
 import { redactWebhookTokenFromUrl } from "./lib/agent-security";
 
 const app: Express = express();
@@ -31,6 +32,7 @@ app.use(
 app.disable("x-powered-by");
 app.use(cookieParser());
 app.use("/api/webhooks/evolution", express.json({ limit: "18mb" }), evolutionWebhookRouter);
+app.use("/api/webhooks/demo", express.json({ limit: "18mb" }), demoWebhookRouter);
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(authMiddleware);

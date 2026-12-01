@@ -1096,6 +1096,290 @@ export interface ArenaAgentSettingsInput {
   sources: string[];
 }
 
+export interface ArenaDemoFaq {
+  /**
+     * @minLength 1
+     * @maxLength 300
+     */
+  question: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  answer: string;
+}
+
+export interface ArenaDemoCompany {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  companyName: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  segment: string;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
+  offering: string;
+  /** @maxLength 600 */
+  audience: string;
+  /** @maxLength 300 */
+  location: string;
+  /** @maxLength 200 */
+  tone: string;
+  /** @maxItems 15 */
+  faqs: ArenaDemoFaq[];
+  /** @maxLength 300 */
+  website: string;
+}
+
+export interface ArenaDemoDraft {
+  persona: string;
+  instructions: string;
+  greeting: string;
+}
+
+export interface ArenaDemoInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  companyName: string;
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  segment: string;
+  /**
+     * @minLength 1
+     * @maxLength 1500
+     */
+  offering: string;
+  /** @maxLength 600 */
+  audience: string;
+  /** @maxLength 300 */
+  location: string;
+  /** @maxLength 200 */
+  tone: string;
+  /** @maxItems 15 */
+  faqs: ArenaDemoFaq[];
+  /** @maxLength 300 */
+  website: string;
+  /**
+     * @minLength 1
+     * @maxLength 3000
+     */
+  persona: string;
+  /**
+     * @minLength 1
+     * @maxLength 6000
+     */
+  instructions: string;
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  greeting: string;
+  /**
+     * @minimum 1
+     * @maximum 60
+     */
+  validityDays: number;
+}
+
+export type ArenaDemoStatusInputStatus = typeof ArenaDemoStatusInputStatus[keyof typeof ArenaDemoStatusInputStatus];
+
+
+export const ArenaDemoStatusInputStatus = {
+  active: 'active',
+  paused: 'paused',
+} as const;
+
+export interface ArenaDemoStatusInput {
+  status: ArenaDemoStatusInputStatus;
+}
+
+export interface ArenaDemoLinkState {
+  active: boolean;
+  /** @nullable */
+  expiresAt: string | null;
+}
+
+export type ArenaDemoSummaryStatus = typeof ArenaDemoSummaryStatus[keyof typeof ArenaDemoSummaryStatus];
+
+
+export const ArenaDemoSummaryStatus = {
+  draft: 'draft',
+  active: 'active',
+  paused: 'paused',
+  connected: 'connected',
+  expired: 'expired',
+} as const;
+
+export type ArenaDemoSummaryWhatsappStatus = typeof ArenaDemoSummaryWhatsappStatus[keyof typeof ArenaDemoSummaryWhatsappStatus];
+
+
+export const ArenaDemoSummaryWhatsappStatus = {
+  not_connected: 'not_connected',
+  connecting: 'connecting',
+  connected: 'connected',
+  error: 'error',
+} as const;
+
+export interface ArenaDemoSummary {
+  id: string;
+  companyName: string;
+  segment: string;
+  status: ArenaDemoSummaryStatus;
+  whatsappStatus: ArenaDemoSummaryWhatsappStatus;
+  conversations: number;
+  createdAt: string;
+  expiresAt: string;
+  link: ArenaDemoLinkState;
+}
+
+export type ArenaDemoStatus = typeof ArenaDemoStatus[keyof typeof ArenaDemoStatus];
+
+
+export const ArenaDemoStatus = {
+  draft: 'draft',
+  active: 'active',
+  paused: 'paused',
+  connected: 'connected',
+  expired: 'expired',
+} as const;
+
+export type ArenaDemoWhatsappStatus = typeof ArenaDemoWhatsappStatus[keyof typeof ArenaDemoWhatsappStatus];
+
+
+export const ArenaDemoWhatsappStatus = {
+  not_connected: 'not_connected',
+  connecting: 'connecting',
+  connected: 'connected',
+  error: 'error',
+} as const;
+
+export interface ArenaDemo {
+  id: string;
+  companyName: string;
+  segment: string;
+  offering: string;
+  audience: string;
+  location: string;
+  tone: string;
+  faqs: ArenaDemoFaq[];
+  website: string;
+  persona: string;
+  instructions: string;
+  greeting: string;
+  status: ArenaDemoStatus;
+  whatsappStatus: ArenaDemoWhatsappStatus;
+  createdAt: string;
+  updatedAt: string;
+  expiresAt: string;
+  link: ArenaDemoLinkState;
+  /** Shared Evolution connection is configured with a public server URL */
+  evolutionReady: boolean;
+}
+
+export type ArenaDemoConversationChannel = typeof ArenaDemoConversationChannel[keyof typeof ArenaDemoConversationChannel];
+
+
+export const ArenaDemoConversationChannel = {
+  simulator: 'simulator',
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface ArenaDemoConversation {
+  id: string;
+  channel: ArenaDemoConversationChannel;
+  contactName: string;
+  messages: number;
+  lastMessageAt: string;
+}
+
+export type ArenaDemoMessageRole = typeof ArenaDemoMessageRole[keyof typeof ArenaDemoMessageRole];
+
+
+export const ArenaDemoMessageRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export interface ArenaDemoMessage {
+  id: string;
+  conversationId: string;
+  role: ArenaDemoMessageRole;
+  content: string;
+  createdAt: string;
+}
+
+export type ArenaDemoConnectionStatus = typeof ArenaDemoConnectionStatus[keyof typeof ArenaDemoConnectionStatus];
+
+
+export const ArenaDemoConnectionStatus = {
+  not_connected: 'not_connected',
+  connecting: 'connecting',
+  connected: 'connected',
+  error: 'error',
+} as const;
+
+export interface ArenaDemoConnection {
+  status: ArenaDemoConnectionStatus;
+  /** @nullable */
+  qrCodeBase64: string | null;
+  message: string;
+}
+
+export interface ArenaDemoLinkInput {
+  /**
+     * @minimum 1
+     * @maximum 30
+     */
+  validityDays: number;
+}
+
+export interface ArenaDemoLinkCreated {
+  token: string;
+  expiresAt: string;
+}
+
+export type PublicArenaDemoStatus = typeof PublicArenaDemoStatus[keyof typeof PublicArenaDemoStatus];
+
+
+export const PublicArenaDemoStatus = {
+  waiting: 'waiting',
+  connected: 'connected',
+  unavailable: 'unavailable',
+} as const;
+
+export interface PublicArenaDemo {
+  companyName: string;
+  segment: string;
+  status: PublicArenaDemoStatus;
+  linkExpiresAt: string;
+}
+
+export type PublicArenaDemoConnectionStatus = typeof PublicArenaDemoConnectionStatus[keyof typeof PublicArenaDemoConnectionStatus];
+
+
+export const PublicArenaDemoConnectionStatus = {
+  waiting: 'waiting',
+  connected: 'connected',
+  unavailable: 'unavailable',
+} as const;
+
+export interface PublicArenaDemoConnection {
+  status: PublicArenaDemoConnectionStatus;
+  /** @nullable */
+  qrCodeBase64: string | null;
+  message: string;
+}
+
 export type GetOctoVoiceStatus200 = {
   configured: boolean;
   model: string;

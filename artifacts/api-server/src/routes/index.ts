@@ -11,6 +11,8 @@ import agentsRouter from "./agents";
 import bookingRouter from "./booking";
 import octoVoiceRouter from "./octo-voice";
 import arenaRouter from "./arena";
+import arenaDemosRouter from "./arena-demos";
+import publicDemosRouter from "./public-demos";
 import { requireAdmin } from "../middlewares/authMiddleware";
 
 const router: IRouter = Router();
@@ -22,6 +24,7 @@ router.all(/^\/checkout(?:\/.*)?$/, (_req, res) => {
 router.use(authRouter);
 router.use(storageRouter);
 router.use(bookingRouter);
+router.use(publicDemosRouter);
 router.use(requireAdmin);
 router.use(customerEntriesRouter);
 router.use(catalogRouter);
@@ -31,5 +34,6 @@ router.use(overviewRouter);
 router.use(agentsRouter);
 router.use(octoVoiceRouter);
 router.use(arenaRouter);
+router.use(arenaDemosRouter);
 
 export default router;

@@ -52,8 +52,8 @@ export function newWebhookToken(): string {
 }
 
 export function redactWebhookTokenFromUrl(url: string): string {
-  return url.split("?")[0]!.replace(
-    /(^|\/)(api\/webhooks\/evolution\/[^/]+\/)[^/]+/,
-    "$1$2[redacted]",
-  );
+  return url.split("?")[0]!
+    .replace(/(^|\/)(api\/webhooks\/(?:evolution|demo)\/[^/]+\/)[^/]+/, "$1$2[redacted]")
+    // public demo links carry their secret token in the path
+    .replace(/(^|\/)(api\/public\/demos\/)[^/]+/, "$1$2[redacted]");
 }

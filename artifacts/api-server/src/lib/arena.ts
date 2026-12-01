@@ -188,14 +188,21 @@ export function arenaEngine(): ArenaEngine {
 /** Errors whose message is safe to show to administrators and store in the action history. */
 export class ArenaError extends Error {}
 
-export async function arenaComplete(engine: ArenaEngine, messages: Array<{ role: "system" | "user" | "assistant"; content: string }>) {
+export async function arenaComplete(
+  engine: ArenaEngine,
+  messages: Array<{ role: "system" | "user" | "assistant"; content: string }>,
+  options: { json?: boolean } = {},
+) {
   let response: Response;
   try {
     response = await fetch(`${engine.baseUrl}/chat/completions`, {
       method: "POST",
       signal: AbortSignal.timeout(90_000),
       headers: { Authorization: `Bearer ${engine.apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: engine.model, messages, max_completion_tokens: 8192 }),
+      body: JSON.stringify({
+        model: engine.model, messages, max_completion_tokens: 8192,
+        ...(options.json ? { response_format: { type: "json_object" } } : {}),
+      }),
     });
   } catch (error) {
     // Never surface the raw error: it can contain the request URL or credentials.

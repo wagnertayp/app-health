@@ -71,6 +71,11 @@ export async function disconnectEvolutionInstance(settings: EvolutionSettings): 
   await evolutionRequest(settings, `instance/logout/${encodeURIComponent(settings.instanceName)}`, "DELETE");
 }
 
+/** Removes the instance entirely (used for per-demo instances that are deleted or expired). */
+export async function deleteEvolutionInstance(settings: EvolutionSettings): Promise<void> {
+  await evolutionRequest(settings, `instance/delete/${encodeURIComponent(settings.instanceName)}`, "DELETE");
+}
+
 export async function setEvolutionWebhook(settings: EvolutionSettings, url: string): Promise<void> {
   await evolutionRequest(settings, `webhook/set/${encodeURIComponent(settings.instanceName)}`, "POST", {
     webhook: {
