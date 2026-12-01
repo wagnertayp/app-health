@@ -95,6 +95,9 @@ router.get("/agents/shared/evolution", async (_req, res): Promise<void> => {
 router.put("/agents/shared/evolution", async (req, res): Promise<void> => {
   const parsed = UpdateSharedEvolutionSettingsBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Confira os dados da conexão compartilhada." }); return; }
+  if (parsed.data.clearApiKey && process.env.EVOLUTION_API_KEY?.trim()) {
+    res.status(409).json({ error: "Existe uma chave Evolution configurada nos Secrets do projeto. Remova EVOLUTION_API_KEY nos Secrets para desativar essa chave." }); return;
+  }
   for (const value of [parsed.data.baseUrl, parsed.data.publicBaseUrl]) {
     try {
       const url = new URL(value);
@@ -128,7 +131,7 @@ router.put("/agents/shared/evolution", async (req, res): Promise<void> => {
   if (clearApiKey) await removeCredential(SHARED_SCOPE_KEY, "evolution");
   res.json(UpdateSharedEvolutionSettingsResponse.parse({
     ...settings,
-    apiKeyConfigured: apiKey?.trim() ? true : clearApiKey ? false : await hasCredential(SHARED_SCOPE_KEY, "evolution"),
+    apiKeyConfigured: await hasCredential(SHARED_SCOPE_KEY, "evolution"),
     encryptionConfigured: isCredentialEncryptionConfigured(),
     status: "unknown",
   }));

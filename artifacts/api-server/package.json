@@ -8,7 +8,7 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:agents": "tsx --test src/lib/agent-security.test.ts src/lib/agent-messaging.test.ts src/lib/agent-providers.test.ts",
+    "test:agents": "tsx --test src/lib/agent-security.test.ts src/lib/agent-messaging.test.ts src/lib/agent-providers.test.ts src/lib/evolution-environment.test.ts",
     "test:octo-voice": "tsx --test src/routes/octo-voice.test.ts",
     "test:demos": "tsx --test --test-concurrency=1 src/routes/arena-demos.test.ts",
     "test:office": "tsx --test --test-concurrency=1 src/lib/arena-office.test.ts"

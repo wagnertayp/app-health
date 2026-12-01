@@ -3,6 +3,7 @@ import { agentCredentialsTable, agentProviderConfigsTable, db } from "@workspace
 import { UpdateAgentConfigurationBody, type AgentConfiguration } from "@workspace/api-zod";
 import { decryptAgentSecret, encryptAgentSecret } from "./agent-security";
 import { find, replace, type Entity } from "./healthfy-store";
+import { evolutionEnvironment } from "./evolution-environment";
 
 export type AgentRecord = Entity & {
   kind: string;
@@ -91,7 +92,10 @@ export const SHARED_SCOPE_KEY = "shared";
 export async function getProviderConfig(scopeKey: string, provider: string): Promise<Record<string, unknown>> {
   const [row] = await db.select().from(agentProviderConfigsTable)
     .where(and(eq(agentProviderConfigsTable.scopeKey, scopeKey), eq(agentProviderConfigsTable.provider, provider)));
-  return row?.config ?? {};
+  const env = evolutionEnvironment(scopeKey, provider);
+  // Credentials must never be returned with publicly readable provider settings.
+  const defaults = env ? { baseUrl: env.baseUrl, publicBaseUrl: env.publicBaseUrl } : {};
+  return { ...defaults, ...(row?.config ?? {}) };
 }
 
 export async function saveProviderConfig(
@@ -111,13 +115,13 @@ export async function saveProviderConfig(
 export async function hasCredential(scopeKey: string, provider: string): Promise<boolean> {
   const [row] = await db.select({ id: agentCredentialsTable.id }).from(agentCredentialsTable)
     .where(and(eq(agentCredentialsTable.scopeKey, scopeKey), eq(agentCredentialsTable.provider, provider)));
-  return Boolean(row);
+  return Boolean(row || evolutionEnvironment(scopeKey, provider)?.apiKey);
 }
 
 export async function getCredential(scopeKey: string, provider: string): Promise<string | undefined> {
   const [row] = await db.select().from(agentCredentialsTable)
     .where(and(eq(agentCredentialsTable.scopeKey, scopeKey), eq(agentCredentialsTable.provider, provider)));
-  return row ? decryptAgentSecret(row) : undefined;
+  return row ? decryptAgentSecret(row) : evolutionEnvironment(scopeKey, provider)?.apiKey;
 }
 
 export async function saveCredential(
