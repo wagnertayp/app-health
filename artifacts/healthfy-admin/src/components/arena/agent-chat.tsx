@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eraser, Loader2, Send, Square, Volume2 } from "lucide-react";
 import {
-  getGetArenaAgentSettingsQueryKey, getGetArenaOverviewQueryKey, getListArenaEventsQueryKey, getListArenaMessagesQueryKey,
+  getGetArenaAgentSettingsQueryKey, getGetArenaOverviewQueryKey, getGetArenaOfficeQueryKey, getListArenaEventsQueryKey, getListArenaMessagesQueryKey, getListRecordsQueryKey,
   useClearArenaMessages, useGetArenaAgentSettings, useListArenaMessages, useSendArenaMessage, type ArenaAgent,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,9 @@ export function AgentChat({ agent, engineReady }: { agent: ArenaAgent; engineRea
   }, [messages.data?.length, pending]);
 
   const refresh = () => {
+    void qc.invalidateQueries({ queryKey: getGetArenaOfficeQueryKey() });
+    void qc.invalidateQueries({ queryKey: getListRecordsQueryKey("appointments") });
+    void qc.invalidateQueries({ queryKey: getListRecordsQueryKey("leads") });
     void qc.invalidateQueries({ queryKey: getGetArenaOverviewQueryKey() });
     void qc.invalidateQueries({ queryKey: getListArenaEventsQueryKey({ agentKey: key, limit: 60 }) });
     void qc.invalidateQueries({ queryKey: getListArenaMessagesQueryKey(key) });
@@ -49,7 +52,7 @@ export function AgentChat({ agent, engineReady }: { agent: ArenaAgent; engineRea
     setDraft("");
     send.mutate({ agentKey: key, data: { message } }, {
       onSuccess: (reply) => { if (settings.data?.autoSpeak && engineReady) void speech.play(reply.id); },
-      onError: (e) => toast({ title: `${first} não respondeu`, description: errMsg(e), variant: "destructive" }),
+      onError: (e) => { setDraft(message); toast({ title: `${first} não respondeu`, description: errMsg(e), variant: "destructive" }); },
       onSettled: () => { setPending(null); refresh(); },
     });
     // request and lookup events are written right away; show them before the reply arrives

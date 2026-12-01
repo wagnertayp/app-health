@@ -8,12 +8,13 @@ import { arenaDemoCleanupsTable, arenaDemoMessagesTable, arenaDemosTable, db } f
 import arenaDemosRouter from "./arena-demos";
 import publicDemosRouter from "./public-demos";
 import demoWebhookRouter from "./demo-webhook";
-import { setSharedEvolutionForTests, sweepExpiredDemos } from "../lib/arena-demos";
+import { setSharedEvolutionForTests, setDemoSweepScopeForTests, sweepExpiredDemos } from "../lib/arena-demos";
+import { logger } from "../lib/logger";
 
 /*
  * OpenAI and Evolution are both replaced by an in-process fetch mock: nothing leaves this machine
- * and no WhatsApp message is ever sent. The database is the real development database; every demo
- * created here is deleted at the end.
+ * and no WhatsApp message is ever sent. Every sweep (including list refreshes) is scoped strictly
+ * to this suite's IDs and instance identities; existing demos and cleanup jobs are never processed.
  */
 const EVO = "http://evolution.test";
 const realFetch = globalThis.fetch;
@@ -27,6 +28,7 @@ const failures = new Map<string, number>();
 const failNext = (fragment: string, times = 1) => failures.set(fragment, times);
 
 before(async () => {
+  setDemoSweepScopeForTests(() => created);
   process.env.OPENAI_API_KEY = "test-key-not-real";
   setSharedEvolutionForTests(async () => ({ baseUrl: EVO, apiKey: "evo-test", publicBaseUrl: "https://painel.test" }));
   globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -52,6 +54,7 @@ before(async () => {
   }) as typeof fetch;
 
   const app = express();
+  app.use((req, _res, next) => { req.log = logger; next(); });
   app.use("/api/webhooks/demo", express.json(), demoWebhookRouter);
   app.use(express.json());
   app.use("/api", publicDemosRouter);
@@ -349,4 +352,40 @@ test("webhook retries resume after AI or WhatsApp failures and deliver exactly o
   const rows = await history();
   assert.equal(rows.filter(m => m.role === "assistant").length, 2);
   assert.ok(rows.filter(m => m.role === "user").every(m => m.replyStatus === "replied"));
+});
+
+test("renewal provisions a fresh identity while removal of the expired instance remains pending", async () => {
+  const { demo, instanceName: oldName } = await connectedDemo("Padaria Renovação");
+  await db.update(arenaDemosTable).set({ expiresAt: new Date(Date.now() - 1000) }).where(inArray(arenaDemosTable.id, [demo.id]));
+  failNext("/instance/delete/", 2);
+  await sweepExpiredDemos();
+  assert.equal(await pendingCleanup(oldName), true);
+  await db.update(arenaDemosTable).set({ expiresAt: new Date(Date.now() + 86400_000) }).where(inArray(arenaDemosTable.id, [demo.id]));
+  await call(`/arena/demos/${demo.id}/whatsapp/connect`, "POST");
+  const [fresh] = await db.select().from(arenaDemosTable).where(inArray(arenaDemosTable.id, [demo.id]));
+  assert.notEqual(fresh!.instanceName, oldName);
+  calls.length = 0;
+  await sweepExpiredDemos();
+  assert.ok(calls.some(c => c.url.endsWith(`/instance/delete/${oldName}`)));
+  assert.ok(!calls.some(c => c.url.endsWith(`/instance/delete/${fresh!.instanceName}`)));
+});
+
+test("mocked sweeps and list refresh leave unrelated demo and cleanup records untouched", async () => {
+  const { demo, instanceName } = await connectedDemo("Padaria Escopo Sentinela");
+  await db.update(arenaDemosTable).set({ expiresAt: new Date(Date.now() - 1000) }).where(inArray(arenaDemosTable.id, [demo.id]));
+  const unrelatedName = `unrelated-test-${demo.id}`;
+  await db.insert(arenaDemoCleanupsTable).values({ instanceName: unrelatedName });
+  setDemoSweepScopeForTests(() => created.filter(id => id !== demo.id));
+  try {
+    calls.length = 0;
+    await sweepExpiredDemos();
+    await call("/arena/demos");
+    const [row] = await db.select().from(arenaDemosTable).where(inArray(arenaDemosTable.id, [demo.id]));
+    assert.equal(row!.instanceCreated, true);
+    assert.equal(await pendingCleanup(unrelatedName), true);
+    assert.ok(!calls.some(c => c.url.includes(instanceName) || c.url.includes(unrelatedName)));
+  } finally {
+    setDemoSweepScopeForTests(() => created);
+    await db.delete(arenaDemoCleanupsTable).where(inArray(arenaDemoCleanupsTable.instanceName, [unrelatedName]));
+  }
 });

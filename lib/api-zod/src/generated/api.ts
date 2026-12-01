@@ -2274,6 +2274,90 @@ export const GetArenaOverviewResponse = zod.object({
 })
 
 
+export const GetArenaOfficeResponse = zod.object({
+  "autonomous": zod.boolean(),
+  "running": zod.boolean(),
+  "lastRunAt": zod.string().nullable(),
+  "nextRunAt": zod.string().nullable(),
+  "lastError": zod.string().nullable(),
+  "policy": zod.string(),
+  "tasks": zod.array(zod.object({
+  "id": zod.string(),
+  "agentKey": zod.enum(['lia', 'nico', 'otto']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "status": zod.enum(['pending', 'done']),
+  "sourceKind": zod.string(),
+  "sourceId": zod.string().nullable(),
+  "createdAt": zod.string()
+}))
+})
+
+
+export const UpdateArenaOfficeBody = zod.object({
+  "autonomous": zod.boolean()
+})
+
+export const UpdateArenaOfficeResponse = zod.object({
+  "autonomous": zod.boolean(),
+  "running": zod.boolean(),
+  "lastRunAt": zod.string().nullable(),
+  "nextRunAt": zod.string().nullable(),
+  "lastError": zod.string().nullable(),
+  "policy": zod.string(),
+  "tasks": zod.array(zod.object({
+  "id": zod.string(),
+  "agentKey": zod.enum(['lia', 'nico', 'otto']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "status": zod.enum(['pending', 'done']),
+  "sourceKind": zod.string(),
+  "sourceId": zod.string().nullable(),
+  "createdAt": zod.string()
+}))
+})
+
+
+export const RunArenaOfficeResponse = zod.object({
+  "autonomous": zod.boolean(),
+  "running": zod.boolean(),
+  "lastRunAt": zod.string().nullable(),
+  "nextRunAt": zod.string().nullable(),
+  "lastError": zod.string().nullable(),
+  "policy": zod.string(),
+  "tasks": zod.array(zod.object({
+  "id": zod.string(),
+  "agentKey": zod.enum(['lia', 'nico', 'otto']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "status": zod.enum(['pending', 'done']),
+  "sourceKind": zod.string(),
+  "sourceId": zod.string().nullable(),
+  "createdAt": zod.string()
+}))
+})
+
+
+export const UpdateArenaOfficeTaskParams = zod.object({
+  "taskId": zod.coerce.string().uuid()
+})
+
+export const UpdateArenaOfficeTaskBody = zod.object({
+  "status": zod.enum(['pending', 'done'])
+})
+
+export const UpdateArenaOfficeTaskResponse = zod.object({
+  "id": zod.string(),
+  "agentKey": zod.enum(['lia', 'nico', 'otto']),
+  "title": zod.string(),
+  "description": zod.string(),
+  "status": zod.enum(['pending', 'done']),
+  "sourceKind": zod.string(),
+  "sourceId": zod.string().nullable(),
+  "createdAt": zod.string()
+})
+
+
 export const listArenaEventsQueryLimitDefault = 60;
 
 export const ListArenaEventsQueryParams = zod.object({
@@ -2284,7 +2368,7 @@ export const ListArenaEventsQueryParams = zod.object({
 export const ListArenaEventsResponseItem = zod.object({
   "id": zod.string(),
   "agentKey": zod.string(),
-  "type": zod.enum(['request', 'lookup', 'reply', 'error', 'settings']),
+  "type": zod.enum(['request', 'lookup', 'reply', 'error', 'settings', 'action']),
   "title": zod.string(),
   "detail": zod.string(),
   "durationMs": zod.number().int(),

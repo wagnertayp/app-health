@@ -6,7 +6,8 @@ import {
   UpdateArenaAgentSettingsBody, UpdateArenaAgentSettingsParams, UpdateArenaAgentSettingsResponse, ListArenaEventsQueryParams, ListArenaEventsResponse,
   ListArenaMessagesParams, ListArenaMessagesResponse, SendArenaMessageBody, SendArenaMessageParams, SendArenaMessageResponse,
 } from "@workspace/api-zod";
-import { ARENA_AGENTS, ARENA_SOURCES, ArenaError, arenaSpeech, defaultArenaSettings, isArenaVoice, speechText, type ArenaAgentKey, type ArenaSettings, arenaAgent, arenaComplete, arenaEngine, arenaSystemPrompt, gatherArenaContext } from "../lib/arena";
+import { ARENA_AGENTS, ARENA_SOURCES, ArenaError, arenaSpeech, defaultArenaSettings, isArenaVoice, speechText, type ArenaAgentKey, type ArenaSettings, arenaAgent, arenaEngine, gatherArenaContext } from "../lib/arena";
+import { officeWorking, planOfficeReply, executeOfficeActions } from "../lib/arena-office";
 
 const router: IRouter = Router();
 /** Agents currently processing a request in this server process. */
@@ -65,7 +66,7 @@ router.get("/arena", async (_req, res): Promise<void> => {
       const last = latest.find(row => row.agentKey === agent.key);
       return {
         key: agent.key, name: agent.name, role: agent.role, personality: agent.personality, area: agent.area,
-        status: working.has(agent.key) ? "working"
+        status: working.has(agent.key) || officeWorking.has(agent.key) ? "working"
           : settingsRows.find(row => row.agentKey === agent.key)?.enabled === false ? "paused"
           : last?.type === "error" ? "error" : "idle",
         actionsToday: count(todayCounts, agent.key),
@@ -122,11 +123,9 @@ router.post("/arena/agents/:agentKey/messages", async (req, res): Promise<void> 
     const context = await gatherArenaContext(agent.key, settings.sources);
     await logEvent(agent.key, "lookup", "Consultou o painel", context.sources.join(" · "), Date.now() - lookupStart);
 
-    const reply = await arenaComplete(engine, [
-      { role: "system", content: arenaSystemPrompt(agent, context, settings) },
-      ...history.map(row => ({ role: row.role === "assistant" ? "assistant" as const : "user" as const, content: row.content })),
-      { role: "user", content: message },
-    ]);
+    const plan = await planOfficeReply(agent.key, message, settings, history);
+    const results = await executeOfficeActions(agent.key, message, plan.actions);
+    const reply = results.length ? `${plan.reply}\n\nExecutado no sistema:\n${results.map(r => `• ${r}`).join("\n")}` : plan.reply;
     const [saved] = await db.insert(arenaMessagesTable).values({ agentKey: agent.key, role: "assistant", content: reply }).returning();
     await logEvent(agent.key, "reply", "Respondeu", reply, Date.now() - started);
     res.json(SendArenaMessageResponse.parse({ ...saved!, createdAt: iso(saved!.createdAt) }));

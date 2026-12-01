@@ -21,3 +21,4 @@ export * from "./healthfy";
 export * from "./auth";
 export * from "./agents";
 export * from "./arena";
+export * from "./arena-office";

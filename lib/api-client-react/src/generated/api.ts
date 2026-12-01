@@ -57,6 +57,10 @@ import type {
   ArenaEvent,
   ArenaMessage,
   ArenaMessageInput,
+  ArenaOffice,
+  ArenaOfficeControlInput,
+  ArenaOfficeTask,
+  ArenaOfficeTaskInput,
   ArenaOverview,
   AuthUserEnvelope,
   BeginBrowserLoginParams,
@@ -6246,6 +6250,334 @@ export function useGetArenaOverview<TData = Awaited<ReturnType<typeof getArenaOv
 
 
 
+
+export const getGetArenaOfficeUrl = () => {
+
+
+
+
+  return `/api/arena/office`
+}
+
+export const getArenaOffice = async ( options?: Parameters<typeof customFetch>[1]): Promise<ArenaOffice> => {
+
+  return customFetch<ArenaOffice>(getGetArenaOfficeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetArenaOfficeQueryKey = () => {
+    return [
+    `/api/arena/office`
+    ] as const;
+    }
+
+
+export const getGetArenaOfficeQueryOptions = <TData = Awaited<ReturnType<typeof getArenaOffice>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaOffice>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetArenaOfficeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getArenaOffice>>> = ({ signal }) => getArenaOffice({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getArenaOffice>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetArenaOfficeQueryResult = NonNullable<Awaited<ReturnType<typeof getArenaOffice>>>
+export type GetArenaOfficeQueryError = ErrorType<unknown>
+
+
+export function useGetArenaOffice<TData = Awaited<ReturnType<typeof getArenaOffice>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaOffice>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaOffice>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaOffice>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaOffice<TData = Awaited<ReturnType<typeof getArenaOffice>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaOffice>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaOffice>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaOffice>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaOffice<TData = Awaited<ReturnType<typeof getArenaOffice>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaOffice>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetArenaOffice<TData = Awaited<ReturnType<typeof getArenaOffice>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaOffice>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetArenaOfficeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateArenaOfficeUrl = () => {
+
+
+
+
+  return `/api/arena/office`
+}
+
+export const updateArenaOffice = async (arenaOfficeControlInput: ArenaOfficeControlInput, options?: Parameters<typeof customFetch>[1]): Promise<ArenaOffice> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ArenaOffice>(getUpdateArenaOfficeUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(arenaOfficeControlInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateArenaOfficeMutationKey = () => ['updateArenaOffice'] as const;
+
+export const getUpdateArenaOfficeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateArenaOffice>>, TError,UpdateArenaOfficeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateArenaOffice>>, TError,UpdateArenaOfficeMutationVariables, TContext> => {
+
+const mutationKey = getUpdateArenaOfficeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateArenaOffice>>, UpdateArenaOfficeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  updateArenaOffice(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateArenaOfficeMutationResult = NonNullable<Awaited<ReturnType<typeof updateArenaOffice>>>
+    export type UpdateArenaOfficeMutationBody = BodyType<ArenaOfficeControlInput>
+    export type UpdateArenaOfficeMutationError = ErrorType<unknown>
+    export type UpdateArenaOfficeMutationVariables = {data: BodyType<ArenaOfficeControlInput>}
+
+    export const useUpdateArenaOffice = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateArenaOffice>>, TError,UpdateArenaOfficeMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateArenaOffice>>,
+        TError,
+        UpdateArenaOfficeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateArenaOfficeMutationOptions(options), queryClient);
+    }
+
+export const getRunArenaOfficeUrl = () => {
+
+
+
+
+  return `/api/arena/office/run`
+}
+
+export const runArenaOffice = async ( options?: Parameters<typeof customFetch>[1]): Promise<ArenaOffice> => {
+
+  return customFetch<ArenaOffice>(getRunArenaOfficeUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRunArenaOfficeMutationKey = () => ['runArenaOffice'] as const;
+
+export const getRunArenaOfficeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runArenaOffice>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runArenaOffice>>, TError,void, TContext> => {
+
+const mutationKey = getRunArenaOfficeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runArenaOffice>>, void> = () => {
+
+
+          return  runArenaOffice(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunArenaOfficeMutationResult = NonNullable<Awaited<ReturnType<typeof runArenaOffice>>>
+
+    export type RunArenaOfficeMutationError = ErrorType<unknown>
+
+
+    export const useRunArenaOffice = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runArenaOffice>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof runArenaOffice>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRunArenaOfficeMutationOptions(options), queryClient);
+    }
+
+export const getUpdateArenaOfficeTaskUrl = (taskId: string,) => {
+
+
+
+
+  return `/api/arena/office/tasks/${taskId}`
+}
+
+export const updateArenaOfficeTask = async (taskId: string,
+    arenaOfficeTaskInput: ArenaOfficeTaskInput, options?: Parameters<typeof customFetch>[1]): Promise<ArenaOfficeTask> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ArenaOfficeTask>(getUpdateArenaOfficeTaskUrl(taskId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(arenaOfficeTaskInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateArenaOfficeTaskMutationKey = () => ['updateArenaOfficeTask'] as const;
+
+export const getUpdateArenaOfficeTaskMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateArenaOfficeTask>>, TError,UpdateArenaOfficeTaskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateArenaOfficeTask>>, TError,UpdateArenaOfficeTaskMutationVariables, TContext> => {
+
+const mutationKey = getUpdateArenaOfficeTaskMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateArenaOfficeTask>>, UpdateArenaOfficeTaskMutationVariables> = (props) => {
+          const {taskId,data} = props ?? {};
+
+          return  updateArenaOfficeTask(taskId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateArenaOfficeTaskMutationResult = NonNullable<Awaited<ReturnType<typeof updateArenaOfficeTask>>>
+    export type UpdateArenaOfficeTaskMutationBody = BodyType<ArenaOfficeTaskInput>
+    export type UpdateArenaOfficeTaskMutationError = ErrorType<unknown>
+    export type UpdateArenaOfficeTaskMutationVariables = {taskId: string;data: BodyType<ArenaOfficeTaskInput>}
+
+    export const useUpdateArenaOfficeTask = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateArenaOfficeTask>>, TError,UpdateArenaOfficeTaskMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateArenaOfficeTask>>,
+        TError,
+        UpdateArenaOfficeTaskMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateArenaOfficeTaskMutationOptions(options), queryClient);
+    }
 
 export const getListArenaEventsUrl = (params?: ListArenaEventsParams,) => {
   const normalizedParams = new URLSearchParams();

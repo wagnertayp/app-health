@@ -1,6 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 import { startDemoSweeper } from "./lib/arena-demos";
+import { startOffice } from "./lib/arena-office";
 
 const rawPort = process.env["PORT"];
 
@@ -24,4 +25,5 @@ app.listen(port, (err) => {
 
   logger.info({ port }, "Server listening");
   startDemoSweeper();
+  startOffice();
 });

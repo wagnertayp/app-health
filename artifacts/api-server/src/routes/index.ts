@@ -11,6 +11,7 @@ import agentsRouter from "./agents";
 import bookingRouter from "./booking";
 import octoVoiceRouter from "./octo-voice";
 import arenaRouter from "./arena";
+import arenaOfficeRouter from "./arena-office";
 import arenaDemosRouter from "./arena-demos";
 import publicDemosRouter from "./public-demos";
 import { requireAdmin } from "../middlewares/authMiddleware";
@@ -34,6 +35,7 @@ router.use(overviewRouter);
 router.use(agentsRouter);
 router.use(octoVoiceRouter);
 router.use(arenaRouter);
+router.use(arenaOfficeRouter);
 router.use(arenaDemosRouter);
 
 export default router;

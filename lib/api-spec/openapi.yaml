@@ -817,6 +817,57 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ArenaOverview" }
+  /arena/office:
+    get:
+      operationId: getArenaOffice
+      tags: [arena]
+      responses:
+        "200":
+          description: Estado real do escritório e tarefas operacionais
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArenaOffice" }
+    put:
+      operationId: updateArenaOffice
+      tags: [arena]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ArenaOfficeControlInput" }
+      responses:
+        "200":
+          description: Escritório atualizado
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArenaOffice" }
+  /arena/office/run:
+    post:
+      operationId: runArenaOffice
+      tags: [arena]
+      responses:
+        "200":
+          description: Coleta e trabalho operacional executados
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArenaOffice" }
+  /arena/office/tasks/{taskId}:
+    put:
+      operationId: updateArenaOfficeTask
+      tags: [arena]
+      parameters:
+        - { name: taskId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ArenaOfficeTaskInput" }
+      responses:
+        "200":
+          description: Tarefa atualizada
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArenaOfficeTask" }
   /arena/events:
     get:
       operationId: listArenaEvents
@@ -1686,7 +1737,7 @@ components:
       properties:
         id: { type: string }
         agentKey: { type: string }
-        type: { type: string, enum: [request, lookup, reply, error, settings] }
+        type: { type: string, enum: [request, lookup, reply, error, settings, action] }
         title: { type: string }
         detail: { type: string }
         durationMs: { type: integer }
@@ -1734,6 +1785,60 @@ components:
         responseStyle: { type: string, enum: [objetiva, detalhada] }
         extraInstructions: { type: string, maxLength: 2000 }
         sources: { type: array, items: { type: string } }
+    ArenaOfficeControlInput:
+      type: object
+      required: [autonomous]
+      properties:
+        autonomous: { type: boolean }
+    ArenaOfficeTaskInput:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, enum: [pending, done] }
+    ArenaOfficeTask:
+      type: object
+      required: [id, agentKey, title, description, status, sourceKind, sourceId, createdAt]
+      properties:
+        id: { type: string }
+        agentKey: { type: string, enum: [lia, nico, otto] }
+        title: { type: string }
+        description: { type: string }
+        status: { type: string, enum: [pending, done] }
+        sourceKind: { type: string }
+        sourceId: { type: [string, "null"] }
+        createdAt: { type: string }
+    ArenaOffice:
+      type: object
+      required: [autonomous, running, lastRunAt, nextRunAt, lastError, tasks, policy]
+      properties:
+        autonomous: { type: boolean }
+        running: { type: boolean }
+        lastRunAt: { type: [string, "null"] }
+        nextRunAt: { type: [string, "null"] }
+        lastError: { type: [string, "null"] }
+        policy: { type: string }
+        tasks: { type: array, items: { $ref: "#/components/schemas/ArenaOfficeTask" } }
+    ArenaOfficePlan:
+      type: object
+      required: [reply, actions]
+      properties:
+        reply: { type: string, maxLength: 8000 }
+        actions:
+          type: array
+          maxItems: 3
+          items:
+            type: object
+            required: [type, title]
+            properties:
+              type: { type: string, enum: [create_appointment, update_lead, create_task] }
+              title: { type: string, minLength: 1, maxLength: 200 }
+              description: { type: string, maxLength: 2000 }
+              recordId: { type: string, format: uuid }
+              customerId: { type: string, format: uuid }
+              status: { type: string, enum: [Novo, Em negociação, Ganho, Perda] }
+              date: { type: string }
+              endDate: { type: string }
+              responsible: { type: string, maxLength: 120 }
     ArenaDemoFaq:
       type: object
       required: [question, answer]

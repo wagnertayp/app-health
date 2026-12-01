@@ -3,3 +3,4 @@
 - [Secrets in managed workflows](managed-workflow-secrets.md) — requested Replit secrets may reach artifact workflows but not standalone shell commands.
 - [AI integration env quirk](ai-integration-env-quirk.md) — provisioned base URL may not be a URL; validate it and never surface raw fetch errors (they leaked a key).
 - [JSX generics vs metadata plugin](jsx-generic-metadata-plugin.md) — `<Comp<T>>` breaks the healthfy-admin dev server though tsc/build pass; type the callback instead.
+- [Office autonomy](office-autonomy.md) — user explicitly chose automatic operational actions and real live-office activity over read-only agents.

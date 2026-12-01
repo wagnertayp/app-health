@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, isNotNull, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import { arenaDemoCleanupsTable, arenaDemoConversationsTable, arenaDemoMessagesTable, arenaDemosTable, db } from "@workspace/db";
 import { getCredential, getProviderConfig, SHARED_SCOPE_KEY } from "./agent-config";
 import {
@@ -175,7 +175,29 @@ async function setWhatsapp(demoId: string, values: Partial<Pick<Demo, "whatsappS
 }
 
 /** Creates the demo instance if needed, points its webhook at this server and returns a QR code. */
-export async function connectDemo(demo: Demo): Promise<{ status: WhatsappStatus; qrCodeBase64: string | null; message: string }> {
+async function lifecycle<T>(id: string, action: (fresh: Demo) => Promise<T>): Promise<T> {
+  return db.transaction(async tx => {
+    await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${`demo-lifecycle:${id}`}))`);
+    const [fresh] = await tx.select().from(arenaDemosTable).where(eq(arenaDemosTable.id, id));
+    if (!fresh) throw new ArenaError("Demonstração não encontrada.");
+    return action(fresh);
+  });
+}
+
+export async function connectDemo(demo: Demo) {
+  return lifecycle(demo.id, async fresh => {
+    if (isExpired(fresh) || fresh.status !== "active") return { status: "error" as const, qrCodeBase64: null, message: "Ative uma demonstração dentro da validade para conectar." };
+    // Never reuse an identity that a durable cleanup job might still own.
+    if (!fresh.instanceCreated) {
+      const instanceName = `octo-demo-${fresh.id.replace(/-/g, "").slice(0, 12)}-${randomUUID().slice(0, 8)}`;
+      await db.update(arenaDemosTable).set({ instanceName }).where(eq(arenaDemosTable.id, fresh.id));
+      fresh = { ...fresh, instanceName };
+    }
+    return connectDemoInstance(fresh);
+  });
+}
+
+async function connectDemoInstance(demo: Demo): Promise<{ status: WhatsappStatus; qrCodeBase64: string | null; message: string }> {
   const settings = await demoEvolutionSettings(demo);
   if (!settings) return { status: "error", qrCodeBase64: null, message: "Configure a conexão Evolution compartilhada (URL, chave e URL pública do servidor) em Agentes Octo." };
   // Tracked before provisioning so a half-created instance is still cleaned up later.
@@ -198,7 +220,11 @@ export async function connectDemo(demo: Demo): Promise<{ status: WhatsappStatus;
 }
 
 /** Reads the live connection state from Evolution and stores it. */
-export async function refreshDemoState(demo: Demo): Promise<{ status: WhatsappStatus; message: string }> {
+export async function refreshDemoState(demo: Demo) {
+  return lifecycle(demo.id, refreshFreshDemoState);
+}
+
+async function refreshFreshDemoState(demo: Demo): Promise<{ status: WhatsappStatus; message: string }> {
   if (!demo.instanceCreated) return { status: "not_connected", message: "WhatsApp ainda não conectado." };
   const settings = await demoEvolutionSettings(demo);
   if (!settings) return { status: "error", message: "Conexão Evolution compartilhada não configurada." };
@@ -215,7 +241,11 @@ export async function refreshDemoState(demo: Demo): Promise<{ status: WhatsappSt
   }
 }
 
-export async function disconnectDemo(demo: Demo): Promise<{ status: WhatsappStatus; message: string }> {
+export async function disconnectDemo(demo: Demo) {
+  return lifecycle(demo.id, disconnectFreshDemo);
+}
+
+async function disconnectFreshDemo(demo: Demo): Promise<{ status: WhatsappStatus; message: string }> {
   const settings = await demoEvolutionSettings(demo);
   if (!settings || !demo.instanceCreated) {
     await setWhatsapp(demo.id, { whatsappStatus: "not_connected" });
@@ -262,7 +292,14 @@ async function attemptCleanup(instanceName: string) {
  * Disables the demo locally right away (no webhook token, no instance flag) and queues its instance
  * for removal. The queue row is durable and outlives the demo, so removal is retried until it succeeds.
  */
-export async function teardownDemoInstance(demo: Demo) {
+export async function teardownDemoInstance(demo: Demo, expiredOnly = false) {
+  return lifecycle(demo.id, async fresh => {
+    if (expiredOnly && !isExpired(fresh)) return;
+    return teardownFreshDemo(fresh);
+  });
+}
+
+async function teardownFreshDemo(demo: Demo) {
   if (demo.instanceCreated) {
     await db.insert(arenaDemoCleanupsTable).values({ instanceName: demo.instanceName }).onConflictDoNothing();
   }
@@ -270,12 +307,26 @@ export async function teardownDemoInstance(demo: Demo) {
   if (demo.instanceCreated) await attemptCleanup(demo.instanceName);
 }
 
+/** Keep deletion under the same lock as provisioning; no connection can be created in between. */
+export async function deleteDemoRecord(demo: Demo) {
+  return lifecycle(demo.id, async fresh => {
+    await teardownFreshDemo(fresh);
+    await db.delete(arenaDemosTable).where(eq(arenaDemosTable.id, fresh.id));
+  });
+}
+
 /** Closes WhatsApp for every expired demo and retries pending removals. Runs on a timer and before listings. */
+let sweepScope: (() => string[]) | undefined;
+/** The mocked integration suite must never process unrelated real demo instances. */
+export function setDemoSweepScopeForTests(scope?: () => string[]) { sweepScope = scope; }
+
 export async function sweepExpiredDemos(now = new Date()) {
+  const ids = sweepScope?.();
+  const ownedInstance = (name: string) => !ids || ids.some(id => name.startsWith(`octo-demo-${id.replace(/-/g, "").slice(0, 12)}`));
   const expired = await db.select().from(arenaDemosTable)
-    .where(and(lt(arenaDemosTable.expiresAt, now), eq(arenaDemosTable.instanceCreated, true)));
-  for (const demo of expired) await teardownDemoInstance(demo);
-  const pending = await db.select().from(arenaDemoCleanupsTable);
+    .where(and(lt(arenaDemosTable.expiresAt, now), eq(arenaDemosTable.instanceCreated, true), ids ? inArray(arenaDemosTable.id, ids) : undefined));
+  for (const demo of expired) await teardownDemoInstance(demo, true);
+  const pending = (await db.select().from(arenaDemoCleanupsTable)).filter(row => ownedInstance(row.instanceName));
   let removed = 0;
   for (const row of pending) if (await attemptCleanup(row.instanceName)) removed++;
   return { expired: expired.length, pending: pending.length - removed };

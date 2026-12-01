@@ -16,7 +16,7 @@ import { ArenaError } from "../lib/arena";
 import {
   connectDemo, conversationCounts, demoEvolutionSettings, demoStatus, disconnectDemo, expiryFromDays, generateDemoDraft,
   isExpired, linkActive, newDemoIdentity, orderedMessages, refreshDemoState, replyAsDemo, sweepExpiredDemos,
-  teardownDemoInstance, upsertConversation, type Demo,
+  deleteDemoRecord, upsertConversation, type Demo,
 } from "../lib/arena-demos";
 
 const router: IRouter = Router();
@@ -125,8 +125,7 @@ router.delete("/arena/demos/:demoId", async (req, res): Promise<void> => {
   const params = DeleteArenaDemoParams.safeParse(req.params);
   const demo = params.success ? await loadDemo(params.data.demoId) : undefined;
   if (!demo) { notFound(res); return; }
-  await teardownDemoInstance(demo);
-  await db.delete(arenaDemosTable).where(eq(arenaDemosTable.id, demo.id));
+  await deleteDemoRecord(demo);
   res.sendStatus(204);
 });
 

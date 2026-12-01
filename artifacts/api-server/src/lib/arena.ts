@@ -162,7 +162,7 @@ export function arenaSystemPrompt(agent: ArenaAgentDefinition, context: ArenaCon
     `Sua área: ${agent.area}. ${agent.instructions}`,
     "Você conversa com a equipe interna da OCTO, não com clientes finais.",
     "Use apenas os dados abaixo, consultados agora no painel em modo somente leitura. Não invente registros, valores, datas ou nomes. Se a informação não estiver nos dados, diga isso.",
-    "Você não cria, altera nem exclui registros e não envia mensagens. Quando algo precisar ser feito, diga o passo e onde fazer no painel.",
+    "No modo escritório, apenas ações explicitamente permitidas pelas regras adicionais podem alterar registros. Nunca exclua registros, altere finanças nem envie mensagens. Não alegue ações ainda não confirmadas pelo servidor.",
     settings.responseStyle === "detalhada"
       ? "Responda de forma completa, explicando o raciocínio e os próximos passos."
       : "Seja objetivo: respostas curtas, com listas quando ajudar.",

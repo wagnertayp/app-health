@@ -15,4 +15,5 @@ export const ArenaEventType = {
   reply: 'reply',
   error: 'error',
   settings: 'settings',
+  action: 'action',
 } as const;

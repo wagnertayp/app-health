@@ -982,6 +982,7 @@ export const ArenaEventType = {
   reply: 'reply',
   error: 'error',
   settings: 'settings',
+  action: 'action',
 } as const;
 
 export interface ArenaEvent {
@@ -1094,6 +1095,108 @@ export interface ArenaAgentSettingsInput {
   /** @maxLength 2000 */
   extraInstructions: string;
   sources: string[];
+}
+
+export interface ArenaOfficeControlInput {
+  autonomous: boolean;
+}
+
+export type ArenaOfficeTaskInputStatus = typeof ArenaOfficeTaskInputStatus[keyof typeof ArenaOfficeTaskInputStatus];
+
+
+export const ArenaOfficeTaskInputStatus = {
+  pending: 'pending',
+  done: 'done',
+} as const;
+
+export interface ArenaOfficeTaskInput {
+  status: ArenaOfficeTaskInputStatus;
+}
+
+export type ArenaOfficeTaskAgentKey = typeof ArenaOfficeTaskAgentKey[keyof typeof ArenaOfficeTaskAgentKey];
+
+
+export const ArenaOfficeTaskAgentKey = {
+  lia: 'lia',
+  nico: 'nico',
+  otto: 'otto',
+} as const;
+
+export type ArenaOfficeTaskStatus = typeof ArenaOfficeTaskStatus[keyof typeof ArenaOfficeTaskStatus];
+
+
+export const ArenaOfficeTaskStatus = {
+  pending: 'pending',
+  done: 'done',
+} as const;
+
+export interface ArenaOfficeTask {
+  id: string;
+  agentKey: ArenaOfficeTaskAgentKey;
+  title: string;
+  description: string;
+  status: ArenaOfficeTaskStatus;
+  sourceKind: string;
+  /** @nullable */
+  sourceId: string | null;
+  createdAt: string;
+}
+
+export interface ArenaOffice {
+  autonomous: boolean;
+  running: boolean;
+  /** @nullable */
+  lastRunAt: string | null;
+  /** @nullable */
+  nextRunAt: string | null;
+  /** @nullable */
+  lastError: string | null;
+  policy: string;
+  tasks: ArenaOfficeTask[];
+}
+
+export type ArenaOfficePlanActionsItemType = typeof ArenaOfficePlanActionsItemType[keyof typeof ArenaOfficePlanActionsItemType];
+
+
+export const ArenaOfficePlanActionsItemType = {
+  create_appointment: 'create_appointment',
+  update_lead: 'update_lead',
+  create_task: 'create_task',
+} as const;
+
+export type ArenaOfficePlanActionsItemStatus = typeof ArenaOfficePlanActionsItemStatus[keyof typeof ArenaOfficePlanActionsItemStatus];
+
+
+export const ArenaOfficePlanActionsItemStatus = {
+  Novo: 'Novo',
+  Em_negociação: 'Em negociação',
+  Ganho: 'Ganho',
+  Perda: 'Perda',
+} as const;
+
+export type ArenaOfficePlanActionsItem = {
+  type: ArenaOfficePlanActionsItemType;
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  title: string;
+  /** @maxLength 2000 */
+  description?: string;
+  recordId?: string;
+  customerId?: string;
+  status?: ArenaOfficePlanActionsItemStatus;
+  date?: string;
+  endDate?: string;
+  /** @maxLength 120 */
+  responsible?: string;
+};
+
+export interface ArenaOfficePlan {
+  /** @maxLength 8000 */
+  reply: string;
+  /** @maxItems 3 */
+  actions: ArenaOfficePlanActionsItem[];
 }
 
 export interface ArenaDemoFaq {

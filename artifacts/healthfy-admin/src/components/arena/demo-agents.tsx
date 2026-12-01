@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { errMsg, fmtDate } from "@/lib/format";
 import { DEMO_STATUS } from "./demo-status";
 import { DemoEditor } from "./demo-editor";
+import { DemoWizard } from "./demo-wizard";
 import { DemoDetail, type DemoTab } from "./demo-detail";
 
 type Filter = "all" | ArenaDemoSummary["status"];
@@ -50,17 +51,19 @@ export function DemoAgents() {
   };
 
   return (
-    <section className="space-y-4 rounded-2xl border border-[hsl(var(--border))] bg-card p-5" aria-label="Agentes demonstrativos" data-testid="section-demo-agents">
+    <section className="min-w-0 space-y-4 rounded-2xl border border-[hsl(var(--border))] bg-card p-5" aria-label="Agentes demonstrativos" data-testid="section-demo-agents">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-lg font-semibold"><Bot className="h-5 w-5" />Agentes demonstrativos</h2>
         <Button onClick={() => setCreating(true)} data-testid="button-demo-new"><Sparkles className="mr-1.5 h-4 w-4" />Gerar agente demonstrativo</Button>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <SearchBox value={search} onChange={setSearch} placeholder="Buscar empresa…" />
+        <div className="min-w-0 max-w-full overflow-x-auto pb-1">
         <Segmented value={filter} onChange={(v: Filter) => setFilter(v)} testId="filter-demo-status" options={[
           { value: "all", label: "Todos" }, { value: "draft", label: "Rascunho" }, { value: "active", label: "Ativo" },
           { value: "connected", label: "Conectado" }, { value: "paused", label: "Pausado" }, { value: "expired", label: "Expirado" },
         ]} />
+        </div>
       </div>
 
       {list.isLoading ? <LoadingRows rows={3} /> : list.isError ? <ErrorState error={list.error} onRetry={() => list.refetch()} /> : rows.length === 0 ? (
@@ -98,7 +101,7 @@ export function DemoAgents() {
         </ul>
       )}
 
-      {creating && <DemoEditor open onOpenChange={setCreating} onSaved={saved => { setCreating(false); setDetail({ id: saved.id, tab: "simulator" }); }} />}
+      {creating && <DemoWizard open onOpenChange={setCreating} />}
       {editingId && <EditLoader id={editingId} onClose={() => setEditingId(null)} />}
       {detail && <DemoDetail demoId={detail.id} tab={detail.tab} onTabChange={tab => setDetail({ ...detail, tab })} open onOpenChange={o => !o && setDetail(null)} />}
       <Confirm open={!!removing} onOpenChange={o => !o && setRemoving(null)} title={`Excluir ${removing?.companyName ?? "agente"}?`}

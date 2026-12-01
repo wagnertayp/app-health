@@ -1,5 +1,5 @@
 import type { ArenaAgent, ArenaEvent } from "@workspace/api-client-react";
-import { AlertTriangle, ArrowDownLeft, Database, MessageSquareReply, SlidersHorizontal, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowDownLeft, Database, MessageSquareReply, SlidersHorizontal, Zap, type LucideIcon } from "lucide-react";
 import type { WarpCard } from "@/components/ui/warp-carousel";
 import liaArt from "@/assets/octo/arena-lia.webp";
 import nicoArt from "@/assets/octo/arena-nico.webp";
@@ -48,7 +48,7 @@ export const QUICK: Record<string, string[]> = {
 };
 
 export const EVENT_ICON: Record<ArenaEvent["type"], LucideIcon> = {
-  request: ArrowDownLeft, lookup: Database, reply: MessageSquareReply, error: AlertTriangle, settings: SlidersHorizontal,
+  request: ArrowDownLeft, lookup: Database, reply: MessageSquareReply, error: AlertTriangle, settings: SlidersHorizontal, action: Zap,
 };
 
 export const shortName = (name: string) => name.replace("Octo ", "");

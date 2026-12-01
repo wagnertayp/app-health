@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:agents": "tsx --test src/lib/agent-security.test.ts src/lib/agent-messaging.test.ts src/lib/agent-providers.test.ts",
     "test:octo-voice": "tsx --test src/routes/octo-voice.test.ts",
-    "test:demos": "tsx --test --test-concurrency=1 src/routes/arena-demos.test.ts"
+    "test:demos": "tsx --test --test-concurrency=1 src/routes/arena-demos.test.ts",
+    "test:office": "tsx --test --test-concurrency=1 src/lib/arena-office.test.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.22.0",
