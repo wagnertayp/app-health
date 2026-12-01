@@ -20,7 +20,6 @@ import {
 } from "@workspace/api-client-react";
 import { OctoLaunchCard } from "@/components/octo-assistant/launch-card";
 import { ArenaLaunchCard } from "@/components/arena-launch-card";
-import { OctoWelcomeIntro } from "@/components/octo-assistant/welcome-intro";
 import { OctopusIcon } from "@/components/octopus-icon";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -177,7 +176,6 @@ export default function Agentes() {
 
   return (
     <div className="space-y-6 pb-10">
-      <OctoWelcomeIntro />
       <OctoLaunchCard />
       <ArenaLaunchCard />
       <PageHeader title="Agentes Octo" subtitle="Configure assistentes, acompanhe conversas e gerencie conexões em um só lugar." actions={

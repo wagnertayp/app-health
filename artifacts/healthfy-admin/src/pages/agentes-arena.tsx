@@ -13,7 +13,6 @@ import { errMsg, relative, usePageMeta } from "@/lib/format";
 import { EVENT_ICON, LOOK, STATUS, clock, lookFor, shortName } from "@/components/arena/arena-look";
 import { ArenaStudio } from "@/components/arena/arena-studio";
 import type { WarpCard } from "@/components/ui/warp-carousel";
-import { markArenaEntered, markArenaLeft } from "@/components/arena/arena-return";
 import { AgentSettings } from "@/components/arena/agent-settings";
 import { AgentChat } from "@/components/arena/agent-chat";
 import { AgentHistory } from "@/components/arena/agent-history";
@@ -56,8 +55,6 @@ export default function AgentesArena() {
   const [, navigate] = useLocation();
   const exit = useCallback(() => navigate("/agentes"), [navigate]);
   const enterOffice = useCallback(() => setPhase("office"), []);
-  useEffect(() => { markArenaEntered(); return markArenaLeft; }, []);
-
   const header = <PageHeader title={phase === "office" ? "Escritório dos agentes" : "Arena dos agentes"} back={{ href: "/agentes", label: "Agentes Octo" }}
     actions={phase === "office" ? <Button variant="outline" onClick={() => setPhase("gallery")} data-testid="button-office-arena"><ArrowLeft className="mr-1.5 h-4 w-4" />Voltar à arena</Button> : undefined} />;
   if (overview.isLoading) return <div className="space-y-6">{header}<LoadingRows rows={5} /></div>;
