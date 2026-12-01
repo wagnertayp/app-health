@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ArrowLeft, CheckCircle2, Circle, ClipboardList, Loader2, MessageSquare, Pause, Play, RefreshCw, Settings2, ShieldCheck, Sparkles } from "lucide-react";
 import {
@@ -9,7 +10,9 @@ import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingRows, Notice, PageHeader, Segmented } from "@/components/kit";
 import { useToast } from "@/hooks/use-toast";
 import { errMsg, relative, usePageMeta } from "@/lib/format";
-import { EVENT_ICON, STATUS, clock, lookFor, shortName } from "@/components/arena/arena-look";
+import { EVENT_ICON, LOOK, STATUS, clock, lookFor, shortName } from "@/components/arena/arena-look";
+import { ArenaStudio } from "@/components/arena/arena-studio";
+import type { WarpCard } from "@/components/ui/warp-carousel";
 import { markArenaEntered, markArenaLeft } from "@/components/arena/arena-return";
 import { AgentSettings } from "@/components/arena/agent-settings";
 import { AgentChat } from "@/components/arena/agent-chat";
@@ -20,17 +23,67 @@ type Side = "settings" | "history";
 const POLL = 4000;
 const EVENTS_PARAMS = { limit: 40 };
 
+/** Reuse the original illustrations on the existing Arena carousel's card textures. */
+function useAgentImages() {
+  const [images, setImages] = useState<Record<string, HTMLImageElement>>({});
+  useEffect(() => {
+    let alive = true;
+    for (const [key, look] of Object.entries(LOOK)) {
+      const image = new Image();
+      image.onload = () => { if (alive) setImages(previous => ({ ...previous, [key]: image })); };
+      image.src = look.art;
+    }
+    return () => { alive = false; };
+  }, []);
+  return images;
+}
+
 export default function AgentesArena() {
-  usePageMeta("Escritório dos agentes", "Lia, Nico e Otto trabalhando em tempo real.");
+  usePageMeta("Arena dos agentes", "Escolha Lia, Nico ou Otto para entrar no escritório.");
   const overview = useGetArenaOverview({ query: { queryKey: getGetArenaOverviewQueryKey(), refetchInterval: POLL } });
+  const [phase, setPhase] = useState<"gallery" | "dissolving" | "office">("gallery");
+  const [index, setIndex] = useState(0);
   const [open, setOpen] = useState<{ key: string; side: Side } | null>(null);
+  const images = useAgentImages();
+  const agents = overview.data?.agents ?? [];
+  const cards = useMemo<WarpCard[]>(() => agents.map(agent => ({
+    ...lookFor(agent.key).card,
+    title: `${agent.name}\n${agent.role}`,
+    value: `${agent.actionsToday} ${agent.actionsToday === 1 ? "ação" : "ações"}`,
+    footer: STATUS[agent.status].label,
+    image: images[agent.key],
+  })), [agents, images]);
+  const [, navigate] = useLocation();
+  const exit = useCallback(() => navigate("/agentes"), [navigate]);
+  const enterOffice = useCallback(() => setPhase("office"), []);
   useEffect(() => { markArenaEntered(); return markArenaLeft; }, []);
 
-  const header = <PageHeader title="Escritório dos agentes" back={{ href: "/agentes", label: "Agentes Octo" }} />;
+  const header = <PageHeader title={phase === "office" ? "Escritório dos agentes" : "Arena dos agentes"} back={{ href: "/agentes", label: "Agentes Octo" }}
+    actions={phase === "office" ? <Button variant="outline" onClick={() => setPhase("gallery")} data-testid="button-office-arena"><ArrowLeft className="mr-1.5 h-4 w-4" />Voltar à arena</Button> : undefined} />;
   if (overview.isLoading) return <div className="space-y-6">{header}<LoadingRows rows={5} /></div>;
   if (overview.isError || !overview.data) return <div className="space-y-6">{header}<ErrorState error={overview.error} onRetry={() => overview.refetch()} /></div>;
-  const { engine, agents } = overview.data;
+  const { engine } = overview.data;
   const agent = open ? agents.find(a => a.key === open.key) : undefined;
+
+  if (agents.length && phase !== "office") {
+    return <ArenaStudio
+      agents={agents}
+      cards={cards}
+      index={index}
+      onIndexChange={i => { if (phase === "gallery") setIndex(i); }}
+      dissolving={phase === "dissolving"}
+      engineReady={engine.configured}
+      onSelect={i => {
+        const selected = agents[i];
+        if (phase !== "gallery" || !selected) return;
+        setIndex(i);
+        setOpen({ key: selected.key, side: "settings" });
+        setPhase("dissolving");
+      }}
+      onDissolved={enterOffice}
+      onExit={exit}
+    />;
+  }
 
   return (
     <div className="min-w-0 space-y-5 pb-10">
@@ -41,7 +94,10 @@ export default function AgentesArena() {
         </Notice>
       )}
       {agent && open ? (
-        <AgentField key={agent.key} agent={agent} initialSide={open.side} engineReady={engine.configured} onBack={() => setOpen(null)} />
+        <>
+          <ControlBar />
+          <AgentField key={agent.key} agent={agent} initialSide={open.side} engineReady={engine.configured} onBack={() => setOpen(null)} />
+        </>
       ) : (
         <Office agents={agents} onOpen={(key, side) => setOpen({ key, side })} />
       )}
