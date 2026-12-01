@@ -2253,3 +2253,85 @@ export const ListActivityResponseItem = zod.object({
 export const ListActivityResponse = zod.array(ListActivityResponseItem)
 
 
+export const GetArenaOverviewResponse = zod.object({
+  "engine": zod.object({
+  "configured": zod.boolean(),
+  "source": zod.enum(['openai_key', 'replit', 'none']),
+  "model": zod.string()
+}),
+  "agents": zod.array(zod.object({
+  "key": zod.string(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "personality": zod.string(),
+  "area": zod.string(),
+  "status": zod.enum(['idle', 'working', 'error']),
+  "actionsToday": zod.number().int(),
+  "messagesTotal": zod.number().int(),
+  "lastAction": zod.string().nullable(),
+  "lastActionAt": zod.string().nullable()
+}))
+})
+
+
+export const listArenaEventsQueryLimitDefault = 60;
+
+export const ListArenaEventsQueryParams = zod.object({
+  "agentKey": zod.coerce.string().optional(),
+  "limit": zod.coerce.number().int().default(listArenaEventsQueryLimitDefault)
+})
+
+export const ListArenaEventsResponseItem = zod.object({
+  "id": zod.string(),
+  "agentKey": zod.string(),
+  "type": zod.enum(['request', 'lookup', 'reply', 'error']),
+  "title": zod.string(),
+  "detail": zod.string(),
+  "durationMs": zod.number().int(),
+  "createdAt": zod.string()
+})
+export const ListArenaEventsResponse = zod.array(ListArenaEventsResponseItem)
+
+
+export const ListArenaMessagesParams = zod.object({
+  "agentKey": zod.coerce.string()
+})
+
+export const ListArenaMessagesResponseItem = zod.object({
+  "id": zod.string(),
+  "agentKey": zod.string(),
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string(),
+  "createdAt": zod.string()
+})
+export const ListArenaMessagesResponse = zod.array(ListArenaMessagesResponseItem)
+
+
+export const SendArenaMessageParams = zod.object({
+  "agentKey": zod.coerce.string()
+})
+
+export const sendArenaMessageBodyMessageMax = 2000;
+
+
+
+export const SendArenaMessageBody = zod.object({
+  "message": zod.string().min(1).max(sendArenaMessageBodyMessageMax)
+})
+
+export const SendArenaMessageResponse = zod.object({
+  "id": zod.string(),
+  "agentKey": zod.string(),
+  "role": zod.enum(['user', 'assistant']),
+  "content": zod.string(),
+  "createdAt": zod.string()
+})
+
+
+export const ClearArenaMessagesParams = zod.object({
+  "agentKey": zod.coerce.string()
+})
+
+export const ClearArenaMessagesResponse = zod.void()
+
+

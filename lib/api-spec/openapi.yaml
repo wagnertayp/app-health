@@ -808,6 +808,55 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: "#/components/schemas/Activity" } }
+  /arena:
+    get:
+      operationId: getArenaOverview
+      responses:
+        "200":
+          description: Octo family agents with live status and engine availability
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArenaOverview" }
+  /arena/events:
+    get:
+      operationId: listArenaEvents
+      parameters:
+        - { name: agentKey, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 60 } }
+      responses:
+        "200":
+          description: Latest agent actions, newest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ArenaEvent" } }
+  /arena/agents/{agentKey}/messages:
+    parameters:
+      - { name: agentKey, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: listArenaMessages
+      responses:
+        "200":
+          description: Conversation with the agent, oldest first
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/ArenaMessage" } }
+    post:
+      operationId: sendArenaMessage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ArenaMessageInput" }
+      responses:
+        "200":
+          description: Agent reply
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ArenaMessage" }
+    delete:
+      operationId: clearArenaMessages
+      responses:
+        "204": { description: Conversation cleared; action history retained }
 components:
   schemas:
     OctoVoiceOffer:
@@ -1352,3 +1401,55 @@ components:
         date: { type: string }
         revenue: { type: number }
         expenses: { type: number }
+    ArenaEngine:
+      type: object
+      required: [configured, source, model]
+      properties:
+        configured: { type: boolean }
+        source: { type: string, enum: [openai_key, replit, none] }
+        model: { type: string }
+    ArenaAgent:
+      type: object
+      required: [key, name, role, personality, area, status, actionsToday, messagesTotal, lastAction, lastActionAt]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        role: { type: string }
+        personality: { type: string }
+        area: { type: string }
+        status: { type: string, enum: [idle, working, error] }
+        actionsToday: { type: integer }
+        messagesTotal: { type: integer }
+        lastAction: { type: [string, "null"] }
+        lastActionAt: { type: [string, "null"] }
+    ArenaOverview:
+      type: object
+      required: [engine, agents]
+      properties:
+        engine: { $ref: "#/components/schemas/ArenaEngine" }
+        agents: { type: array, items: { $ref: "#/components/schemas/ArenaAgent" } }
+    ArenaEvent:
+      type: object
+      required: [id, agentKey, type, title, detail, durationMs, createdAt]
+      properties:
+        id: { type: string }
+        agentKey: { type: string }
+        type: { type: string, enum: [request, lookup, reply, error] }
+        title: { type: string }
+        detail: { type: string }
+        durationMs: { type: integer }
+        createdAt: { type: string }
+    ArenaMessage:
+      type: object
+      required: [id, agentKey, role, content, createdAt]
+      properties:
+        id: { type: string }
+        agentKey: { type: string }
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string }
+        createdAt: { type: string }
+    ArenaMessageInput:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 2000 }

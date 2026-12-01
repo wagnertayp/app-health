@@ -1,35 +1,235 @@
+/*
+ * OCTO opening — 14s timeline (1% ≈ 140ms):
+ *   0–4.4s    particle greeting "bem-vindo ao octo"
+ *   4.4–7.2s  brand scene: glyph is drawn, then filled; wordmark rises
+ *   7.6–9s    logo docks at the top
+ *   8–10.2s   3D mascot spins in from below, then floats and sways
+ *   10.2–13s  caption; 13.3–14s fade out
+ */
 .octo-welcome-intro {
+  --octo-intro-duration: 14s;
   position: fixed;
   inset: 0;
   z-index: 100;
   overflow: hidden;
   background: #000;
-  animation: octo-welcome-fade 6s linear both;
+  animation: octo-welcome-fade var(--octo-intro-duration) linear both;
+}
+
+.octo-intro-particles {
+  position: absolute;
+  inset: 0;
+  animation: octo-particles-out var(--octo-intro-duration) linear both;
+}
+
+.octo-intro-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 0% 0%, #021a5c 0%, transparent 55%),
+    radial-gradient(110% 90% at 100% 100%, #8a2cf0 0%, transparent 55%),
+    linear-gradient(135deg, #03256e 0%, #0a6fe6 45%, #1f86f2 60%, #5a4cf0 100%);
+  opacity: 0;
+  animation: octo-scene-in var(--octo-intro-duration) linear both;
+}
+
+.octo-intro-aurora {
+  position: absolute;
+  inset: -40%;
+  background: conic-gradient(from 0deg, rgba(23, 212, 249, 0.35), rgba(138, 44, 240, 0.3), rgba(8, 94, 231, 0.1), rgba(23, 212, 249, 0.35));
+  filter: blur(80px);
+  animation: octo-spin 18s linear infinite;
+}
+
+.octo-intro-rings {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+}
+.octo-intro-rings span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 70vmin;
+  height: 70vmin;
+  margin: -35vmin 0 0 -35vmin;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  opacity: 0;
+  animation: octo-ring 4.2s cubic-bezier(0.2, 0.7, 0.2, 1) 8.4s infinite;
+}
+.octo-intro-rings span:nth-child(2) { animation-delay: 9.8s; }
+.octo-intro-rings span:nth-child(3) { animation-delay: 11.2s; }
+
+/* ── Logo ─────────────────────────────────────────────── */
+.octo-intro-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(46vw, 360px);
+  overflow: visible;
+  filter: drop-shadow(0 18px 40px rgba(2, 16, 70, 0.45));
+  animation: octo-logo-dock var(--octo-intro-duration) cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.octo-intro-glyph {
+  fill: #fff;
+  fill-opacity: 0;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: octo-glyph-draw var(--octo-intro-duration) ease-out both;
+}
+.octo-intro-wordmark {
+  fill: #fff;
+  clip-path: inset(100% 0 0 0);
+  animation: octo-word-rise var(--octo-intro-duration) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ── 3D mascot ────────────────────────────────────────── */
+.octo-intro-stage {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: min(56vh, 74vw);
+  aspect-ratio: 790 / 740;
+  perspective: 1100px;
+  transform: translate(-50%, -50%);
+}
+.octo-intro-mascot {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  opacity: 0;
+  animation:
+    octo-mascot-in var(--octo-intro-duration) cubic-bezier(0.16, 1, 0.3, 1) both,
+    octo-mascot-sway 5.2s ease-in-out 10.2s infinite;
+}
+.octo-intro-mascot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  backface-visibility: hidden;
+}
+/* Darkened copies pushed back in Z read as the mascot's thickness when it turns. */
+.octo-intro-depth {
+  transform: translateZ(calc(var(--layer) * -5px));
+  filter: brightness(0.32) saturate(1.6) hue-rotate(10deg);
+}
+.octo-intro-face {
+  transform: translateZ(1px);
+  filter: drop-shadow(0 0 24px rgba(23, 212, 249, 0.45));
+}
+.octo-intro-sheen {
+  position: absolute;
+  inset: 0;
+  transform: translateZ(2px);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 48%, transparent 60%);
+  background-size: 260% 100%;
+  mix-blend-mode: soft-light;
+  animation: octo-sheen 3.6s ease-in-out 9.6s infinite;
+  background-position: 120% 0;
+}
+.octo-intro-shadow {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -6%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(1, 8, 40, 0.55), transparent);
+  opacity: 0;
+  animation:
+    octo-shadow-in var(--octo-intro-duration) linear both,
+    octo-shadow-breathe 5.2s ease-in-out 10.2s infinite;
+}
+
+.octo-intro-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6.5%;
+  text-align: center;
+  font-family: "Stage Grotesk", Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(22px, 4.2vw, 44px);
+  color: #fff;
+  text-shadow: 0 6px 30px rgba(2, 16, 70, 0.5);
+  opacity: 0;
+  animation: octo-caption var(--octo-intro-duration) cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .octo-welcome-progress {
   position: absolute;
   bottom: 0;
   left: 0;
-  height: 2px;
+  height: 3px;
   width: 100%;
-  background: #64ddb4;
+  background: linear-gradient(90deg, #17d4f9, #8a2cf0);
   transform-origin: left;
-  animation: octo-welcome-progress 6s linear both;
+  animation: octo-welcome-progress var(--octo-intro-duration) linear both;
 }
 
-@keyframes octo-welcome-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+/* ── Keyframes ────────────────────────────────────────── */
+@keyframes octo-welcome-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes octo-welcome-fade { 0%, 95% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes octo-particles-out { 0%, 26% { opacity: 1; filter: blur(0); } 31%, 100% { opacity: 0; filter: blur(12px); } }
+@keyframes octo-scene-in { 0%, 26% { opacity: 0; } 32%, 100% { opacity: 1; } }
+@keyframes octo-spin { to { transform: rotate(360deg); } }
+@keyframes octo-ring {
+  0% { transform: scale(0.35); opacity: 0; }
+  15% { opacity: 0.7; }
+  100% { transform: scale(1.5); opacity: 0; }
 }
-
-@keyframes octo-welcome-fade {
-  0%, 93% { opacity: 1; }
-  100% { opacity: 0; }
+@keyframes octo-glyph-draw {
+  0%, 31% { stroke-dashoffset: 1; fill-opacity: 0; }
+  45% { stroke-dashoffset: 0; fill-opacity: 0; }
+  52%, 100% { stroke-dashoffset: 0; fill-opacity: 1; stroke-opacity: 0; }
+}
+@keyframes octo-word-rise {
+  0%, 41% { clip-path: inset(100% 0 0 0); transform: translateY(24px); }
+  51%, 100% { clip-path: inset(-5% 0 -5% 0); transform: translateY(0); }
+}
+@keyframes octo-logo-dock {
+  0%, 30% { transform: translate(-50%, -50%) scale(0.92); }
+  52% { transform: translate(-50%, -50%) scale(1); }
+  54% { transform: translate(-50%, -50%) scale(1); }
+  64%, 100% { transform: translate(-50%, calc(-50% - 37vh)) scale(0.4); }
+}
+@keyframes octo-mascot-in {
+  0%, 57% { opacity: 0; transform: translateY(70vh) rotateX(55deg) rotateY(-220deg) scale(0.35); }
+  60% { opacity: 1; }
+  73%, 100% { opacity: 1; transform: translateY(0) rotateX(0) rotateY(0) scale(1); }
+}
+@keyframes octo-mascot-sway {
+  0%, 100% { transform: translateY(0) rotateX(0) rotateY(0); }
+  25% { transform: translateY(-3.5%) rotateX(4deg) rotateY(-16deg); }
+  75% { transform: translateY(-1.5%) rotateX(-3deg) rotateY(16deg); }
+}
+@keyframes octo-sheen { 0% { background-position: 120% 0; } 60%, 100% { background-position: -40% 0; } }
+@keyframes octo-shadow-in { 0%, 62% { opacity: 0; } 73%, 100% { opacity: 1; } }
+@keyframes octo-shadow-breathe { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.82); opacity: 0.7; } }
+@keyframes octo-caption {
+  0%, 73% { opacity: 0; letter-spacing: 0.4em; filter: blur(8px); }
+  81%, 100% { opacity: 1; letter-spacing: 0.02em; filter: blur(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .octo-welcome-intro, .octo-welcome-progress { animation: none; }
+  .octo-welcome-intro, .octo-welcome-progress, .octo-intro-aurora, .octo-intro-rings span, .octo-intro-sheen,
+  .octo-intro-logo, .octo-intro-glyph, .octo-intro-wordmark, .octo-intro-mascot, .octo-intro-shadow, .octo-intro-caption,
+  .octo-intro-scene, .octo-intro-particles {
+    animation: none;
+  }
+  .octo-intro-particles { display: none; }
+  .octo-intro-scene, .octo-intro-mascot, .octo-intro-shadow, .octo-intro-caption { opacity: 1; }
+  .octo-intro-glyph { fill-opacity: 1; stroke: none; }
+  .octo-intro-wordmark { clip-path: none; }
+  .octo-intro-logo { transform: translate(-50%, calc(-50% - 37vh)) scale(0.4); }
 }
 
 @media print {

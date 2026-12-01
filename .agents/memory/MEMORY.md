@@ -1,3 +1,4 @@
 - [App Storage SDK compatibility](storage-sdk-compatibility.md) — keep sidecar-compatible Google client majors; upload URLs alone do not validate server-side storage access.
 - [Preview and download contracts](orval-download-contracts.md) — distinct paths avoid colliding parameter exports in the current generator.
 - [Secrets in managed workflows](managed-workflow-secrets.md) — requested Replit secrets may reach artifact workflows but not standalone shell commands.
+- [AI integration env quirk](ai-integration-env-quirk.md) — provisioned base URL may not be a URL; validate it and never surface raw fetch errors (they leaked a key).

@@ -928,6 +928,94 @@ export interface Overview {
   series: RevenuePoint[];
 }
 
+export type ArenaEngineSource = typeof ArenaEngineSource[keyof typeof ArenaEngineSource];
+
+
+export const ArenaEngineSource = {
+  openai_key: 'openai_key',
+  replit: 'replit',
+  none: 'none',
+} as const;
+
+export interface ArenaEngine {
+  configured: boolean;
+  source: ArenaEngineSource;
+  model: string;
+}
+
+export type ArenaAgentStatus = typeof ArenaAgentStatus[keyof typeof ArenaAgentStatus];
+
+
+export const ArenaAgentStatus = {
+  idle: 'idle',
+  working: 'working',
+  error: 'error',
+} as const;
+
+export interface ArenaAgent {
+  key: string;
+  name: string;
+  role: string;
+  personality: string;
+  area: string;
+  status: ArenaAgentStatus;
+  actionsToday: number;
+  messagesTotal: number;
+  /** @nullable */
+  lastAction: string | null;
+  /** @nullable */
+  lastActionAt: string | null;
+}
+
+export interface ArenaOverview {
+  engine: ArenaEngine;
+  agents: ArenaAgent[];
+}
+
+export type ArenaEventType = typeof ArenaEventType[keyof typeof ArenaEventType];
+
+
+export const ArenaEventType = {
+  request: 'request',
+  lookup: 'lookup',
+  reply: 'reply',
+  error: 'error',
+} as const;
+
+export interface ArenaEvent {
+  id: string;
+  agentKey: string;
+  type: ArenaEventType;
+  title: string;
+  detail: string;
+  durationMs: number;
+  createdAt: string;
+}
+
+export type ArenaMessageRole = typeof ArenaMessageRole[keyof typeof ArenaMessageRole];
+
+
+export const ArenaMessageRole = {
+  user: 'user',
+  assistant: 'assistant',
+} as const;
+
+export interface ArenaMessage {
+  id: string;
+  agentKey: string;
+  role: ArenaMessageRole;
+  content: string;
+  createdAt: string;
+}
+
+export interface ArenaMessageInput {
+  /**
+     * @minLength 1
+     * @maxLength 2000
+     */
+  message: string;
+}
+
 export type GetOctoVoiceStatus200 = {
   configured: boolean;
   model: string;
@@ -951,5 +1039,10 @@ export type SimulateAgentConversation503 = {
 
 export type ListBookingSlotsParams = {
 profileId: string;
+};
+
+export type ListArenaEventsParams = {
+agentKey?: string;
+limit?: number;
 };
 

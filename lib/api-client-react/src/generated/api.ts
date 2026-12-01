@@ -41,6 +41,10 @@ import type {
   AgentSimulationResponse,
   AgentWebhookStatus,
   AgentWhatsappStatus,
+  ArenaEvent,
+  ArenaMessage,
+  ArenaMessageInput,
+  ArenaOverview,
   AuthUserEnvelope,
   BeginBrowserLoginParams,
   BookingProfile,
@@ -61,6 +65,7 @@ import type {
   InvoiceInput,
   InvoiceStatusInput,
   InvoiceUpdate,
+  ListArenaEventsParams,
   ListBookingSlotsParams,
   LocalLoginInput,
   ModuleRecord,
@@ -6131,4 +6136,447 @@ export function useListActivity<TData = Awaited<ReturnType<typeof listActivity>>
 
 
 
+
+export const getGetArenaOverviewUrl = () => {
+
+
+
+
+  return `/api/arena`
+}
+
+export const getArenaOverview = async ( options?: Parameters<typeof customFetch>[1]): Promise<ArenaOverview> => {
+
+  return customFetch<ArenaOverview>(getGetArenaOverviewUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetArenaOverviewQueryKey = () => {
+    return [
+    `/api/arena`
+    ] as const;
+    }
+
+
+export const getGetArenaOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getArenaOverview>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaOverview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetArenaOverviewQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getArenaOverview>>> = ({ signal }) => getArenaOverview({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getArenaOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetArenaOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getArenaOverview>>>
+export type GetArenaOverviewQueryError = ErrorType<unknown>
+
+
+export function useGetArenaOverview<TData = Awaited<ReturnType<typeof getArenaOverview>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaOverview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaOverview<TData = Awaited<ReturnType<typeof getArenaOverview>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaOverview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getArenaOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getArenaOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetArenaOverview<TData = Awaited<ReturnType<typeof getArenaOverview>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaOverview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetArenaOverview<TData = Awaited<ReturnType<typeof getArenaOverview>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getArenaOverview>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetArenaOverviewQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListArenaEventsUrl = (params?: ListArenaEventsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/arena/events?${stringifiedParams}` : `/api/arena/events`
+}
+
+export const listArenaEvents = async (params?: ListArenaEventsParams, options?: Parameters<typeof customFetch>[1]): Promise<ArenaEvent[]> => {
+
+  return customFetch<ArenaEvent[]>(getListArenaEventsUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListArenaEventsQueryKey = (params?: ListArenaEventsParams,) => {
+    return [
+    `/api/arena/events`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListArenaEventsQueryOptions = <TData = Awaited<ReturnType<typeof listArenaEvents>>, TError = ErrorType<unknown>>(params?: ListArenaEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListArenaEventsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listArenaEvents>>> = ({ signal }) => listArenaEvents(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listArenaEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListArenaEventsQueryResult = NonNullable<Awaited<ReturnType<typeof listArenaEvents>>>
+export type ListArenaEventsQueryError = ErrorType<unknown>
+
+
+export function useListArenaEvents<TData = Awaited<ReturnType<typeof listArenaEvents>>, TError = ErrorType<unknown>>(
+ params: undefined |  ListArenaEventsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaEvents>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArenaEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listArenaEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListArenaEvents<TData = Awaited<ReturnType<typeof listArenaEvents>>, TError = ErrorType<unknown>>(
+ params?: ListArenaEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaEvents>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArenaEvents>>,
+          TError,
+          Awaited<ReturnType<typeof listArenaEvents>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListArenaEvents<TData = Awaited<ReturnType<typeof listArenaEvents>>, TError = ErrorType<unknown>>(
+ params?: ListArenaEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListArenaEvents<TData = Awaited<ReturnType<typeof listArenaEvents>>, TError = ErrorType<unknown>>(
+ params?: ListArenaEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaEvents>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListArenaEventsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListArenaMessagesUrl = (agentKey: string,) => {
+
+
+
+
+  return `/api/arena/agents/${agentKey}/messages`
+}
+
+export const listArenaMessages = async (agentKey: string, options?: Parameters<typeof customFetch>[1]): Promise<ArenaMessage[]> => {
+
+  return customFetch<ArenaMessage[]>(getListArenaMessagesUrl(agentKey),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListArenaMessagesQueryKey = (agentKey: string,) => {
+    return [
+    `/api/arena/agents/${agentKey}/messages`
+    ] as const;
+    }
+
+
+export const getListArenaMessagesQueryOptions = <TData = Awaited<ReturnType<typeof listArenaMessages>>, TError = ErrorType<unknown>>(agentKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListArenaMessagesQueryKey(agentKey);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listArenaMessages>>> = ({ signal }) => listArenaMessages(agentKey, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: agentKey !== null && agentKey !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listArenaMessages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListArenaMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof listArenaMessages>>>
+export type ListArenaMessagesQueryError = ErrorType<unknown>
+
+
+export function useListArenaMessages<TData = Awaited<ReturnType<typeof listArenaMessages>>, TError = ErrorType<unknown>>(
+ agentKey: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaMessages>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArenaMessages>>,
+          TError,
+          Awaited<ReturnType<typeof listArenaMessages>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListArenaMessages<TData = Awaited<ReturnType<typeof listArenaMessages>>, TError = ErrorType<unknown>>(
+ agentKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaMessages>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listArenaMessages>>,
+          TError,
+          Awaited<ReturnType<typeof listArenaMessages>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListArenaMessages<TData = Awaited<ReturnType<typeof listArenaMessages>>, TError = ErrorType<unknown>>(
+ agentKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useListArenaMessages<TData = Awaited<ReturnType<typeof listArenaMessages>>, TError = ErrorType<unknown>>(
+ agentKey: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listArenaMessages>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListArenaMessagesQueryOptions(agentKey,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSendArenaMessageUrl = (agentKey: string,) => {
+
+
+
+
+  return `/api/arena/agents/${agentKey}/messages`
+}
+
+export const sendArenaMessage = async (agentKey: string,
+    arenaMessageInput: ArenaMessageInput, options?: Parameters<typeof customFetch>[1]): Promise<ArenaMessage> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ArenaMessage>(getSendArenaMessageUrl(agentKey),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(arenaMessageInput)
+  }
+);}
+
+
+
+
+
+export const getSendArenaMessageMutationKey = () => ['sendArenaMessage'] as const;
+
+export const getSendArenaMessageMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendArenaMessage>>, TError,SendArenaMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendArenaMessage>>, TError,SendArenaMessageMutationVariables, TContext> => {
+
+const mutationKey = getSendArenaMessageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendArenaMessage>>, SendArenaMessageMutationVariables> = (props) => {
+          const {agentKey,data} = props ?? {};
+
+          return  sendArenaMessage(agentKey,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendArenaMessageMutationResult = NonNullable<Awaited<ReturnType<typeof sendArenaMessage>>>
+    export type SendArenaMessageMutationBody = BodyType<ArenaMessageInput>
+    export type SendArenaMessageMutationError = ErrorType<unknown>
+    export type SendArenaMessageMutationVariables = {agentKey: string;data: BodyType<ArenaMessageInput>}
+
+    export const useSendArenaMessage = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendArenaMessage>>, TError,SendArenaMessageMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof sendArenaMessage>>,
+        TError,
+        SendArenaMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSendArenaMessageMutationOptions(options), queryClient);
+    }
+
+export const getClearArenaMessagesUrl = (agentKey: string,) => {
+
+
+
+
+  return `/api/arena/agents/${agentKey}/messages`
+}
+
+export const clearArenaMessages = async (agentKey: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getClearArenaMessagesUrl(agentKey),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getClearArenaMessagesMutationKey = () => ['clearArenaMessages'] as const;
+
+export const getClearArenaMessagesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearArenaMessages>>, TError,ClearArenaMessagesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof clearArenaMessages>>, TError,ClearArenaMessagesMutationVariables, TContext> => {
+
+const mutationKey = getClearArenaMessagesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof clearArenaMessages>>, ClearArenaMessagesMutationVariables> = (props) => {
+          const {agentKey} = props ?? {};
+
+          return  clearArenaMessages(agentKey,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClearArenaMessagesMutationResult = NonNullable<Awaited<ReturnType<typeof clearArenaMessages>>>
+
+    export type ClearArenaMessagesMutationError = ErrorType<unknown>
+    export type ClearArenaMessagesMutationVariables = {agentKey: string}
+
+    export const useClearArenaMessages = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof clearArenaMessages>>, TError,ClearArenaMessagesMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof clearArenaMessages>>,
+        TError,
+        ClearArenaMessagesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getClearArenaMessagesMutationOptions(options), queryClient);
+    }
 

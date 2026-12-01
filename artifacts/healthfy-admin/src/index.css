@@ -402,3 +402,10 @@ textarea.field { height:auto; padding:.5rem .65rem; min-height:5rem; }
   .print-area { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
   main { padding: 0 !important; overflow: visible !important; }
 }
+
+/* Arena: the selected agent floats while idle and bobs faster while it is processing a request. */
+.arena-idle { animation: arenaFloat 5s ease-in-out infinite; }
+.arena-working { animation: arenaWork 1.1s ease-in-out infinite; }
+@keyframes arenaFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-8px) rotate(-1.5deg); } }
+@keyframes arenaWork { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.03); } }
+@media (prefers-reduced-motion: reduce) { .arena-idle, .arena-working { animation: none; } }

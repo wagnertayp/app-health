@@ -24,6 +24,7 @@ import ProdutoEditor from '@/pages/produto-editor';
 import Horas from '@/pages/horas';
 import Agenda from '@/pages/agenda';
 import Agentes from '@/pages/agentes';
+import AgentesArena from '@/pages/agentes-arena';
 import Trackeamento from '@/pages/trackeamento';
 import Configuracoes from '@/pages/configuracoes';
 import BookingProfiles, { PublicBookingPage } from '@/pages/booking-profiles';
@@ -70,6 +71,7 @@ function Router() {
           <Route path="/produtos/:id" component={ProdutoEditor} />
           <Route path="/horas" component={Horas} />
           <Route path="/multi-agenda" component={Agenda} />
+          <Route path="/agentes/arena" component={AgentesArena} />
           <Route path="/agentes" component={Agentes} />
           <Route path="/trackeamento" component={Trackeamento} />
           <Route path="/configuracoes" component={Configuracoes} />
