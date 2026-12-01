@@ -1,0 +1,37 @@
+.octo-welcome-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: #000;
+  animation: octo-welcome-fade 6s linear both;
+}
+
+.octo-welcome-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background: #64ddb4;
+  transform-origin: left;
+  animation: octo-welcome-progress 6s linear both;
+}
+
+@keyframes octo-welcome-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes octo-welcome-fade {
+  0%, 93% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .octo-welcome-intro, .octo-welcome-progress { animation: none; }
+}
+
+@media print {
+  .octo-welcome-intro { display: none; }
+}
