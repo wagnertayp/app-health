@@ -181,10 +181,6 @@ export default function Agentes() {
       <PageHeader title="Agentes Octo" subtitle="Configure assistentes, acompanhe conversas e gerencie conexões em um só lugar." actions={
         <Button onClick={() => { setEdit(null); setOpen(true); }} data-testid="button-new-agent"><Plus className="mr-1.5 h-4 w-4" />Novo agente</Button>
       } />
-      <Notice tone="amber" icon={ShieldCheck} title="Privacidade e processamento de conteúdo">
-        Conteúdo elegível das conversas de WhatsApp pode ser encaminhado à OpenAI para o processamento configurado e as mensagens são roteadas pela Evolution API. Não use dados pessoais ou informações de saúde (PHI) sem a aprovação da sua organização.
-      </Notice>
-
       {agents.isLoading ? <LoadingRows rows={3} /> : agents.isError ? <ErrorState error={agents.error} onRetry={() => agents.refetch()} /> : list.length === 0 ? (
         <EmptyState icon={OctopusIcon} title="Seu primeiro agente começa aqui" body="Crie um agente para configurar identidade, comportamento e canais de atendimento." action={<Button onClick={() => { setEdit(null); setOpen(true); }}>Criar agente</Button>} />
       ) : (
