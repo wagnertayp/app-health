@@ -6,6 +6,46 @@ info:
 servers:
   - url: /api
 paths:
+  /octo/voice/status:
+    get:
+      operationId: getOctoVoiceStatus
+      responses:
+        "200":
+          description: Voice assistant configuration, without credentials
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [configured, model]
+                properties:
+                  configured: { type: boolean }
+                  model: { type: string }
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+  /octo/voice/session:
+    post:
+      operationId: startOctoVoiceSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OctoVoiceOffer" }
+      responses:
+        "201":
+          description: WebRTC SDP answer; the API key stays on the server
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sdp]
+                properties:
+                  sdp: { type: string }
+        "400": { description: Invalid offer or missing consent }
+        "401": { description: Authentication required }
+        "403": { description: Administrator required }
+        "429": { description: Too many connection attempts }
+        "502": { description: OpenAI connection failed }
+        "503": { description: OpenAI key not configured }
   /customers/{customerId}/entries:
     parameters:
       - { name: customerId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -770,6 +810,15 @@ paths:
               schema: { type: array, items: { $ref: "#/components/schemas/Activity" } }
 components:
   schemas:
+    OctoVoiceOffer:
+      type: object
+      required: [sdp, consent]
+      properties:
+        sdp: { type: string, minLength: 10, maxLength: 65536 }
+        consent: { type: boolean, enum: [true] }
+        page:
+          type: string
+          enum: [dashboard, clientes, projetos, crm, financeiro, invoices, contratos, produtos, horas, multi-agenda, agentes, configuracoes, outro]
     BookingProfileInput:
       type: object
       required: [responsible, specialty, slug, photoPath, bannerPath, published]

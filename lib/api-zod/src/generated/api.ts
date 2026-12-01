@@ -8,6 +8,28 @@
 import * as zod from 'zod';
 
 
+export const GetOctoVoiceStatusResponse = zod.object({
+  "configured": zod.boolean(),
+  "model": zod.string()
+})
+
+
+export const startOctoVoiceSessionBodySdpMin = 10;
+export const startOctoVoiceSessionBodySdpMax = 65536;
+
+
+
+export const StartOctoVoiceSessionBody = zod.object({
+  "sdp": zod.string().min(startOctoVoiceSessionBodySdpMin).max(startOctoVoiceSessionBodySdpMax),
+  "consent": zod.literal(true),
+  "page": zod.enum(['dashboard', 'clientes', 'projetos', 'crm', 'financeiro', 'invoices', 'contratos', 'produtos', 'horas', 'multi-agenda', 'agentes', 'configuracoes', 'outro']).optional()
+})
+
+export const StartOctoVoiceSessionResponse = zod.object({
+  "sdp": zod.string()
+})
+
+
 export const ListCustomerEntriesParams = zod.object({
   "customerId": zod.coerce.string().uuid()
 })

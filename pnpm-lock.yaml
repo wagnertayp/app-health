@@ -247,6 +247,10 @@ importers:
         version: 4.23.15
 
   artifacts/healthfy-admin:
+    dependencies:
+      thinking-orbs:
+        specifier: ^0.3.2
+        version: 0.3.2(react@19.1.0)
     devDependencies:
       '@hookform/resolvers':
         specifier: ^3.10.0
@@ -3382,6 +3386,11 @@ packages:
     resolution: {integrity: sha512-resvxdc6Mgb7YEThw6G6bExlXKkv6+YbuzGg9xuXxSgxJF7Ozs+o8Y9+2R3sArdWdW8nOokoQb1yrpFB0pQK2g==}
     engines: {node: '>=14'}
 
+  thinking-orbs@0.3.2:
+    resolution: {integrity: sha512-QZFeBaPEzqhjiZoXy961EvDgaXk2WgXacF3Rbz+Sj5IfzDzBvTC86vdREUHniBffYibJFKSwbfllxLUdI/Xv6g==}
+    peerDependencies:
+      react: '>=18.0.0'
+
   thread-stream@3.1.0:
     resolution: {integrity: sha512-OqyPZ9u96VohAyMfJykzmivOrY2wfMSf3C5TtFJVgN+Hm6aj+voFhlK+kZEIv2FBh1X6Xp3DlnCOfEQ3B2J86A==}
 
@@ -6278,6 +6287,10 @@ snapshots:
     transitivePeerDependencies:
       - encoding
       - supports-color
+
+  thinking-orbs@0.3.2(react@19.1.0):
+    dependencies:
+      react: 19.1.0
 
   thread-stream@3.1.0:
     dependencies:

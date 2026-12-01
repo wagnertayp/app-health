@@ -54,6 +54,7 @@ import type {
   CustomerEntryInput,
   CustomerInput,
   EvolutionWebhookInput,
+  GetOctoVoiceStatus200,
   GetOverviewParams,
   HealthStatus,
   Invoice,
@@ -63,6 +64,7 @@ import type {
   ListBookingSlotsParams,
   LocalLoginInput,
   ModuleRecord,
+  OctoVoiceOffer,
   Overview,
   Product,
   ProductInput,
@@ -74,6 +76,7 @@ import type {
   SharedEvolutionInput,
   SharedEvolutionSettings,
   SimulateAgentConversation503,
+  StartOctoVoiceSession201,
   UploadUrlRequest,
   UploadUrlResponse
 } from './api.schemas';
@@ -104,6 +107,183 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getGetOctoVoiceStatusUrl = () => {
+
+
+
+
+  return `/api/octo/voice/status`
+}
+
+export const getOctoVoiceStatus = async ( options?: Parameters<typeof customFetch>[1]): Promise<GetOctoVoiceStatus200> => {
+
+  return customFetch<GetOctoVoiceStatus200>(getGetOctoVoiceStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOctoVoiceStatusQueryKey = () => {
+    return [
+    `/api/octo/voice/status`
+    ] as const;
+    }
+
+
+export const getGetOctoVoiceStatusQueryOptions = <TData = Awaited<ReturnType<typeof getOctoVoiceStatus>>, TError = ErrorType<void>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOctoVoiceStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOctoVoiceStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOctoVoiceStatus>>> = ({ signal }) => getOctoVoiceStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOctoVoiceStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetOctoVoiceStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getOctoVoiceStatus>>>
+export type GetOctoVoiceStatusQueryError = ErrorType<void>
+
+
+export function useGetOctoVoiceStatus<TData = Awaited<ReturnType<typeof getOctoVoiceStatus>>, TError = ErrorType<void>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOctoVoiceStatus>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOctoVoiceStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getOctoVoiceStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOctoVoiceStatus<TData = Awaited<ReturnType<typeof getOctoVoiceStatus>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOctoVoiceStatus>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getOctoVoiceStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getOctoVoiceStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetOctoVoiceStatus<TData = Awaited<ReturnType<typeof getOctoVoiceStatus>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOctoVoiceStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetOctoVoiceStatus<TData = Awaited<ReturnType<typeof getOctoVoiceStatus>>, TError = ErrorType<void>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getOctoVoiceStatus>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetOctoVoiceStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getStartOctoVoiceSessionUrl = () => {
+
+
+
+
+  return `/api/octo/voice/session`
+}
+
+export const startOctoVoiceSession = async (octoVoiceOffer: OctoVoiceOffer, options?: Parameters<typeof customFetch>[1]): Promise<StartOctoVoiceSession201> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<StartOctoVoiceSession201>(getStartOctoVoiceSessionUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(octoVoiceOffer)
+  }
+);}
+
+
+
+
+
+export const getStartOctoVoiceSessionMutationKey = () => ['startOctoVoiceSession'] as const;
+
+export const getStartOctoVoiceSessionMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startOctoVoiceSession>>, TError,StartOctoVoiceSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startOctoVoiceSession>>, TError,StartOctoVoiceSessionMutationVariables, TContext> => {
+
+const mutationKey = getStartOctoVoiceSessionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startOctoVoiceSession>>, StartOctoVoiceSessionMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  startOctoVoiceSession(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartOctoVoiceSessionMutationResult = NonNullable<Awaited<ReturnType<typeof startOctoVoiceSession>>>
+    export type StartOctoVoiceSessionMutationBody = BodyType<OctoVoiceOffer>
+    export type StartOctoVoiceSessionMutationError = ErrorType<void>
+    export type StartOctoVoiceSessionMutationVariables = {data: BodyType<OctoVoiceOffer>}
+
+    export const useStartOctoVoiceSession = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startOctoVoiceSession>>, TError,StartOctoVoiceSessionMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startOctoVoiceSession>>,
+        TError,
+        StartOctoVoiceSessionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getStartOctoVoiceSessionMutationOptions(options), queryClient);
+    }
 
 export const getListCustomerEntriesUrl = (customerId: string,) => {
 

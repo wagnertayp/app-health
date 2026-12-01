@@ -9,6 +9,7 @@ import storageRouter from "./storage";
 import customerEntriesRouter from "./customer-entries";
 import agentsRouter from "./agents";
 import bookingRouter from "./booking";
+import octoVoiceRouter from "./octo-voice";
 import { requireAdmin } from "../middlewares/authMiddleware";
 
 const router: IRouter = Router();
@@ -27,5 +28,6 @@ router.use(invoiceRouter);
 router.use(recordsRouter);
 router.use(overviewRouter);
 router.use(agentsRouter);
+router.use(octoVoiceRouter);
 
 export default router;

@@ -5,6 +5,35 @@
  * Healthfy management API
  * OpenAPI spec version: 0.1.0
  */
+export type OctoVoiceOfferPage = typeof OctoVoiceOfferPage[keyof typeof OctoVoiceOfferPage];
+
+
+export const OctoVoiceOfferPage = {
+  dashboard: 'dashboard',
+  clientes: 'clientes',
+  projetos: 'projetos',
+  crm: 'crm',
+  financeiro: 'financeiro',
+  invoices: 'invoices',
+  contratos: 'contratos',
+  produtos: 'produtos',
+  horas: 'horas',
+  'multi-agenda': 'multi-agenda',
+  agentes: 'agentes',
+  configuracoes: 'configuracoes',
+  outro: 'outro',
+} as const;
+
+export interface OctoVoiceOffer {
+  /**
+     * @minLength 10
+     * @maxLength 65536
+     */
+  sdp: string;
+  consent: true;
+  page?: OctoVoiceOfferPage;
+}
+
 export interface BookingProfileInput {
   /**
      * @minLength 1
@@ -898,6 +927,15 @@ export interface Overview {
   invoiceCounts: OverviewInvoiceCounts;
   series: RevenuePoint[];
 }
+
+export type GetOctoVoiceStatus200 = {
+  configured: boolean;
+  model: string;
+};
+
+export type StartOctoVoiceSession201 = {
+  sdp: string;
+};
 
 export type BeginBrowserLoginParams = {
 returnTo?: string;
