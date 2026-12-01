@@ -144,7 +144,6 @@ function SidebarBody({ collapsed, onNav, onToggle }: { collapsed: boolean; onNav
         )}
       </div>
       <nav className={cn("flex-1 space-y-0.5 overflow-y-auto py-3", collapsed ? "flex flex-col items-center px-2" : "px-2.5")}>
-        {!collapsed && <div className="px-2.5 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-sidebar-foreground/45">Menu principal</div>}
         {NAV.map((it) => (
           <Group key={it.label} it={it} collapsed={collapsed} onNav={onNav} />
         ))}
