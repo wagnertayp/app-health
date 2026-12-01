@@ -15,7 +15,6 @@ export function ArenaLaunchCard() {
           {[liaArt, nicoArt, ottoArt].map((src) => <img key={src} src={src} alt="" className="h-20 w-20 object-contain drop-shadow-lg" />)}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-white/50">Família Octo · tempo real</div>
           <h2 id="arena-card-title" className="mt-1 text-xl font-semibold">Arena dos agentes</h2>
           <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-white/60">O Nico abre conversas, o Otto organiza a operação e a Lia cuida da sua agenda. Converse com cada um e acompanhe as ações ao vivo.</p>
         </div>
