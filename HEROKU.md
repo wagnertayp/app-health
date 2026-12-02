@@ -23,7 +23,7 @@ A configuração foi preparada para um **aplicativo Heroku por conta**, com um �
    | `EVOLUTION_PUBLIC_BASE_URL` | A mesma origem HTTPS configurada em `APP_BASE_URL`, para o webhook. |
    | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Projeto LiveKit e credenciais no servidor. |
 
-   `DATABASE_URL`, `AGENT_CREDENTIALS_ENCRYPTION_KEY`, `ADMIN_PASSWORD`, a chave JSON do GCS e as chaves de provedores são segredos. Nunca os coloque no código-fonte ou em `app.json`. Os nomes `AUTH_DRIVER=local`, `SERVE_WEB=true`, `OBJECT_STORAGE_DRIVER=gcs` e `DEPLOYMENT_TARGET=heroku` estão nos valores iniciais do manifesto; confirme-os no painel.
+   `DATABASE_URL`, `AGENT_CREDENTIALS_ENCRYPTION_KEY`, `ADMIN_PASSWORD`, a chave JSON do GCS e as chaves de provedores são segredos. Nunca os coloque no código-fonte ou em `app.json`. `DEPLOYMENT_TARGET=heroku` é definido diretamente nos processos `release` e `web` do `Procfile`; os valores iniciais de `AUTH_DRIVER=local`, `SERVE_WEB=true` e `OBJECT_STORAGE_DRIVER=gcs` vêm do manifesto e devem permanecer ativos no painel.
 
 7. Publique **primeiro com um Neon realmente vazio** se ainda não tiver feito a transferência dos registros. A etapa `release` interrompe a publicação em vez de sobrescrever um banco que contenha tabelas sem o histórico de migrações da OCTO. Ela aplica o esquema em transações, valida o administrador inicial e preserva uma conta existente. O primeiro administrador criado deverá trocar a senha no primeiro login.
 

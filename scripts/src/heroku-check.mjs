@@ -60,6 +60,11 @@ test("Heroku preflight rejects Replit-only filesystems, unsafe URLs and weak enc
   assert.throws(() => validateProductionConfig({ ...env, DEPLOYMENT_TARGET: undefined, DYNO: "web.1" }), /detectada na Heroku/i);
   assert.doesNotThrow(() => validateProductionConfig({ NODE_ENV: "development" }));
 });
+test("Heroku Procfile sets the platform target in both release and web processes", async () => {
+  const procfile = await readFile(new URL("../../Procfile", import.meta.url), "utf8");
+  assert.match(procfile, /^release:\s+DEPLOYMENT_TARGET=heroku node scripts\/src\/heroku-release\.mjs$/m);
+  assert.match(procfile, /^web:\s+DEPLOYMENT_TARGET=heroku node artifacts\/api-server\/dist\/index\.mjs$/m);
+});
 test("versioned schema migration is applied atomically, verified by checksum, and refuses unknown populated databases", async () => {
   const journal = JSON.parse(await readFile(new URL("../../lib/db/migrations/meta/_journal.json", import.meta.url), "utf8"));
   const versions = new Map();
