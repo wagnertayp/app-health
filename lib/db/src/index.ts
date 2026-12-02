@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "./schema";
+import { databaseConfig } from "./connection";
 
 const { Pool } = pg;
 
@@ -10,7 +11,8 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+const { migrationConnectionString: _migration, ...connection } = databaseConfig();
+export const pool = new Pool(connection);
 export const db = drizzle(pool, { schema });
 
 export * from "./schema";

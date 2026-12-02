@@ -1,0 +1,17 @@
+/.git
+/.agents
+/.cache
+/.config
+/.local
+/.replit
+/.replitignore
+/replit.md
+/artifacts/mockup-sandbox
+**/node_modules/.cache
+**/src/**/*.test.ts
+**/src/**/*.test.tsx
+/generated-artifacts
+/attached_assets/testing_screenshot
+**/.env
+**/.env.*
+!**/.env.example

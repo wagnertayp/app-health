@@ -124,6 +124,10 @@ export function startOffice() {
   timer = setInterval(() => { void runOffice().catch(() => logger.warn("office unavailable")); }, 10_000);
   timer.unref();
 }
+export function stopOffice() {
+  if (timer) clearInterval(timer);
+  timer = undefined;
+}
 
 export async function planOfficeReply(key: ArenaAgentKey, message: string, settings: ArenaSettings, history: Array<{ role: string; content: string }> = []): Promise<ArenaOfficePlan> {
   const agent = ARENA_AGENTS.find(a => a.key === key)!;

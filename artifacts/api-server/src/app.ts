@@ -7,6 +7,7 @@ import { logger } from "./lib/logger";
 import evolutionWebhookRouter from "./routes/evolution-webhook";
 import demoWebhookRouter from "./routes/demo-webhook";
 import { redactWebhookTokenFromUrl } from "./lib/agent-security";
+import { mountProductionWeb } from "./lib/serve-web";
 
 const app: Express = express();
 
@@ -30,6 +31,8 @@ app.use(
   }),
 );
 app.disable("x-powered-by");
+app.set("trust proxy", process.env.DEPLOYMENT_TARGET === "heroku" ? 1 : false);
+mountProductionWeb(app);
 app.use(cookieParser());
 app.use("/api/webhooks/evolution", express.json({ limit: "18mb" }), evolutionWebhookRouter);
 app.use("/api/webhooks/demo", express.json({ limit: "18mb" }), demoWebhookRouter);

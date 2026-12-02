@@ -3,6 +3,7 @@ import { Readable } from "stream";
 import { File, Storage } from "@google-cloud/storage";
 import { canAccessObject, getObjectAclPolicy, type ObjectAclPolicy, ObjectPermission, setObjectAclPolicy } from "./objectAcl";
 import { isLocalObjectStorage } from "./local-storage";
+import { externalGcsClient, externalPrivateDirectory, externalUploadUrl, isExternalGcs } from "./external-gcs";
 
 const REPLIT_SIDECAR_ENDPOINT = "http://127.0.0.1:1106";
 export const objectStorageClient = new Storage({
@@ -28,11 +29,14 @@ export class ObjectNotFoundError extends Error {
 }
 export class ObjectStorageService {
   getPublicObjectSearchPaths(): Array<string> {
+    // External buckets only hold private client files; never expose a public search route.
+    if (isExternalGcs()) return [];
     const paths = Array.from(new Set((process.env.PUBLIC_OBJECT_SEARCH_PATHS || "").split(",").map(path => path.trim()).filter(path => path.length > 0)));
     if (!paths.length) throw new Error("PUBLIC_OBJECT_SEARCH_PATHS not set.");
     return paths;
   }
   getPrivateObjectDir(): string {
+    if (isExternalGcs()) return externalPrivateDirectory();
     const dir = process.env.PRIVATE_OBJECT_DIR || "";
     if (!dir) throw new Error("PRIVATE_OBJECT_DIR not set.");
     return dir;
@@ -41,7 +45,7 @@ export class ObjectStorageService {
     if (isLocalObjectStorage()) return null;
     for (const searchPath of this.getPublicObjectSearchPaths()) {
       const { bucketName, objectName } = parseObjectPath(`${searchPath}/${filePath}`);
-      const file = objectStorageClient.bucket(bucketName).file(objectName);
+      const file = (isExternalGcs() ? externalGcsClient() : objectStorageClient).bucket(bucketName).file(objectName);
       const [exists] = await file.exists();
       if (exists) return file;
     }
@@ -72,7 +76,7 @@ export class ObjectStorageService {
     let entityDir = this.getPrivateObjectDir();
     if (!entityDir.endsWith("/")) entityDir = `${entityDir}/`;
     const { bucketName, objectName } = parseObjectPath(`${entityDir}${entityId}`);
-    const file = objectStorageClient.bucket(bucketName).file(objectName);
+    const file = (isExternalGcs() ? externalGcsClient() : objectStorageClient).bucket(bucketName).file(objectName);
     const [exists] = await file.exists();
     if (!exists) throw new ObjectNotFoundError();
     return file;
@@ -111,6 +115,10 @@ function parseObjectPath(path: string): { bucketName: string; objectName: string
 async function signObjectURL({ bucketName, objectName, method, ttlSec }: {
   bucketName: string; objectName: string; method: "GET" | "PUT" | "DELETE" | "HEAD"; ttlSec: number;
 }): Promise<string> {
+  if (isExternalGcs()) {
+    if (method !== "PUT") throw new Error("Assinatura externa disponível apenas para envio privado.");
+    return externalUploadUrl(bucketName, objectName, ttlSec);
+  }
   const response = await fetch(`${REPLIT_SIDECAR_ENDPOINT}/object-storage/signed-object-url`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ bucket_name: bucketName, object_name: objectName, method, expires_at: new Date(Date.now() + ttlSec * 1000).toISOString() }),

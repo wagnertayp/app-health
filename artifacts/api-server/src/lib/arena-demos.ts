@@ -340,6 +340,10 @@ export function startDemoSweeper() {
   }, 15 * 60 * 1000);
   sweeper.unref();
 }
+export function stopDemoSweeper() {
+  if (sweeper) clearInterval(sweeper);
+  sweeper = undefined;
+}
 
 /* ---------------------------------------------------------------- inbound webhook */
 

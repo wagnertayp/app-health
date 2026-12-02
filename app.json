@@ -1,0 +1,31 @@
+{
+  "name": "OCTO Admin",
+  "description": "Operação OCTO com login por senha, Neon PostgreSQL e arquivos privados no Google Cloud Storage.",
+  "buildpacks": [{ "url": "heroku/nodejs" }],
+  "formation": { "web": { "quantity": 1 } },
+  "env": {
+    "NODE_ENV": { "value": "production" },
+    "DEPLOYMENT_TARGET": { "value": "heroku" },
+    "SERVE_WEB": { "value": "true" },
+    "AUTH_DRIVER": { "value": "local" },
+    "BACKGROUND_JOBS_ENABLED": { "value": "true" },
+    "OBJECT_STORAGE_DRIVER": { "value": "gcs" },
+    "DATABASE_URL": { "description": "String protegida do Neon com TLS. Não coloque este valor no Git." },
+    "MIGRATION_DATABASE_URL": { "description": "Conexão direta do MESMO banco Neon, recomendada para migrações; sem -pooler no host.", "required": false },
+    "APP_BASE_URL": { "description": "Origem HTTPS real da aplicação na Heroku ou domínio próprio, sem caminho." },
+    "SESSION_SECRET": { "description": "Segredo com pelo menos 32 caracteres. Preserve o original se importar dados com credenciais criptografadas." },
+    "ADMIN_EMAILS": { "description": "E-mails autorizados ao administrador inicial, separados por vírgula." },
+    "ADMIN_EMAIL": { "description": "E-mail do administrador inicial; deve constar em ADMIN_EMAILS." },
+    "ADMIN_PASSWORD": { "description": "Senha inicial com pelo menos 12 caracteres. Somente utilizada se ainda não existir administrador." },
+    "GCS_BUCKET": { "description": "Nome do bucket privado, sem gs://." },
+    "GCS_PRIVATE_PREFIX": { "value": "private" },
+    "GCS_SERVICE_ACCOUNT_JSON": { "description": "JSON completo da conta de serviço Google, com acesso apenas ao bucket escolhido. É um segredo." },
+    "OPENAI_API_KEY": { "description": "Chave própria OpenAI, necessária para IA e voz fora do ambiente atual.", "required": false },
+    "EVOLUTION_API_URL": { "description": "URL HTTPS da Evolution API.", "required": false },
+    "EVOLUTION_API_KEY": { "description": "Chave secreta da Evolution API.", "required": false },
+    "EVOLUTION_PUBLIC_BASE_URL": { "description": "Mesma origem HTTPS de APP_BASE_URL, para os webhooks Evolution.", "required": false },
+    "LIVEKIT_URL": { "description": "URL wss:// do projeto LiveKit.", "required": false },
+    "LIVEKIT_API_KEY": { "description": "Chave LiveKit, somente no servidor.", "required": false },
+    "LIVEKIT_API_SECRET": { "description": "Segredo LiveKit, somente no servidor.", "required": false }
+  }
+}
