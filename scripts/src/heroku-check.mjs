@@ -54,11 +54,32 @@ test("GCS access preflight only checks for one existing object and does not muta
 test("Heroku preflight rejects Replit-only filesystems, unsafe URLs and weak encryption keys", () => {
   assert.doesNotThrow(() => validateProductionConfig(env));
   assert.throws(() => validateProductionConfig({ ...env, OBJECT_STORAGE_DRIVER: "local" }), /seriam perdidos/i);
-  assert.throws(() => validateProductionConfig({ ...env, APP_BASE_URL: "http://octo.example.com" }), /HTTPS real/i);
+  assert.throws(() => validateProductionConfig({ ...env, APP_BASE_URL: "http://octo.example.com" }), /origem HTTPS final/i);
   assert.throws(() => validateProductionConfig({ ...env, EVOLUTION_PUBLIC_BASE_URL: "https://different.example.com" }), /mesma de APP_BASE_URL/i);
-  assert.throws(() => validateProductionConfig({ ...env, AGENT_CREDENTIALS_ENCRYPTION_KEY: "too-short" }), /32 bytes/i);
-  assert.throws(() => validateProductionConfig({ ...env, DEPLOYMENT_TARGET: undefined, DYNO: "web.1" }), /detectada na Heroku/i);
+  assert.throws(() => validateProductionConfig({ ...env, AGENT_CREDENTIALS_ENCRYPTION_KEY: "too-short" }), /32 bytes Base64/i);
+  assert.throws(() => validateProductionConfig({ ...env, DEPLOYMENT_TARGET: undefined, DYNO: "web.1" }), /DEPLOYMENT_TARGET=heroku/i);
   assert.doesNotThrow(() => validateProductionConfig({ NODE_ENV: "development" }));
+});
+test("Heroku preflight lists all missing deployment variables without exposing their values", () => {
+  assert.throws(() => validateProductionConfig({
+    DYNO: "release.1",
+    DEPLOYMENT_TARGET: undefined,
+    AUTH_DRIVER: undefined,
+    SERVE_WEB: undefined,
+    OBJECT_STORAGE_DRIVER: undefined,
+    AGENT_CREDENTIALS_ENCRYPTION_KEY: undefined,
+    APP_BASE_URL: undefined,
+    DATABASE_URL: undefined,
+    GCS_BUCKET: undefined,
+    GCS_SERVICE_ACCOUNT_JSON: undefined,
+  }), error => {
+    const message = error.message;
+    for (const name of ["DEPLOYMENT_TARGET", "AUTH_DRIVER", "SERVE_WEB", "OBJECT_STORAGE_DRIVER", "AGENT_CREDENTIALS_ENCRYPTION_KEY", "APP_BASE_URL", "DATABASE_URL", "GCS_BUCKET", "GCS_SERVICE_ACCOUNT_JSON"]) {
+      assert.ok(message.includes(name), `missing item: ${name}`);
+    }
+    assert.doesNotMatch(message, /placeholder|octo-test|private_key/i);
+    return true;
+  });
 });
 test("Heroku Procfile sets the platform target in both release and web processes", async () => {
   const procfile = await readFile(new URL("../../Procfile", import.meta.url), "utf8");
