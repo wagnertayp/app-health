@@ -21,7 +21,7 @@ router.get("/customers/:customerId/entries", async (req, res): Promise<void> => 
   if (!p.success) { res.status(400).json({ error: "Cliente inválido." }); return; }
   if (!await find("customers", p.data.customerId)) { res.sendStatus(404); return; }
   const entries = (await list<CustomerEntry>(customerEntriesKind))
-    .filter(e => e.customerId === p.data.customerId)
+    .filter(e => e.customerId === p.data.customerId && (req.user!.isAdmin || e.category !== "finance"))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   res.json(ListCustomerEntriesResponse.parse(entries));
 });
@@ -36,6 +36,9 @@ async function save(req: Request, res: Response, editing: boolean): Promise<void
   if (!await find("customers", customerId)) { res.sendStatus(404); return; }
   const old = editing ? await find<CustomerEntry>(customerEntriesKind, req.params.entryId) : undefined;
   if (editing && (!old || old.customerId !== customerId)) { res.sendStatus(404); return; }
+  if (!req.user!.isAdmin && (b.data.category === "finance" || old?.category === "finance")) {
+    res.status(403).json({ error: "Registros financeiros são exclusivos de administradores." }); return;
+  }
   let attachments: CustomerEntry["attachments"];
   try {
     attachments = await resolveAttachments(b.data.attachmentPaths, customerId, req.user!.id, old?.attachmentPaths ?? []);
@@ -52,7 +55,7 @@ async function save(req: Request, res: Response, editing: boolean): Promise<void
     const result = old ? { ...data, id: old.id, createdAt: old.createdAt }
       : (await insert(customerEntriesKind, data, tx)).entity;
     if (old) await replace(customerEntriesKind, old.id, result, tx);
-    await activity(`Registro do cliente ${old ? "atualizado" : "criado"}`, data.title, "customers", customerId, tx);
+    await activity(`Registro do cliente ${old ? "atualizado" : "criado"}`, data.title, data.category === "finance" ? "customer-finance" : "customers", customerId, tx);
     return result;
   });
   res.status(editing ? 200 : 201).json(CreateCustomerEntryResponse.parse(entry));
@@ -98,6 +101,7 @@ router.get([
   if (!p.success) { res.sendStatus(400); return; }
   const { customerId, entryId, fileId } = p.data;
   const entry = await find<CustomerEntry>(customerEntriesKind, entryId);
+  if (entry?.category === "finance" && !req.user!.isAdmin) { res.sendStatus(404); return; }
   if (!entry || entry.customerId !== customerId || !entry.attachments.some(f => f.id === fileId) || !await find("customers", customerId)) {
     res.sendStatus(404); return;
   }

@@ -143,6 +143,76 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AuthUserEnvelope" }
+  /auth/password:
+    post:
+      operationId: changeOwnPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/OwnPasswordInput" }
+      responses:
+        "200":
+          description: Password changed and current session renewed
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AuthUserEnvelope" }
+  /users:
+    get:
+      operationId: listUserAccounts
+      responses:
+        "200":
+          description: Accounts visible only to administrators
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/UserAccount" }
+    post:
+      operationId: createUserAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserAccountCreate" }
+      responses:
+        "201":
+          description: Account created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserAccount" }
+  /users/{userId}:
+    parameters:
+      - { name: userId, in: path, required: true, schema: { type: string } }
+    put:
+      operationId: updateUserAccount
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserAccountInput" }
+      responses:
+        "200":
+          description: Account updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserAccount" }
+  /users/{userId}/password:
+    parameters:
+      - { name: userId, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: resetUserPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AccountPasswordInput" }
+      responses:
+        "200":
+          description: Temporary password set; previous sessions invalidated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserAccount" }
   /login:
     get:
       operationId: beginBrowserLogin
@@ -1502,6 +1572,48 @@ components:
       properties:
         email: { type: string, format: email, maxLength: 254 }
         password: { type: string, minLength: 1, maxLength: 1024 }
+    UserRole:
+      type: string
+      enum: [admin, collaborator, intern]
+    UserAccountInput:
+      type: object
+      required: [email, firstName, lastName, role, active]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        firstName: { type: string, minLength: 1, maxLength: 100 }
+        lastName: { type: string, maxLength: 100 }
+        role: { $ref: "#/components/schemas/UserRole" }
+        active: { type: boolean }
+    AccountPasswordInput:
+      type: object
+      required: [password]
+      properties:
+        password: { type: string, minLength: 12, maxLength: 128 }
+    UserAccountCreate:
+      allOf:
+        - { $ref: "#/components/schemas/UserAccountInput" }
+        - { $ref: "#/components/schemas/AccountPasswordInput" }
+    OwnPasswordInput:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, minLength: 1, maxLength: 1024 }
+        newPassword: { type: string, minLength: 12, maxLength: 128 }
+    UserAccount:
+      type: object
+      required: [id, email, firstName, lastName, role, active, mustChangePassword, createdAt]
+      properties:
+        id: { type: string }
+        email: { type: ["string", "null"] }
+        firstName: { type: ["string", "null"] }
+        lastName: { type: ["string", "null"] }
+        role:
+          oneOf:
+            - { $ref: "#/components/schemas/UserRole" }
+            - { type: "null" }
+        active: { type: boolean }
+        mustChangePassword: { type: boolean }
+        createdAt: { type: string }
     AuthUser:
       type: object
       required: [id, email, firstName, lastName, profileImageUrl]
@@ -1512,6 +1624,8 @@ components:
         lastName: { type: ["string", "null"] }
         profileImageUrl: { type: ["string", "null"] }
         isAdmin: { type: boolean }
+        role: { $ref: "#/components/schemas/UserRole" }
+        mustChangePassword: { type: boolean }
     AuthUserEnvelope:
       type: object
       required: [user]

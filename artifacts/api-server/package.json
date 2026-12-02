@@ -12,7 +12,8 @@
     "test:octo-voice": "tsx --test src/routes/octo-voice.test.ts",
     "test:demos": "tsx --test --test-concurrency=1 src/routes/arena-demos.test.ts",
     "test:office": "tsx --test --test-concurrency=1 src/lib/arena-office.test.ts",
-    "test:meetings": "tsx --test --test-concurrency=1 src/routes/meetings.test.ts"
+    "test:meetings": "tsx --test --test-concurrency=1 src/routes/meetings.test.ts",
+    "test:users": "tsx --test --test-concurrency=1 src/routes/users.test.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.22.0",

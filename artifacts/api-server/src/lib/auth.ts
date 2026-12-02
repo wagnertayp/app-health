@@ -29,12 +29,19 @@ export async function verifyPassword(password: string, encoded: string): Promise
   return crypto.timingSafeEqual(actual, expected);
 }
 
+export async function hashPassword(password: string): Promise<string> {
+  const salt = crypto.randomBytes(16);
+  const key = await derivePassword(password, salt);
+  return `scrypt$${salt.toString("hex")}$${key.toString("hex")}`;
+}
+
 export interface SessionData {
   user: AuthUser;
   access_token: string;
   refresh_token?: string;
   expires_at?: number;
   emailVerified?: boolean;
+  credentialVersion?: number;
 }
 let oidcConfig: client.Configuration | null = null;
 export async function getOidcConfig(): Promise<client.Configuration> {

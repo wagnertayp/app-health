@@ -1,7 +1,10 @@
 import type { AuthUser } from "@workspace/api-zod";
 import type { NextFunction, Request, Response } from "express";
 import * as oidc from "openid-client";
-import { clearSession, getOidcConfig, getSession, getSessionId, isAllowedAdmin, isLocalAuth, updateSession, type SessionData } from "../lib/auth";
+import { db, usersTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
+import { clearSession, getOidcConfig, getSession, getSessionId, isLocalAuth, updateSession, type SessionData } from "../lib/auth";
+import { accountRole, accountUser, operationalRouteAllowed } from "../lib/user-access";
 
 declare global {
   namespace Express {
@@ -34,11 +37,33 @@ export async function authMiddleware(req: Request, res: Response, next: NextFunc
   if (!session?.user?.id) { await clearSession(res, sid); next(); return; }
   const refreshed = isLocalAuth() ? session : await refreshIfExpired(sid, session);
   if (!refreshed) { await clearSession(res, sid); next(); return; }
-  req.user = { ...refreshed.user, isAdmin: refreshed.emailVerified !== false && isAllowedAdmin(refreshed.user.email) };
+  const [account] = await db.select().from(usersTable).where(eq(usersTable.id, refreshed.user.id)).limit(1);
+  if (!account || account.disabled || !accountRole(account) || refreshed.emailVerified === false
+    || (refreshed.credentialVersion ?? 0) !== account.credentialVersion) {
+    await clearSession(res, sid); next(); return;
+  }
+  req.user = accountUser(account);
+  res.setHeader("Cache-Control", "private, no-store");
+  next();
+}
+export function requireSignedIn(req: Request, res: Response, next: NextFunction) {
+  if (!req.isAuthenticated()) { res.status(401).json({ error: "Entre para acessar o painel." }); return; }
+  next();
+}
+export function requireAuthenticated(req: Request, res: Response, next: NextFunction) {
+  if (!req.isAuthenticated()) { res.status(401).json({ error: "Entre para acessar o painel." }); return; }
+  if (req.user.mustChangePassword) {
+    res.status(403).json({ error: "Defina sua senha pessoal antes de continuar.", code: "PASSWORD_CHANGE_REQUIRED" }); return;
+  }
   next();
 }
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
   if (!req.isAuthenticated()) { res.status(401).json({ error: "Entre para acessar o painel." }); return; }
+  if (req.user.mustChangePassword) { res.status(403).json({ error: "Defina sua senha pessoal antes de continuar." }); return; }
   if (!req.user.isAdmin) { res.status(403).json({ error: "Esta conta não tem acesso ao painel administrativo." }); return; }
   next();
+}
+export function requireOperationalAccess(req: Request, res: Response, next: NextFunction) {
+  if (req.user?.isAdmin || operationalRouteAllowed(req.method, req.path)) { next(); return; }
+  res.status(403).json({ error: "Este recurso é exclusivo de administradores." });
 }

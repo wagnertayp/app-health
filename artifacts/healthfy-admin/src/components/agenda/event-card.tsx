@@ -6,7 +6,7 @@ import { priorityLabel } from "@/components/records";
 import { cn } from "@/lib/utils";
 import { PersonAvatar, StatusChip, TagChip, statusStyle } from "./person";
 
-export type CardActions = { onEdit: (a: ModuleRecord) => void; onCancel: (a: ModuleRecord) => void; onDelete: (a: ModuleRecord) => void };
+export type CardActions = { onEdit: (a: ModuleRecord) => void; onCancel: (a: ModuleRecord) => void; onDelete?: (a: ModuleRecord) => void };
 
 export function EventCard({ a, day, customer, actions, density = "full" }: { a: ModuleRecord; day?: Date; customer?: Customer; actions: CardActions; density?: "full" | "compact" }) {
   const meta = normalizeMeta(a.metadata);
@@ -57,7 +57,7 @@ export function EventCard({ a, day, customer, actions, density = "full" }: { a: 
       <div className="mt-2 flex gap-1 border-t border-dashed pt-1.5">
         <button type="button" onClick={() => actions.onEdit(a)} className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-foreground/70 hover:bg-muted hover:text-foreground" data-testid={`edit-${a.id}`}><Pencil className="h-3 w-3" />Editar</button>
         {!cancelled && <button type="button" onClick={() => actions.onCancel(a)} className="inline-flex h-7 items-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-foreground/70 hover:bg-muted hover:text-foreground" data-testid={`cancel-${a.id}`}><Ban className="h-3 w-3" />Cancelar</button>}
-        <button type="button" onClick={() => actions.onDelete(a)} aria-label="Excluir" className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-md text-destructive hover:bg-destructive/10" data-testid={`delete-${a.id}`}><Trash2 className="h-3.5 w-3.5" /></button>
+        {actions.onDelete && <button type="button" onClick={() => actions.onDelete?.(a)} aria-label="Excluir" className="ml-auto inline-flex h-7 w-7 items-center justify-center rounded-md text-destructive hover:bg-destructive/10" data-testid={`delete-${a.id}`}><Trash2 className="h-3.5 w-3.5" /></button>}
       </div>
     </article>
   );

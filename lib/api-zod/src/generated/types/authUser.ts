@@ -5,6 +5,7 @@
  * Healthfy management API
  * OpenAPI spec version: 0.1.0
  */
+import type { UserRole } from './userRole';
 
 export interface AuthUser {
   id: string;
@@ -17,4 +18,6 @@ export interface AuthUser {
   /** @nullable */
   profileImageUrl: string | null;
   isAdmin?: boolean;
+  role?: UserRole;
+  mustChangePassword?: boolean;
 }

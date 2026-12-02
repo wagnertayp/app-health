@@ -1,16 +1,18 @@
 import { useState } from "react";
+import { useIsAdmin } from "@/components/auth-gate";
 import { Link, useLocation, useParams } from "wouter";
 import { CheckSquare, Pencil, Plus, Square, Trash2, X } from "lucide-react";
 import { useListActivity, useListCustomers } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Confirm, EmptyState, ErrorState, LoadingRows, PageHeader, Panel, Pill } from "@/components/kit";
 import { RecordDialog, priorityLabel, priorityTone, toInput, useRecordActions, useRecords } from "@/components/records";
-import { PROJECT_STATUSES, isLate, progressOf, projectFields, statusTone } from "@/pages/projetos";
+import { PROJECT_STATUSES, isLate, progressOf, projectFields, staffProjectFields, statusTone } from "@/pages/projetos";
 import { brl, fmtDate, relative, usePageMeta } from "@/lib/format";
 
 type Task = { id: string; title: string; done: boolean };
 
 export default function ProjetoDetail() {
+  const isAdmin = useIsAdmin();
   const { id = "" } = useParams<{ id: string }>();
   const projects = useRecords("projects");
   const customers = useListCustomers();
@@ -33,7 +35,7 @@ export default function ProjetoDetail() {
   return (
     <div>
       <PageHeader back={{ href: "/clientes/projetos", label: "Projetos" }} title={p.title} subtitle={customer ? `Cliente: ${customer.name}` : "Sem cliente vinculado"}
-        actions={<><select className="field h-8 w-40 text-xs" value={p.status} onChange={(e) => save(toInput(p, { status: e.target.value }), p.id, `Status: ${e.target.value}`)} data-testid="select-status">{PROJECT_STATUSES.map((s) => <option key={s}>{s}</option>)}</select><Button size="sm" variant="outline" onClick={() => setEdit(true)} data-testid="button-edit"><Pencil className="mr-1 h-3.5 w-3.5" />Editar</Button><Button size="sm" variant="outline" className="text-destructive" onClick={() => setDel(true)} data-testid="button-delete"><Trash2 className="h-3.5 w-3.5" /></Button></>} />
+        actions={<><select className="field h-8 w-40 text-xs" value={p.status} onChange={(e) => save(toInput(p, { status: e.target.value }), p.id, `Status: ${e.target.value}`)} data-testid="select-status">{PROJECT_STATUSES.map((s) => <option key={s}>{s}</option>)}</select><Button size="sm" variant="outline" onClick={() => setEdit(true)} data-testid="button-edit"><Pencil className="mr-1 h-3.5 w-3.5" />Editar</Button>{isAdmin && <Button size="sm" variant="outline" className="text-destructive" onClick={() => setDel(true)} data-testid="button-delete"><Trash2 className="h-3.5 w-3.5" /></Button>}</>} />
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
           <Panel title="Tarefas" description={`${tasks.filter((t) => t.done).length} de ${tasks.length} concluídas`}>
@@ -61,7 +63,7 @@ export default function ProjetoDetail() {
               <div><dt className="text-[11px] text-muted-foreground">Início</dt><dd>{fmtDate(p.date)}</dd></div>
               <div><dt className="text-[11px] text-muted-foreground">Conclusão</dt><dd className={isLate(p) ? "text-destructive" : ""}>{fmtDate(p.endDate)}</dd></div>
               <div><dt className="text-[11px] text-muted-foreground">Responsável</dt><dd>{p.responsible || "—"}</dd></div>
-              <div><dt className="text-[11px] text-muted-foreground">Valor</dt><dd className="num">{brl(p.value)}</dd></div>
+              {isAdmin && <div><dt className="text-[11px] text-muted-foreground">Valor</dt><dd className="num">{brl(p.value)}</dd></div>}
             </dl>
           </Panel>
           <Panel title="Histórico de alterações">
@@ -69,7 +71,7 @@ export default function ProjetoDetail() {
           </Panel>
         </div>
       </div>
-      <RecordDialog kind="projects" open={edit} onOpenChange={setEdit} record={p} fields={projectFields} title="Editar projeto" />
+      <RecordDialog kind="projects" open={edit} onOpenChange={setEdit} record={p} fields={isAdmin ? projectFields : staffProjectFields} title="Editar projeto" />
       <Confirm open={del} onOpenChange={setDel} title="Excluir projeto?" body="Tarefas e dados do projeto serão removidos." confirmLabel="Excluir" destructive onConfirm={() => remove(p.id, () => nav("/clientes/projetos"))} />
     </div>
   );

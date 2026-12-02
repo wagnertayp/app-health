@@ -8,6 +8,7 @@ import {
 import { activity, find, insert, list, remove, replace } from "../lib/healthfy-store";
 import { appointmentPhotoPaths } from "../lib/appointment-people";
 import { validateOwnedLogo } from "../lib/customer-logos";
+import { isConsumedHour, mergeOperationalMetadata, operationalRecord } from "../lib/operational-records";
 
 const router: IRouter = Router();
 type ModuleRecord = typeof CreateRecordResponse._output;
@@ -35,7 +36,9 @@ async function releaseAppointmentSlot(appointment: ModuleRecord, tx: Parameters<
 router.get("/records/:kind", async (req, res): Promise<void> => {
   const params = ListRecordsParams.safeParse(req.params);
   if (!params.success) { res.status(400).json({ error: "Módulo inválido." }); return; }
-  res.json(ListRecordsResponse.parse(await list(params.data.kind)));
+  const rows = await list<ModuleRecord>(params.data.kind);
+  const output = req.user!.isAdmin ? rows : rows.filter(row => row.kind !== "hours" || isConsumedHour(row)).map(operationalRecord);
+  res.json(ListRecordsResponse.parse(output));
 });
 
 async function save(req: Request, res: Response, editing: boolean): Promise<void> {
@@ -64,6 +67,18 @@ async function save(req: Request, res: Response, editing: boolean): Promise<void
   }
   const old = editing ? await find<ModuleRecord>(kind, req.params.id) : undefined;
   if (editing && !old) { res.status(404).json({ error: "Registro não encontrado." }); return; }
+  if (!req.user!.isAdmin) {
+    if (kind === "hours" && (!isConsumedHour(input) || (old && !isConsumedHour(old)))) {
+      res.status(403).json({ error: "Apenas administradores podem gerenciar créditos de horas." }); return;
+    }
+    if (kind !== "hours") input.value = old?.value ?? 0;
+    input.metadata = mergeOperationalMetadata(kind, input.metadata, old?.metadata);
+    // Slot identities come only from the booking flow, never from staff form input.
+    if (kind === "appointments") {
+      if (old?.metadata.bookingSlotId) input.metadata.bookingSlotId = old.metadata.bookingSlotId;
+      else delete input.metadata.bookingSlotId;
+    }
+  }
   if (kind === "appointments") {
     if (!input.responsible.trim()) { res.status(400).json({ error: "Informe o responsável pelo compromisso." }); return; }
     try {
@@ -85,7 +100,8 @@ async function save(req: Request, res: Response, editing: boolean): Promise<void
     await activity(`${kinds[kind]} ${old ? "atualizado" : "criado"}`, input.title, kind, result.id, tx);
     return result;
   });
-  res.status(editing ? 200 : 201).json(CreateRecordResponse.parse(entity));
+  const parsedEntity = CreateRecordResponse.parse(entity);
+  res.status(editing ? 200 : 201).json(req.user!.isAdmin ? parsedEntity : operationalRecord(parsedEntity));
 }
 router.post("/records/:kind", (req, res) => save(req, res, false));
 router.put("/records/:kind/:id", (req, res) => save(req, res, true));
@@ -101,7 +117,11 @@ router.delete("/records/:kind/:id", async (req, res): Promise<void> => {
   });
   res.sendStatus(204);
 });
-router.get("/activity", async (_req, res): Promise<void> => {
-  res.json(ListActivityResponse.parse((await list("activity")).slice(0, 40)));
+router.get("/activity", async (req, res): Promise<void> => {
+  const rows = await list<typeof ListActivityResponse._output[number]>("activity");
+  const safeHours = req.user!.isAdmin ? null : new Set((await list<ModuleRecord>("hours")).filter(isConsumedHour).map(row => row.id));
+  const filtered = req.user!.isAdmin ? rows : rows.filter(row => ["leads", "projects", "appointments"].includes(row.entityType)
+    || (row.entityType === "hours" && safeHours!.has(row.entityId)));
+  res.json(ListActivityResponse.parse(filtered.slice(0, 40)));
 });
 export default router;

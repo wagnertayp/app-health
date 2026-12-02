@@ -297,8 +297,139 @@ export const GetCurrentAuthUserResponse = zod.object({
   "firstName": zod.string().nullable(),
   "lastName": zod.string().nullable(),
   "profileImageUrl": zod.string().nullable(),
-  "isAdmin": zod.boolean().optional()
+  "isAdmin": zod.boolean().optional(),
+  "role": zod.enum(['admin', 'collaborator', 'intern']).optional(),
+  "mustChangePassword": zod.boolean().optional()
 }),zod.null()])
+})
+
+
+export const changeOwnPasswordBodyCurrentPasswordMax = 1024;
+
+export const changeOwnPasswordBodyNewPasswordMin = 12;
+export const changeOwnPasswordBodyNewPasswordMax = 128;
+
+
+
+export const ChangeOwnPasswordBody = zod.object({
+  "currentPassword": zod.string().min(1).max(changeOwnPasswordBodyCurrentPasswordMax),
+  "newPassword": zod.string().min(changeOwnPasswordBodyNewPasswordMin).max(changeOwnPasswordBodyNewPasswordMax)
+})
+
+export const ChangeOwnPasswordResponse = zod.object({
+  "user": zod.union([zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "firstName": zod.string().nullable(),
+  "lastName": zod.string().nullable(),
+  "profileImageUrl": zod.string().nullable(),
+  "isAdmin": zod.boolean().optional(),
+  "role": zod.enum(['admin', 'collaborator', 'intern']).optional(),
+  "mustChangePassword": zod.boolean().optional()
+}),zod.null()])
+})
+
+
+export const ListUserAccountsResponseItem = zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "firstName": zod.string().nullable(),
+  "lastName": zod.string().nullable(),
+  "role": zod.union([zod.enum(['admin', 'collaborator', 'intern']),zod.null()]),
+  "active": zod.boolean(),
+  "mustChangePassword": zod.boolean(),
+  "createdAt": zod.string()
+})
+export const ListUserAccountsResponse = zod.array(ListUserAccountsResponseItem)
+
+
+export const createUserAccountBodyOneEmailMax = 254;
+
+export const createUserAccountBodyOneFirstNameMax = 100;
+
+export const createUserAccountBodyOneLastNameMax = 100;
+
+export const createUserAccountBodyTwoPasswordMin = 12;
+export const createUserAccountBodyTwoPasswordMax = 128;
+
+
+
+export const CreateUserAccountBody = zod.object({
+  "email": zod.string().email().max(createUserAccountBodyOneEmailMax),
+  "firstName": zod.string().min(1).max(createUserAccountBodyOneFirstNameMax),
+  "lastName": zod.string().max(createUserAccountBodyOneLastNameMax),
+  "role": zod.enum(['admin', 'collaborator', 'intern']),
+  "active": zod.boolean()
+}).and(zod.object({
+  "password": zod.string().min(createUserAccountBodyTwoPasswordMin).max(createUserAccountBodyTwoPasswordMax)
+}))
+
+export const CreateUserAccountResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "firstName": zod.string().nullable(),
+  "lastName": zod.string().nullable(),
+  "role": zod.union([zod.enum(['admin', 'collaborator', 'intern']),zod.null()]),
+  "active": zod.boolean(),
+  "mustChangePassword": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+export const UpdateUserAccountParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const updateUserAccountBodyEmailMax = 254;
+
+export const updateUserAccountBodyFirstNameMax = 100;
+
+export const updateUserAccountBodyLastNameMax = 100;
+
+
+
+export const UpdateUserAccountBody = zod.object({
+  "email": zod.string().email().max(updateUserAccountBodyEmailMax),
+  "firstName": zod.string().min(1).max(updateUserAccountBodyFirstNameMax),
+  "lastName": zod.string().max(updateUserAccountBodyLastNameMax),
+  "role": zod.enum(['admin', 'collaborator', 'intern']),
+  "active": zod.boolean()
+})
+
+export const UpdateUserAccountResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "firstName": zod.string().nullable(),
+  "lastName": zod.string().nullable(),
+  "role": zod.union([zod.enum(['admin', 'collaborator', 'intern']),zod.null()]),
+  "active": zod.boolean(),
+  "mustChangePassword": zod.boolean(),
+  "createdAt": zod.string()
+})
+
+
+export const ResetUserPasswordParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const resetUserPasswordBodyPasswordMin = 12;
+export const resetUserPasswordBodyPasswordMax = 128;
+
+
+
+export const ResetUserPasswordBody = zod.object({
+  "password": zod.string().min(resetUserPasswordBodyPasswordMin).max(resetUserPasswordBodyPasswordMax)
+})
+
+export const ResetUserPasswordResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string().nullable(),
+  "firstName": zod.string().nullable(),
+  "lastName": zod.string().nullable(),
+  "role": zod.union([zod.enum(['admin', 'collaborator', 'intern']),zod.null()]),
+  "active": zod.boolean(),
+  "mustChangePassword": zod.boolean(),
+  "createdAt": zod.string()
 })
 
 
@@ -327,7 +458,9 @@ export const LoginWithPasswordResponse = zod.object({
   "firstName": zod.string().nullable(),
   "lastName": zod.string().nullable(),
   "profileImageUrl": zod.string().nullable(),
-  "isAdmin": zod.boolean().optional()
+  "isAdmin": zod.boolean().optional(),
+  "role": zod.enum(['admin', 'collaborator', 'intern']).optional(),
+  "mustChangePassword": zod.boolean().optional()
 }),zod.null()])
 })
 

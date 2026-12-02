@@ -1,7 +1,7 @@
 import { Readable } from "node:stream";
 import { Router, type IRouter, type Response } from "express";
 import { RequestUploadUrlBody, RequestUploadUrlResponse } from "@workspace/api-zod";
-import { requireAdmin } from "../middlewares/authMiddleware";
+import { requireAuthenticated } from "../middlewares/authMiddleware";
 import { insert, list } from "../lib/healthfy-store";
 import { getLogoUpload, logoStorage, validLogoPath } from "../lib/customer-logos";
 import { ObjectNotFoundError } from "../lib/objectStorage";
@@ -19,7 +19,7 @@ async function stream(response: globalThis.Response, res: Response, protectedObj
   if (response.body) Readable.fromWeb(response.body as ReadableStream<Uint8Array>).on("error", () => res.destroy()).pipe(res);
   else res.end();
 }
-router.post("/storage/uploads/request-url", requireAdmin, async (req, res): Promise<void> => {
+router.post("/storage/uploads/request-url", requireAuthenticated, async (req, res): Promise<void> => {
   const parsed = RequestUploadUrlBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Selecione uma imagem PNG, JPG ou WebP de até 5 MB." }); return; }
   const id = req.user!.id;
@@ -32,7 +32,7 @@ router.post("/storage/uploads/request-url", requireAdmin, async (req, res): Prom
   await insert("logoUploads", { ...parsed.data, userId: id, objectPath });
   res.json(RequestUploadUrlResponse.parse({ uploadURL, objectPath, metadata: parsed.data }));
 });
-router.put("/storage/uploads/:uploadId", requireAdmin, async (req, res): Promise<void> => {
+router.put("/storage/uploads/:uploadId", requireAuthenticated, async (req, res): Promise<void> => {
   if (!isLocalObjectStorage()) { res.sendStatus(404); return; }
   const objectPath = `/objects/uploads/${req.params.uploadId}`;
   if (!validLogoPath(objectPath)) { res.sendStatus(400); return; }
@@ -61,7 +61,7 @@ router.get("/storage/public-objects/*filePath", async (req, res): Promise<void> 
   if (!file) { res.sendStatus(404); return; }
   await stream(await logoStorage.downloadObject(file), res);
 });
-router.get("/storage/objects/*path", requireAdmin, async (req, res): Promise<void> => {
+router.get("/storage/objects/*path", requireAuthenticated, async (req, res): Promise<void> => {
   const raw = req.params.path;
   const path = `/objects/${Array.isArray(raw) ? raw.join("/") : raw}`;
   if (!validLogoPath(path) || !await getLogoUpload(path)) { res.sendStatus(404); return; }

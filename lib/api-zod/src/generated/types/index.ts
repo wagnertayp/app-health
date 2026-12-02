@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './accountPasswordInput';
 export * from './activity';
 export * from './agentCapabilities';
 export * from './agentConfiguration';
@@ -133,6 +134,7 @@ export * from './octoVoiceOffer';
 export * from './octoVoiceOfferPage';
 export * from './overview';
 export * from './overviewInvoiceCounts';
+export * from './ownPasswordInput';
 export * from './product';
 export * from './productInput';
 export * from './productInputType';
@@ -159,3 +161,7 @@ export * from './startOctoVoiceSession201';
 export * from './uploadUrlRequest';
 export * from './uploadUrlRequestContentType';
 export * from './uploadUrlResponse';
+export * from './userAccount';
+export * from './userAccountCreate';
+export * from './userAccountInput';
+export * from './userRole';

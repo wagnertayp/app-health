@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useIsAdmin } from "@/components/auth-gate";
 import { Link } from "wouter";
 import { Columns3, FolderKanban, List, Plus } from "lucide-react";
 import type { ModuleRecord } from "@workspace/api-client-react";
@@ -29,7 +30,10 @@ export function progressOf(p: ModuleRecord) {
 }
 export const statusTone = (s: string) => (s === "Concluído" ? "green" : s === "Em andamento" ? "blue" : s === "Pendente" ? "amber" : s === "Cancelado" ? "red" : "neutral") as "green";
 
+export const staffProjectFields: FieldDef[] = projectFields.filter((f) => f.name !== "value");
+
 export default function Projetos() {
+  const isAdmin = useIsAdmin();
   usePageMeta("Projetos", "Projetos de clientes OCTO.");
   const projects = useRecords("projects");
   const customers = useListCustomers();
@@ -83,7 +87,7 @@ export default function Projetos() {
             </div>))}
         </div></div>
       )}
-      <RecordDialog kind="projects" open={open} onOpenChange={setOpen} fields={projectFields} defaults={{ status: "Planejamento", date: localISO() }} title="Novo projeto" />
+      <RecordDialog kind="projects" open={open} onOpenChange={setOpen} fields={isAdmin ? projectFields : staffProjectFields} defaults={{ status: "Planejamento", date: localISO() }} title="Novo projeto" />
     </div>
   );
 }

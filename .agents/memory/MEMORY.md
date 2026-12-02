@@ -6,3 +6,4 @@
 - [Office autonomy](office-autonomy.md) — user explicitly chose automatic operational actions and real live-office activity over read-only agents.
 - [Arena entry flow](arena-entry-flow.md) — preserve the original selector first; choose an agent, then open the office.
 - [Agenda meetings](agenda-meetings.md) — Agenda includes commitments, Kanban and embedded LiveKit meetings with external client invitation links.
+- [User access policy](user-role-policy.md) — collaborators and interns both create/edit operational data; finance and system administration stay restricted.

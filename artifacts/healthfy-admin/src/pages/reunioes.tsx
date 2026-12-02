@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useIsAdmin } from "@/components/auth-gate";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Ban, Copy, Link2, Link2Off, Pencil, Plus, Square, Trash2, Video } from "lucide-react";
 import {
@@ -27,6 +28,7 @@ const fmtRange = (m: Meeting) => {
 };
 
 export default function Reunioes() {
+  const isAdmin = useIsAdmin();
   usePageMeta("Agenda · Reuniões online", "Reuniões por vídeo com convite externo.");
   const qc = useQueryClient();
   const { toast } = useToast();
@@ -155,7 +157,7 @@ export default function Reunioes() {
                     {active && <Button size="sm" variant="ghost" onClick={() => { setFormErr(""); setForm({ id: m.id, title: m.title, description: m.description, startAt: toLocalInputFromString(m.startAt), endAt: toLocalInputFromString(m.endAt) }); }} data-testid={`button-edit-${m.id}`}><Pencil className="h-4 w-4" /></Button>}
                     {active && <Button size="sm" variant="ghost" onClick={() => setConfirm({ kind: "end", m })} data-testid={`button-end-${m.id}`}><Square className="mr-1 h-3.5 w-3.5" />Encerrar</Button>}
                     {active && <Button size="sm" variant="ghost" onClick={() => setConfirm({ kind: "cancel", m })} data-testid={`button-cancel-${m.id}`}><Ban className="mr-1 h-3.5 w-3.5" />Cancelar</Button>}
-                    <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setConfirm({ kind: "delete", m })} data-testid={`button-delete-${m.id}`}><Trash2 className="h-4 w-4" /></Button>
+                    {isAdmin && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setConfirm({ kind: "delete", m })} data-testid={`button-delete-${m.id}`}><Trash2 className="h-4 w-4" /></Button>}
                   </div>
                 </div>
                 {link && m.inviteEnabled && (

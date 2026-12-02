@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useIsAdmin } from "@/components/auth-gate";
 import { Plus } from "lucide-react";
 import { getListCustomersQueryKey, useListCustomers, type Customer, type ModuleRecord } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -15,6 +16,7 @@ import { usePageMeta } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export default function AgendaKanban() {
+  const isAdmin = useIsAdmin();
   usePageMeta("Agenda · Kanban", "Compromissos agrupados por status.");
   const appts = useRecords("appointments");
   const customersQ = useListCustomers({ query: { queryKey: getListCustomersQueryKey() } });
@@ -48,7 +50,7 @@ export default function AgendaKanban() {
   const actions: CardActions = {
     onEdit: (a) => { setEdit(a); setEditorOpen(true); },
     onCancel: (a) => setToCancel(a),
-    onDelete: (a) => setToDel(a),
+    onDelete: isAdmin ? (a) => setToDel(a) : undefined,
   };
 
   return (

@@ -15,7 +15,8 @@ import arenaOfficeRouter from "./arena-office";
 import arenaDemosRouter from "./arena-demos";
 import publicDemosRouter from "./public-demos";
 import { meetingsRouter, publicMeetingsRouter } from "./meetings";
-import { requireAdmin } from "../middlewares/authMiddleware";
+import usersRouter from "./users";
+import { requireAuthenticated, requireOperationalAccess } from "../middlewares/authMiddleware";
 
 const router: IRouter = Router();
 
@@ -28,7 +29,9 @@ router.use(storageRouter);
 router.use(bookingRouter);
 router.use(publicDemosRouter);
 router.use(publicMeetingsRouter);
-router.use(requireAdmin);
+router.use(requireAuthenticated);
+router.use(requireOperationalAccess);
+router.use(usersRouter);
 router.use(customerEntriesRouter);
 router.use(catalogRouter);
 router.use(invoiceRouter);

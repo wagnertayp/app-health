@@ -20,6 +20,8 @@ import {
   ReceiptText,
   FileSignature,
   LineChart,
+  UserCog,
+  KeyRound,
   type LucideIcon,
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -56,6 +58,14 @@ const NAV: Item[] = [
   { label: "Agenda", href: "/agenda", icon: CalendarRange, match: (p) => p === "/agenda" || p.startsWith("/agenda/") || p === "/multi-agenda" || p.startsWith("/multi-agenda/") },
   { label: "Agentes Octo", href: "/agentes", icon: OctopusIcon, match: (p) => p === "/agentes" || p.startsWith("/agentes/") },
   { label: "Trackeamento", href: "/trackeamento", icon: Radar },
+];
+
+const STAFF_NAV: Item[] = [
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, match: (p) => p === "/dashboard" || p === "/" },
+  { label: "CRM", href: "/crm", icon: Users2 },
+  { label: "Clientes", href: "/clientes", icon: Contact, match: (p) => p === "/clientes" || p.startsWith("/clientes/") },
+  { label: "Horas", href: "/horas", icon: Timer },
+  { label: "Agenda", href: "/agenda", icon: CalendarRange, match: (p) => p === "/agenda" || p.startsWith("/agenda/") || p === "/multi-agenda" },
 ];
 
 const isActive = (it: Item, p: string) => (it.match ? it.match(p) : p === it.href);
@@ -134,6 +144,8 @@ function Group({ it, collapsed, onNav }: { it: Item; collapsed: boolean; onNav?:
 }
 
 function SidebarBody({ collapsed, onNav, onToggle }: { collapsed: boolean; onNav?: () => void; onToggle?: () => void }) {
+  const isAdmin = useSession()?.isAdmin === true;
+  const nav = isAdmin ? NAV : STAFF_NAV;
   return (
     <div className="flex h-full flex-col">
       <div className={cn("flex h-14 items-center gap-2.5 border-b border-sidebar-border", collapsed ? "justify-center px-2" : "px-4")}>
@@ -144,12 +156,14 @@ function SidebarBody({ collapsed, onNav, onToggle }: { collapsed: boolean; onNav
         )}
       </div>
       <nav className={cn("flex-1 space-y-0.5 overflow-y-auto py-3", collapsed ? "flex flex-col items-center px-2" : "px-2.5")}>
-        {NAV.map((it) => (
+        {nav.map((it) => (
           <Group key={it.label} it={it} collapsed={collapsed} onNav={onNav} />
         ))}
       </nav>
       <div className={cn("space-y-1 border-t border-sidebar-border py-2.5", collapsed ? "flex flex-col items-center px-2" : "px-2.5")}>
-        <NavLink it={{ label: "Configurações", href: "/configuracoes", icon: Settings2 }} collapsed={collapsed} onNav={onNav} />
+        {isAdmin && <NavLink it={{ label: "Usuários", href: "/usuarios", icon: UserCog }} collapsed={collapsed} onNav={onNav} />}
+        {isAdmin && <NavLink it={{ label: "Configurações", href: "/configuracoes", icon: Settings2 }} collapsed={collapsed} onNav={onNav} />}
+        <NavLink it={{ label: "Minha conta", href: "/minha-conta", icon: KeyRound }} collapsed={collapsed} onNav={onNav} />
         {onToggle && (
           <button
             onClick={onToggle}
@@ -202,7 +216,10 @@ export function Shell({ children }: { children: ReactNode }) {
           {session && (
             <div className="flex items-center gap-2" data-testid="status-session">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">{session.initials}</div>
-              <span className="hidden max-w-[180px] truncate text-[13px] font-medium sm:inline" data-testid="text-user-name">{session.name}</span>
+              <Link href="/minha-conta" className="hidden min-w-0 flex-col leading-tight hover:underline sm:flex" data-testid="link-my-account">
+                <span className="max-w-[180px] truncate text-[13px] font-medium" data-testid="text-user-name">{session.name}</span>
+                <span className="text-[11px] text-muted-foreground" data-testid="text-user-role">{session.roleLabel}</span>
+              </Link>
               <button onClick={session.signOut} className="ml-1 flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-medium hover:bg-muted" data-testid="button-logout">
                 <LogOut className="h-3.5 w-3.5" /><span className="hidden sm:inline">Sair</span>
               </button>

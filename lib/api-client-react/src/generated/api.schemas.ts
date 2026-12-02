@@ -326,6 +326,66 @@ export interface LocalLoginInput {
   password: string;
 }
 
+export type UserRole = typeof UserRole[keyof typeof UserRole];
+
+
+export const UserRole = {
+  admin: 'admin',
+  collaborator: 'collaborator',
+  intern: 'intern',
+} as const;
+
+export interface UserAccountInput {
+  /** @maxLength 254 */
+  email: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  firstName: string;
+  /** @maxLength 100 */
+  lastName: string;
+  role: UserRole;
+  active: boolean;
+}
+
+export interface AccountPasswordInput {
+  /**
+     * @minLength 12
+     * @maxLength 128
+     */
+  password: string;
+}
+
+export type UserAccountCreate = UserAccountInput & AccountPasswordInput;
+
+export interface OwnPasswordInput {
+  /**
+     * @minLength 1
+     * @maxLength 1024
+     */
+  currentPassword: string;
+  /**
+     * @minLength 12
+     * @maxLength 128
+     */
+  newPassword: string;
+}
+
+export interface UserAccount {
+  id: string;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  firstName: string | null;
+  /** @nullable */
+  lastName: string | null;
+  role: UserRole | null;
+  active: boolean;
+  mustChangePassword: boolean;
+  createdAt: string;
+}
+
 export interface AuthUser {
   id: string;
   /** @nullable */
@@ -337,6 +397,8 @@ export interface AuthUser {
   /** @nullable */
   profileImageUrl: string | null;
   isAdmin?: boolean;
+  role?: UserRole;
+  mustChangePassword?: boolean;
 }
 
 export interface AuthUserEnvelope {

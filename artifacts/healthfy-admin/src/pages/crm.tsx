@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useIsAdmin } from "@/components/auth-gate";
 import { ArrowUpRight, MessageSquarePlus, Pencil, Plus, Trash2, UserCheck } from "lucide-react";
 import type { ModuleRecord } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ const stageStyle: Record<CrmStage, { column: string; card: string; titleColor: s
 type Interaction = { at: string; text: string; kind: string };
 
 export default function Crm() {
+  const isAdmin = useIsAdmin();
   usePageMeta("CRM", "Pipeline comercial e leads da OCTO.");
   const leads = useRecords("leads");
   const { save, remove } = useRecordActions("leads");
@@ -89,7 +91,7 @@ export default function Crm() {
                       <h2 className={`text-base font-extrabold uppercase tracking-wide ${colors.titleColor}`}>{stage}</h2>
                       <span className="rounded-md bg-white/80 px-2.5 py-1 text-xs font-bold text-foreground">{col.length}</span>
                     </div>
-                    <div className="num mt-2 text-sm font-semibold">{brl(col.reduce((sum, lead) => sum + lead.value, 0))}</div>
+                    {isAdmin && <div className="num mt-2 text-sm font-semibold">{brl(col.reduce((sum, lead) => sum + lead.value, 0))}</div>}
                   </header>
                   <div className="space-y-3">
                     {col.map((l) => (
@@ -106,7 +108,7 @@ export default function Crm() {
                           <Pill tone={priorityTone[l.priority]}>{priorityLabel[l.priority]}</Pill>
                         </div>
                         <div className="mt-3 text-sm text-muted-foreground">{String(l.metadata?.source ?? "") || "Sem origem"}</div>
-                        {l.value > 0 && <div className="num mt-2 text-lg font-bold">{brl(l.value)}</div>}
+                        {isAdmin && l.value > 0 && <div className="num mt-2 text-lg font-bold">{brl(l.value)}</div>}
                         <div className="mt-4 flex items-center justify-between border-t border-current/10 pt-3 text-xs">
                           <span className="truncate text-muted-foreground">{l.responsible || "Sem responsável"}</span>
                           <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-foreground group-hover:underline">Detalhes <ArrowUpRight className="h-3.5 w-3.5" /></span>
@@ -127,7 +129,7 @@ export default function Crm() {
         </div>
       )}
 
-      <RecordDialog kind="leads" open={open} onOpenChange={setOpen} record={edit} fields={fields} defaults={{ status: newLeadStatus }} title={edit ? "Editar lead" : "Novo lead"} />
+      <RecordDialog kind="leads" open={open} onOpenChange={setOpen} record={edit} fields={isAdmin ? fields : fields.filter((x) => x.name !== "value")} defaults={{ status: newLeadStatus }} title={edit ? "Editar lead" : "Novo lead"} />
       <Sheet open={!!detail} onOpenChange={(o) => !o && setDetailId(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           {detail && (<>
@@ -152,13 +154,13 @@ export default function Crm() {
             <div className="mt-4 flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={() => { setEdit({ ...detail, status: normalizeStage(detail.status) }); setOpen(true); }} data-testid="button-edit-lead"><Pencil className="mr-1 h-3.5 w-3.5" />Editar</Button>
               <Button size="sm" variant="outline" onClick={() => setConvert(detail)} data-testid="button-convert"><UserCheck className="mr-1 h-3.5 w-3.5" />Converter em cliente</Button>
-              <Button size="sm" variant="outline" className="text-destructive" onClick={() => setToDel(detail)} data-testid="button-delete-lead"><Trash2 className="h-3.5 w-3.5" /></Button>
+              {isAdmin && <Button size="sm" variant="outline" className="text-destructive" onClick={() => setToDel(detail)} data-testid="button-delete-lead"><Trash2 className="h-3.5 w-3.5" /></Button>}
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-3 rounded-lg border p-4 text-sm">
               <div><dt className="text-[11px] text-muted-foreground">E-mail</dt><dd className="truncate">{String(detail.metadata?.email ?? "") || "—"}</dd></div>
               <div><dt className="text-[11px] text-muted-foreground">Telefone</dt><dd>{String(detail.metadata?.phone ?? "") || "—"}</dd></div>
               <div><dt className="text-[11px] text-muted-foreground">Responsável</dt><dd>{detail.responsible || "—"}</dd></div>
-              <div><dt className="text-[11px] text-muted-foreground">Valor potencial</dt><dd className="num">{brl(detail.value)}</dd></div>
+              {isAdmin && <div><dt className="text-[11px] text-muted-foreground">Valor potencial</dt><dd className="num">{brl(detail.value)}</dd></div>}
             </dl>
             {detail.description && <p className="mt-3 whitespace-pre-line rounded-lg bg-muted/50 p-3 text-xs">{detail.description}</p>}
             <h4 className="mt-6 mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Histórico de interações</h4>

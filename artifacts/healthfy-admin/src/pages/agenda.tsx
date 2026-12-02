@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useIsAdmin } from "@/components/auth-gate";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { getListCustomersQueryKey, useListCustomers, type Customer, type ModuleRecord } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import { Link2 } from "lucide-react";
 import { AgendaTabs } from "@/components/agenda/agenda-tabs";
 
 export default function Agenda() {
+  const isAdmin = useIsAdmin();
   usePageMeta("Agenda", "Agendas dos vendedores e da equipe OCTO.");
   const appts = useRecords("appointments");
   const customersQ = useListCustomers({ query: { queryKey: getListCustomersQueryKey() } });
@@ -51,13 +53,13 @@ export default function Agenda() {
   const actions: CardActions = {
     onEdit: (a) => { setEdit(a); setAddDay(undefined); setEditorOpen(true); },
     onCancel: (a) => { setCancelErr(""); setToCancel(a); },
-    onDelete: (a) => setToDel(a),
+    onDelete: isAdmin ? (a) => setToDel(a) : undefined,
   };
   const detailItems = detailDay ? eventsOnDay(filtered, detailDay) : [];
 
   return (
     <div className="min-w-0">
-      <PageHeader title="Agenda" actions={<><Link href="/multi-agenda/links" className="inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground" data-testid="link-booking-profiles"><Link2 className="mr-1.5 h-4 w-4" />Links por responsável</Link><Button onClick={() => openNew()} data-testid="button-new-appointment"><Plus className="mr-1.5 h-4 w-4" />Compromisso</Button></>} />
+      <PageHeader title="Agenda" actions={<>{isAdmin && <Link href="/multi-agenda/links" className="inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm font-medium hover:bg-accent hover:text-accent-foreground" data-testid="link-booking-profiles"><Link2 className="mr-1.5 h-4 w-4" />Links por responsável</Link>}<Button onClick={() => openNew()} data-testid="button-new-appointment"><Plus className="mr-1.5 h-4 w-4" />Compromisso</Button></>} />
       <AgendaTabs />
 
       <div className="mb-3 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

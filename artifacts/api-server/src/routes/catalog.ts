@@ -60,8 +60,9 @@ router.delete("/products/:id", async (req, res): Promise<void> => {
   res.sendStatus(204);
 });
 
-router.get("/customers", async (_req, res): Promise<void> => {
-  res.json(ListCustomersResponse.parse(await list("customers")));
+router.get("/customers", async (req, res): Promise<void> => {
+  const customers = await list<Customer>("customers");
+  res.json(ListCustomersResponse.parse(req.user!.isAdmin ? customers : customers.map(({ hoursLimit: _limit, ...customer }) => customer)));
 });
 async function saveCustomer(req: Request, res: Response, editing: boolean): Promise<void> {
   const parsed = CreateCustomerBody.safeParse(req.body);
@@ -75,6 +76,10 @@ async function saveCustomer(req: Request, res: Response, editing: boolean): Prom
     }
   }
   const input = { ...parsed.data, logoPath: parsed.data.logoPath ?? old?.logoPath ?? "" };
+  if (!req.user!.isAdmin) {
+    delete input.hoursLimit;
+    if (old?.hoursLimit !== undefined) input.hoursLimit = old.hoursLimit;
+  }
   const entity = await db.transaction(async tx => {
     const customer = old ? { ...input, id: old.id, createdAt: old.createdAt }
       : (await insert("customers", input, tx)).entity;
@@ -82,7 +87,9 @@ async function saveCustomer(req: Request, res: Response, editing: boolean): Prom
     await activity(old ? "Cliente atualizado" : "Cliente cadastrado", parsed.data.name, "customers", customer.id, tx);
     return customer;
   });
-  res.status(editing ? 200 : 201).json(CreateCustomerResponse.parse(entity));
+  const parsedCustomer = CreateCustomerResponse.parse(entity);
+  const { hoursLimit: _limit, ...operationalCustomer } = parsedCustomer;
+  res.status(editing ? 200 : 201).json(req.user!.isAdmin ? parsedCustomer : operationalCustomer);
 }
 router.post("/customers", (req, res) => saveCustomer(req, res, false));
 router.put("/customers/:id", (req, res) => saveCustomer(req, res, true));

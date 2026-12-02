@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useIsAdmin } from "@/components/auth-gate";
 import { useCreateCustomerEntry, useUpdateCustomerEntry, type CustomerEntry, type CustomerEntryInput } from "@workspace/api-client-react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { UploadPanel, useUploads } from "./upload-list";
 const blank = (category: CustomerEntryInput["category"] = "sac"): CustomerEntryInput => ({ title: "", content: "", category, status: "open", priority: "medium", responsible: "", tags: [], dueDate: "", attachmentPaths: [] });
 
 export function EntryEditor({ customerId, open, entry, onClose, onSaved }: { customerId: string; open: boolean; entry: CustomerEntry | null; onClose: () => void; onSaved: (e: CustomerEntry) => void }) {
+  const isAdmin = useIsAdmin();
   const create = useCreateCustomerEntry();
   const update = useUpdateCustomerEntry();
   const u = useUploads(customerId);
@@ -65,7 +67,7 @@ export function EntryEditor({ customerId, open, entry, onClose, onSaved }: { cus
           <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2" data-testid="form-entry">
             <Field label="Categoria" className="sm:col-span-2">
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" role="radiogroup">
-                {(Object.keys(CATEGORY) as CustomerEntryInput["category"][]).map((c) => (
+                {(Object.keys(CATEGORY) as CustomerEntryInput["category"][]).filter((c) => isAdmin || c !== "finance").map((c) => (
                   <button key={c} type="button" role="radio" aria-checked={f.category === c} onClick={() => set("category", c)} className={`h-12 rounded-lg border text-sm font-semibold ${f.category === c ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted"}`} data-testid={`button-category-${c}`}>{CATEGORY[c]}</button>
                 ))}
               </div>

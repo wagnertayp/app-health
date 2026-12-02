@@ -31,7 +31,8 @@ Painel em português para a operação da OCTO: clientes, produtos, banco de hor
 
 ## Architecture decisions
 
-- Administrative routes require authenticated sessions and an email allowlist in `ADMIN_EMAILS`. The preview uses the existing local email/password mode; Replit OIDC remains available when configured. An authenticated account is not automatically an administrator. Keep customer data, financial data and uploads protected in development and production.
+- Internal routes require authenticated, active accounts with a valid application role. Existing legacy administrator accounts keep their `ADMIN_EMAILS` bootstrap authorization only while their database role is unset; an explicitly assigned role always wins. New users and administrators are created only by an authenticated administrator through Usuários. Preserve the existing local email/password mode; Replit OIDC remains available when configured. Authentication alone never grants administrative access.
+- User roles are Administrador (`admin`), Colaborador (`collaborator`) and Estagiário (`intern`). The user approved both staff roles creating/editing operational CRM, customers, projects, Agenda/meetings and consumed hours, without deletion, financial data, hour-credit/limit management, users, settings or agent/provider controls. Enforce permissions server-side with deny-by-default routing, not only navigation. Financial customer entries/files and aggregate/activity side channels must stay protected. Account disable, role/email changes and password reset invalidate sessions; fresh account state is checked on every request. New/reset passwords require personal replacement before any internal operation. No public signup or password-reset email delivery is implemented.
 - Checkout is removed. Old public purchase API URLs return 410 and cannot create requests or leads. Historical purchase requests and leads are retained. No payment provider is connected; never collect card data or fabricate Pix QR codes.
 - Invoice amounts and customer information are snapshots. Later product/customer edits must not alter issued documents. Numbers come from a database sequence, not list counts.
 - Financial values use BRL; totals round to centavos. Manual transactions and invoices are independent sources and should not duplicate the same revenue.
@@ -52,7 +53,7 @@ Painel em português para a operação da OCTO: clientes, produtos, banco de hor
 
 ## User preferences
 
-- The user approved the existing local email/password mode. Preserve the administrative allowlist and password verification; never allow email-only access.
+- The user approved the existing local email/password mode. Preserve password verification and the existing administrator's bootstrap allowlist; explicit roles assigned by administrators govern staff and new administrator accounts. Never allow email-only access.
 - The user explicitly requested removing checkout functionality. Preserve the product catalog, customers, invoices and existing records; do not reintroduce public purchase pages.
 
 - Use the supplied OCTO logo and the name "Agentes Octo" with an octopus icon. Preserve the dark collapsible sidebar, predominantly white content and professional presentation.
