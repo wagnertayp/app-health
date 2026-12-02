@@ -7,3 +7,4 @@
 - [Arena entry flow](arena-entry-flow.md) — preserve the original selector first; choose an agent, then open the office.
 - [Agenda meetings](agenda-meetings.md) — Agenda includes commitments, Kanban and embedded LiveKit meetings with external client invitation links.
 - [User access policy](user-role-policy.md) — collaborators and interns both create/edit operational data; finance and system administration stay restricted.
+- [External hosting destinations](external-hosting.md) — the user chose Heroku with Neon and private Google Cloud Storage; do not imply current data or files transfer automatically.

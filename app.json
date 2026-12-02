@@ -1,7 +1,6 @@
 {
   "name": "OCTO Admin",
   "description": "Operação OCTO com login por senha, Neon PostgreSQL e arquivos privados no Google Cloud Storage.",
-  "buildpacks": [{ "url": "heroku/nodejs" }],
   "formation": { "web": { "quantity": 1 } },
   "env": {
     "NODE_ENV": { "value": "production" },
@@ -13,7 +12,7 @@
     "DATABASE_URL": { "description": "String protegida do Neon com TLS. Não coloque este valor no Git." },
     "MIGRATION_DATABASE_URL": { "description": "Conexão direta do MESMO banco Neon, recomendada para migrações; sem -pooler no host.", "required": false },
     "APP_BASE_URL": { "description": "Origem HTTPS real da aplicação na Heroku ou domínio próprio, sem caminho." },
-    "SESSION_SECRET": { "description": "Segredo com pelo menos 32 caracteres. Preserve o original se importar dados com credenciais criptografadas." },
+    "AGENT_CREDENTIALS_ENCRYPTION_KEY": { "description": "Chave de criptografia com 32 bytes. Preserve o valor original se importar dados com credenciais de agentes." },
     "ADMIN_EMAILS": { "description": "E-mails autorizados ao administrador inicial, separados por vírgula." },
     "ADMIN_EMAIL": { "description": "E-mail do administrador inicial; deve constar em ADMIN_EMAILS." },
     "ADMIN_PASSWORD": { "description": "Senha inicial com pelo menos 12 caracteres. Somente utilizada se ainda não existir administrador." },

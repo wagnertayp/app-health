@@ -1,0 +1,8 @@
+[
+  {
+    "origin": ["https://YOUR-APP.herokuapp.com"],
+    "method": ["GET", "HEAD", "PUT"],
+    "responseHeader": ["Content-Type", "Content-Length", "ETag", "x-goog-generation"],
+    "maxAgeSeconds": 3600
+  }
+]

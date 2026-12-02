@@ -50,3 +50,12 @@ export async function externalUploadUrl(bucketName: string, objectName: string, 
   });
   return url;
 }
+export async function verifyExternalGcsAccess(client: Storage = externalGcsClient(), env: Env = process.env): Promise<void> {
+  const { bucket, prefix } = externalGcsConfig(env);
+  try {
+    // Read-only existence check; never creates, changes, or removes a bucket object.
+    await client.bucket(bucket).file(`${prefix}/.octo-access-check`).exists();
+  } catch {
+    throw new Error("A conta de serviço não consegue ler o bucket privado configurado. Confira bucket, projeto e permissões.");
+  }
+}

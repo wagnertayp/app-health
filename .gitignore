@@ -37,6 +37,10 @@ node_modules
 /.sass-cache
 /connect.lock
 /coverage
+/generated-artifacts
+.env
+.env.*
+!.env.example
 /libpeerconnection.log
 npm-debug.log
 yarn-error.log

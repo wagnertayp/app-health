@@ -3,11 +3,22 @@ import { externalGcsConfig } from "./external-gcs";
 
 type Env = Record<string, string | undefined>;
 export function validateProductionConfig(env: Env = process.env) {
+  const runningOnHeroku = Boolean(env.DYNO || env.HEROKU_APP_NAME);
+  if (runningOnHeroku && env.DEPLOYMENT_TARGET !== "heroku") {
+    throw new Error("Esta execução foi detectada na Heroku. Configure DEPLOYMENT_TARGET=heroku antes de iniciar.");
+  }
   if (env.DEPLOYMENT_TARGET !== "heroku") return;
   if (env.AUTH_DRIVER !== "local") throw new Error("Na Heroku, configure AUTH_DRIVER=local para preservar o login por e-mail e senha.");
   if (env.SERVE_WEB !== "true") throw new Error("Na Heroku, configure SERVE_WEB=true para servir a interface.");
   if (env.OBJECT_STORAGE_DRIVER !== "gcs") throw new Error("Na Heroku, configure OBJECT_STORAGE_DRIVER=gcs. Arquivos locais seriam perdidos nos reinícios.");
-  if (!env.SESSION_SECRET || env.SESSION_SECRET.length < 32) throw new Error("Configure SESSION_SECRET com pelo menos 32 caracteres.");
+  const encryptionKey = env.AGENT_CREDENTIALS_ENCRYPTION_KEY?.trim() || "";
+  let encryptionBytes: Buffer;
+  try {
+    encryptionBytes = /^[0-9a-f]{64}$/i.test(encryptionKey) ? Buffer.from(encryptionKey, "hex") : Buffer.from(encryptionKey, "base64");
+  } catch { encryptionBytes = Buffer.alloc(0); }
+  if (encryptionBytes.length !== 32) {
+    throw new Error("Configure AGENT_CREDENTIALS_ENCRYPTION_KEY como 32 bytes em Base64 ou 64 caracteres hexadecimais.");
+  }
   try {
     const origin = new URL(env.APP_BASE_URL || "");
     if (origin.protocol !== "https:" || origin.username || origin.password || origin.search || origin.hash

@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "hello": "tsx ./src/hello.ts",
+    "heroku:check": "tsx --test ./src/heroku-check.mjs",
+    "heroku:smoke": "node ./src/heroku-smoke.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {

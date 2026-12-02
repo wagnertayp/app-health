@@ -14,6 +14,8 @@
     "heroku-postbuild": "node scripts/src/heroku-build.mjs",
     "start": "node artifacts/api-server/dist/index.mjs",
     "release:heroku": "node scripts/src/heroku-release.mjs",
+    "test:heroku": "pnpm --filter @workspace/scripts run heroku:check",
+    "smoke:heroku": "pnpm --filter @workspace/scripts run heroku:smoke",
     "db:generate": "pnpm --filter @workspace/db exec drizzle-kit generate --config ./drizzle.config.ts",
     "db:migrate": "node lib/db/scripts/migrate.mjs"
   },
