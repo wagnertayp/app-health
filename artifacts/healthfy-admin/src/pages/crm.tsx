@@ -129,7 +129,7 @@ export default function Crm() {
         </div>
       )}
 
-      <RecordDialog kind="leads" open={open} onOpenChange={setOpen} record={edit} fields={isAdmin ? fields : fields.filter((x) => x.name !== "value")} defaults={{ status: newLeadStatus }} title={edit ? "Editar lead" : "Novo lead"} />
+      <RecordDialog kind="leads" stepByStep open={open} onOpenChange={setOpen} record={edit} fields={isAdmin ? fields : fields.filter((x) => x.name !== "value")} defaults={{ status: newLeadStatus }} title={edit ? "Editar lead" : "Novo lead"} />
       <Sheet open={!!detail} onOpenChange={(o) => !o && setDetailId(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           {detail && (<>
