@@ -28,7 +28,7 @@ export function validateProductionConfig(env: Env = process.env) {
     issues.push(error instanceof Error ? error.message : "Verifique DATABASE_URL e MIGRATION_DATABASE_URL.");
   }
   try { externalGcsConfig(env); } catch (error) {
-    issues.push(error instanceof Error ? error.message : "Verifique GCS_BUCKET e GCS_SERVICE_ACCOUNT_JSON.");
+    issues.push(...(error instanceof Error ? error.message.split("\n") : ["Verifique GCS_BUCKET e GCS_SERVICE_ACCOUNT_JSON."]));
   }
   for (const name of ["EVOLUTION_API_URL", "EVOLUTION_PUBLIC_BASE_URL"]) {
     if (!env[name]) continue;

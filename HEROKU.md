@@ -4,6 +4,18 @@ A configuração foi preparada para um **aplicativo Heroku por conta**, com um �
 
 ## Antes da primeira publicação
 
+### Evitar tentativas com uma variável faltando por vez
+
+Ao publicar um aplicativo existente por Git/GitHub, os valores de `app.json` não devem ser considerados já cadastrados. Antes da release, abra **Settings → Config Vars** na Heroku e confira o conjunto completo abaixo:
+
+- Valores fixos: `NODE_ENV=production`, `AUTH_DRIVER=local`, `SERVE_WEB=true`, `OBJECT_STORAGE_DRIVER=gcs`.
+- Destinos: `DATABASE_URL`, `APP_BASE_URL`, `GCS_BUCKET` e `GCS_SERVICE_ACCOUNT_JSON`.
+- Criptografia: `AGENT_CREDENTIALS_ENCRYPTION_KEY`, uma chave aleatória de 32 bytes gerada uma única vez com `openssl rand -base64 32`. Copie o resultado diretamente para a configuração protegida da Heroku, nunca para uma mensagem ou para o Git. Se importar credenciais existentes, preserve a chave original.
+- Primeiro administrador: `ADMIN_EMAILS`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`.
+- Recursos opcionais: as credenciais OpenAI, Evolution e LiveKit listadas abaixo.
+
+O preflight lista os problemas de configuração detectáveis localmente em uma única mensagem, sem imprimir os valores. Depois que estiverem corretos, ainda serão verificadas as conexões reais com GCS/Neon e a condição do banco; falhas externas podem aparecer nessa etapa.
+
 1. Crie o aplicativo na Heroku e associe este repositório Git (diretório raiz do monorepo). A branch enviada precisa incluir `pnpm-lock.yaml`, `Procfile`, `app.json`, as migrações versionadas e todos os pacotes `lib/`, `artifacts/` e `scripts/`.
 2. Use **Node 24** e o buildpack oficial `heroku/nodejs`. A versão do pnpm está fixada em `package.json`; mantenha `packageManager` e `pnpm-lock.yaml` alinhados.
 3. Crie um banco **Neon vazio** e adicione a string pooled em `DATABASE_URL`. Mantenha TLS ativo. Opcionalmente, configure `MIGRATION_DATABASE_URL` com a conexão direta do **mesmo banco** para migrações; a URL pooled fica para o tráfego normal da aplicação. Se não informar a URL direta, a migração usará a principal. O preflight confirma que as duas URLs apontam ao mesmo banco e reforça `sslmode=verify-full`.
